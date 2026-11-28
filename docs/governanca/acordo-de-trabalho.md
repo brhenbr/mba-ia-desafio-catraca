@@ -30,7 +30,7 @@ Cada agente fica em `.claude/agents/` com contexto isolado; cada skill, em `.cla
 - **Exceção de isolamento:** o avaliador é sempre uma instância nova, sem memória, não conversa com quem implementou e recebe apenas o contrato, o commit e o necessário para subir o ambiente. A devolutiva é o relatório.
 
 ## 3. Ritmo
-Evitar execução linear: dentro de cada fase, as personas trabalham em paralelo e se revisam (por exemplo, testes e dados questionam critérios de aceite ainda no PRD). A fase só fecha com o critério de saída atendido.
+Evitar execução linear: dentro de cada fase, as personas trabalham em paralelo e se revisam (por exemplo, os três arquitetos revisam o PRD antes da fase 2; o testador se relaciona com engenharia e arquitetura, não com o PO). A fase só fecha com o critério de saída atendido.
 
 | Fase | Entrega | Participação humana |
 |---|---|---|
@@ -58,9 +58,11 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Enunciado do desafio (fonte das regras): `~/catraca-privado/enunciado.pdf`, fora do repositório.
 
 ## 6. Estado atual
-- Fase 0 quase fechada.
+- Fases 0 e 1 fechadas. Fase 2 (Arquitetura) a iniciar.
 - Feito: ambiente, repositório, agentes (`.claude/agents/`), skills (`.claude/skills/`), protocolo de passagem e estrutura de pastas.
-- Próximo passo: fechar a fase 0 (agentes validados: carregam na própria sessão) e iniciar a fase 1 (Produto) com o product-owner.
+- Feito na fase 1: PRD (`docs/produto/prd.md`) escrito pelo PO e revisado pelos três arquitetos; ajustes e rejeições no registro `2026-11-28-prd-divisao-features.md`.
+- Decisão da pessoa responsável (2026-11-28): delegou ao PO a divisão em features e aos arquitetos as decisões técnicas; não decide nesses pontos.
+- Próximo passo: fase 2. O arquiteto de solução abre os ADRs listados no registro (C1, C2); depois software (C3, contratos, estados) e dados (modelos) em paralelo.
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.
