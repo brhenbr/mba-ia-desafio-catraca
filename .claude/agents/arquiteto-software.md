@@ -1,7 +1,7 @@
 ---
 name: arquiteto-software
 description: Módulos, contratos entre features, C3 e C4, sequências e estados. Use na fase 2 e ao definir contratos de feature.
-model: opus
+model: sonnet
 skills:
   - arquitetura
 ---

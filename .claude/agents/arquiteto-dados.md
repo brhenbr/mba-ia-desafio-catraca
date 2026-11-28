@@ -1,7 +1,7 @@
 ---
 name: arquiteto-dados
 description: Modelos conceitual, lógico e físico; integridade e concorrência (ex.: estoque de ingressos). Use na fase 2.
-model: opus
+model: sonnet
 skills:
   - arquitetura
 ---

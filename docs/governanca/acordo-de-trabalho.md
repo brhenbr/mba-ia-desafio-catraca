@@ -60,7 +60,7 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 ## 6. Estado atual
 - Fase 0 quase fechada.
 - Feito: ambiente, repositório, agentes (`.claude/agents/`), skills (`.claude/skills/`), protocolo de passagem e estrutura de pastas.
-- Próximo passo: validar que os agentes carregam (reiniciar a sessão e conferir `/agents`); fechar a fase 0 e iniciar a fase 1 (Produto) com o product-owner.
+- Próximo passo: fechar a fase 0 (agentes validados: carregam na própria sessão) e iniciar a fase 1 (Produto) com o product-owner.
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.
@@ -69,6 +69,7 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - **Tokens:** consumir o mínimo possível sem perder qualidade nem simplificar o processo a ponto de enfraquecê-lo.
   - Acionar um agente só quando houver trabalho próprio para a persona.
   - Passar a cada agente apenas o contexto necessário, por caminhos de arquivo em vez de conteúdo copiado.
+  - Não usar Opus sem autorização da pessoa responsável (custo da conta); padrão Sonnet, Haiku no mecânico.
   - Usar o modelo e o esforço adequados à tarefa: mais leves no trabalho mecânico, mais fortes em arquitetura, concorrência e avaliação.
   - Devolutivas curtas; o detalhe fica no arquivo.
   - Retomar um agente já aberto quando o contexto dele servir, exceto o avaliador, que é sempre novo.

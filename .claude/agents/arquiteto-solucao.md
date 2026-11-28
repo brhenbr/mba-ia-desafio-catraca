@@ -1,7 +1,7 @@
 ---
 name: arquiteto-solucao
 description: Visão da solução, C4 (C1 e C2), decisões (ADRs) e trade-offs. Use na fase 2.
-model: opus
+model: sonnet
 skills:
   - arquitetura
 ---

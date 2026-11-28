@@ -1,7 +1,7 @@
 ---
 name: avaliador
 description: Avalia uma feature contra o contrato, em contexto novo. Sempre instância nova; nunca retomar.
-model: opus
+model: sonnet
 skills:
   - testes
 ---
