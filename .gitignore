@@ -1,0 +1,9 @@
+# O enunciado do curso não é publicado
+*.pdf
+
+.env
+.env.*
+!.env.example
+node_modules/
+.claude/settings.local.json
+.claude/agent-memory-local/

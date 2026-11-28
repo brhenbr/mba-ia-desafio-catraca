@@ -1,0 +1,64 @@
+# Acordo de trabalho
+
+Define como o projeto é conduzido. Dono: Governança.
+
+## 1. Autonomia
+- Os agentes conduzem o projeto fim a fim.
+- A pessoa responsável pelo projeto decide produto e arquitetura (fases 1 e 2) e valida o relatório de UAT (fase 5).
+- Fora disso, só é chamada quando for absolutamente necessário: mudança de escopo ou de arquitetura aprovada, ambiguidade relevante do enunciado ou ação que só ela pode executar.
+- Decisões menores são tomadas pelos agentes e registradas.
+- Autorizado: subagentes para as personas; criar o repositório; commits, push, PRs e merge neste repositório. Merge somente com gates e avaliação aprovados.
+
+## 2. Equipe (proposta para a fase 0)
+Cada agente fica em `.claude/agents/` com contexto isolado; cada skill, em `.claude/skills/<nome>/`, com `SKILL.md` curto e referências carregadas sob demanda.
+
+| Agente | Skill | Responsabilidade |
+|---|---|---|
+| product-owner | produto | Descoberta, PRD, épicos, histórias, critérios de aceite e waves |
+| arquiteto-solucao | arquitetura | Visão da solução, C4 (C1 e C2), decisões e trade-offs |
+| arquiteto-software | arquitetura | Módulos, contratos entre features, C3 e C4, sequências e estados |
+| arquiteto-dados | arquitetura | Modelos conceitual, lógico e físico; integridade e concorrência |
+| engenheiro | engenharia | Spec, plano, código, testes unitários, harness e DevOps |
+| testador | testes | Estratégia, testes de integração (foco), E2E, UAT, segurança e performance |
+| governanca | governanca | Padrões, ownership, rastreabilidade, DoR/DoD e estado do projeto |
+| avaliador | testes | Avalia a feature contra o contrato, em contexto novo |
+
+### Comunicação
+- A sessão principal orquestra. Agentes nomeados podem trocar mensagens entre si (`SendMessage`).
+- Toda decisão ou passagem de trabalho vira registro em arquivo: o que, por quê, para quê, como, pendências e checklist de Definition of Ready ou Definition of Done. Mensagem sem registro não vale como acordo.
+- Não se usa o protocolo A2A (Agent2Agent) formal nem o recurso experimental Agent Teams.
+- **Exceção de isolamento:** o avaliador é sempre uma instância nova, sem memória, não conversa com quem implementou e recebe apenas o contrato, o commit e o necessário para subir o ambiente. A devolutiva é o relatório.
+
+## 3. Ritmo
+Evitar execução linear: dentro de cada fase, as personas trabalham em paralelo e se revisam (por exemplo, testes e dados questionam critérios de aceite ainda no PRD). A fase só fecha com o critério de saída atendido.
+
+| Fase | Entrega | Participação humana |
+|---|---|---|
+| 0. Fundação | Ambiente, repositório, agentes, skills, protocolo e estrutura de gestão | Nenhuma |
+| 1. Produto | Descoberta, PRD, épicos, histórias, critérios e waves | Decide |
+| 2. Arquitetura | ADRs, C4, modelos de dados, estados, sequências e estratégia de testes | Decide |
+| 3. Base | Scaffold, templates, harness, seed e gates | Nenhuma |
+| 4. Construção | Por feature: spec, plano e contrato; código e testes; avaliação; PR | Exceções |
+| 5. Validação | Fluxo do avaliador em clone limpo, E2E, segurança, performance e relatório de UAT | Valida o relatório |
+| 6. Fechamento | Manuais, README e conferência dos critérios do desafio | Aceite final |
+
+A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a base, se ela for uma feature.
+
+## 4. Documentação
+- Enxuta, com narrativa de começo, meio e fim; detalhar só o necessário. Termos técnicos apenas quando agregam.
+- Somente Markdown; diagramas em Mermaid; sem imagens nem screenshots.
+- Evidência de teste é texto: saída de comando, resposta HTTP ou conteúdo extraído da página.
+- C4 como base: C1 e C2 detalhados, C3 intermediário, C4 enxuto.
+- Épicos e histórias em pasta própria. Cada domínio (produto, arquitetura, engenharia, testes, governança) tem sua pasta e é dono dos seus documentos.
+- Padrões de mercado.
+
+## 5. Ambiente
+- Desenvolvimento no WSL (Ubuntu 24.04), com Docker Desktop e Node 24 LTS.
+- `gh` é o do Windows, exposto em `~/.local/bin/gh`.
+- Enunciado do desafio (fonte das regras): `~/catraca-privado/enunciado.pdf`, fora do repositório.
+
+## 6. Estado atual
+- Fase 0 em andamento.
+- Feito: ambiente (WSL, Docker, Node, Git) e repositório.
+- Próximo passo: criar agentes, skills, protocolo de passagem de trabalho (com DoR/DoD) e a estrutura de pastas; validar que os agentes carregam; seguir para a fase 1.
+- Prazo e limite de consumo: não informados.
