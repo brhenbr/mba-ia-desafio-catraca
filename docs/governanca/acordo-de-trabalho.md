@@ -61,4 +61,14 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Fase 0 em andamento.
 - Feito: ambiente (WSL, Docker, Node, Git) e repositório.
 - Próximo passo: criar agentes, skills, protocolo de passagem de trabalho (com DoR/DoD) e a estrutura de pastas; validar que os agentes carregam; seguir para a fase 1.
-- Prazo e limite de consumo: não informados.
+
+## 7. Prioridade e eficiência
+- **Prazo:** o quanto antes.
+- **Ordem:** ganhos rápidos primeiro, respeitando as dependências e as waves; o obrigatório do desafio vem antes dos extras.
+- **Paralelismo:** paralelizar tudo o que for independente.
+- **Tokens:** consumir o mínimo possível sem perder qualidade nem simplificar o processo a ponto de enfraquecê-lo.
+  - Acionar um agente só quando houver trabalho próprio para a persona.
+  - Passar a cada agente apenas o contexto necessário, por caminhos de arquivo em vez de conteúdo copiado.
+  - Usar o modelo e o esforço adequados à tarefa: mais leves no trabalho mecânico, mais fortes em arquitetura, concorrência e avaliação.
+  - Devolutivas curtas; o detalhe fica no arquivo.
+  - Retomar um agente já aberto quando o contexto dele servir, exceto o avaliador, que é sempre novo.
