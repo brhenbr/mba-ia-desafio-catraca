@@ -58,9 +58,9 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Enunciado do desafio (fonte das regras): `~/catraca-privado/enunciado.pdf`, fora do repositório.
 
 ## 6. Estado atual
-- Fase 0 em andamento.
-- Feito: ambiente (WSL, Docker, Node, Git) e repositório.
-- Próximo passo: criar agentes, skills, protocolo de passagem de trabalho (com DoR/DoD) e a estrutura de pastas; validar que os agentes carregam; seguir para a fase 1.
+- Fase 0 quase fechada.
+- Feito: ambiente, repositório, agentes (`.claude/agents/`), skills (`.claude/skills/`), protocolo de passagem e estrutura de pastas.
+- Próximo passo: validar que os agentes carregam (reiniciar a sessão e conferir `/agents`); fechar a fase 0 e iniciar a fase 1 (Produto) com o product-owner.
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.

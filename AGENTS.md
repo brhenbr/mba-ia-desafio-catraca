@@ -21,3 +21,7 @@ Subir, derrubar e gates ainda não existem. Entram aqui na fase 3.
 | Artefato | Caminho |
 |---|---|
 | Acordo de trabalho | `docs/governanca/acordo-de-trabalho.md` |
+| Protocolo de passagem | `docs/governanca/protocolo-de-passagem.md` |
+| Agentes | `.claude/agents/` |
+| Skills | `.claude/skills/` |
+| Produto, arquitetura, engenharia, testes | `docs/<domínio>/` |
