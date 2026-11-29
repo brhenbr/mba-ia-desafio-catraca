@@ -4,7 +4,7 @@ import { OffsetClock, systemClock } from './clock.ts';
 import { randomCodeGenerator } from './codes.ts';
 import { loadConfig, type Config, type Env } from './config.ts';
 import { createDb } from './db.ts';
-import { isInternalPath, partnerKeyGuard, testTokenGuard } from './guards.ts';
+import { partnerKeyGuard, testTokenGuard } from './guards.ts';
 import { html } from './html.ts';
 import { registerCoreInternal } from './internal.ts';
 import { layout } from './layout.ts';
@@ -138,5 +138,3 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<BuiltApp> {
     throw err;
   }
 }
-
-export { isInternalPath };
