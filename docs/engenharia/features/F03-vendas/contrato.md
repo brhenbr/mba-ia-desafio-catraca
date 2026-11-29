@@ -116,7 +116,8 @@ Esperado, nas 20 rodadas: `5 202` e `25 409`, `ocupadas=5`, `codigos=5`, tempo m
 ```sh
 ./catraca up --test --delay 0002=1000 >/dev/null
 E=$(mkev 5)
-sql "SELECT count(*) FROM tickets WHERE event_id='$E' AND status IN ('pending','confirmed') \watch interval=0.1 count=80" > /tmp/f03-samples.$$ 2>/dev/null &
+# \watch é comando do psql: entra pela entrada padrão (com -c ele não executa)
+echo "SELECT count(*) FROM tickets WHERE event_id='$E' AND status IN ('pending','confirmed') \watch interval=0.1 count=80" | dc exec -T db psql -U catraca -d catraca -X -q -t -A > /tmp/f03-samples.$$ &
 for wave in $(seq 12); do seq 50 | xargs -P 25 -I{} curl -s -o /dev/null -X POST $API/internal/tickets/purchase -H "$T" -H "$J" -d "{\"channel\":\"partner\",\"buyerEmail\":\"w{}@example.com\",\"eventId\":\"$E\",\"cardNumber\":\"4000000000000002\"}"; sleep 0.4; done
 wait; echo "amostras=$(grep -Ec '^[0-9]+$' /tmp/f03-samples.$$) maximo=$(grep -E '^[0-9]+$' /tmp/f03-samples.$$ | sort -n | tail -1)"; rm -f /tmp/f03-samples.$$
 sleep 3; audit $E
@@ -128,11 +129,13 @@ Esperado: ao menos 50 amostras (cada uma é uma única instrução), `maximo` ig
 ./catraca up --test --delay DEFAULT=60000 >/dev/null
 for round in $(seq 20); do
   E=$(mkev 10); A=$(buy $E 0001 | tid); due $A
-  for i in $(seq 8); do buy $E 0003 $i >/dev/null & done; cancel $E >/dev/null & checkin $E $A > /tmp/f03-ci.$$ & wait
-  echo "rodada $round abertos=$(sql "SELECT count(*) FROM tickets WHERE event_id='$E' AND status IN ('pending','confirmed')") usado=$(sql "SELECT status||' '||checked_in FROM tickets WHERE id='$A'") resposta=$(cat /tmp/f03-ci.$$)"
-done; rm -f /tmp/f03-ci.$$
+  for i in $(seq 8); do buy $E 0003 $i >/dev/null & done; cancel $E > /tmp/f03-cx.$$ & checkin $E $A > /tmp/f03-ci.$$ & wait
+  echo "rodada $round cancel=$(grep -o '\[[0-9]*\]' /tmp/f03-cx.$$) evento=$(sql "SELECT state FROM events WHERE id='$E'") abertos=$(sql "SELECT count(*) FROM tickets WHERE event_id='$E' AND status IN ('pending','confirmed')") usado=$(sql "SELECT status||' '||checked_in FROM tickets WHERE id='$A'") resposta=$(cat /tmp/f03-ci.$$)"
+done; rm -f /tmp/f03-ci.$$ /tmp/f03-cx.$$
 ```
-Esperado em toda rodada: `abertos=0`; ou `usado=refunded true` com resposta `200 checkedIn:true`, ou `usado=refunded false` com `409 not_confirmed`. O efeito já está visível quando o `cancel` responde (muito abaixo de 10 s).
+Esperado em toda rodada com `cancel=[200]`: `evento=cancelled` e `abertos=0`; ou `usado=refunded true` com resposta `200 checkedIn:true`, ou `usado=refunded false` com `409 not_confirmed`. O efeito já está visível quando o `cancel` responde (muito abaixo de 10 s).
+
+**Com o relógio do host saltando (ADR 0013),** uma rodada pode dar `cancel=[503]` (`busy`). Só vale como efeito do ambiente se o cancelamento tiver falhado **por inteiro**: `evento=published`, `abertos` igual às compras aceitas mais o confirmado (9) e, no log do banco (`dc logs db`), `canceling statement due to statement timeout` no instante de um salto, muito antes dos 10 s do prazo. Essa rodada é descartada. `cancel=[503]` com qualquer ingresso `cancelled` ou `refunded`, ou `cancel=[200]` com `abertos` diferente de 0, reprova.
 
 ### V10: cartão não fica em lugar nenhum (F03-A22)
 ```sh
@@ -144,7 +147,7 @@ dc logs app db | grep -c 400000000000
 Esperado: `0`, `0` e a auditoria com A1 a A9 `ok` e `AUDITORIA OK` (código 0). Se o banco tiver autorizações criadas por `/internal/gateway/authorize` (itens de F04), A4 acusa por desenho: rode depois de `./catraca reset`.
 
 ### Prazos em tempo real (modo de atraso real)
-Suba **sem** `--delay`. V11 a V13 valem em janelas sem salto de relógio.
+Suba **sem** `--delay`. V11 a V13 valem em janelas sem salto de relógio. `await` mede com o relógio de parede (`date`): neste tipo de host, uma janela que atravessa um par de saltos soma até cerca de 3 s à medida (2,5 s reais lidos como 5,2 s na evidência). Medida acima do limite numa janela com salto não vale e é repetida; use a checagem de relógio em paralelo para saber.
 ```sh
 ./catraca up --test >/dev/null
 st()   { get $1 | field status; }
