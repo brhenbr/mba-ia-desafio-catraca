@@ -53,9 +53,22 @@ Houve ainda uma execução iniciada em segundo plano por engano, interrompida lo
 - **Comportamento da F07:** como aprovado, 401 para prefixo não canônico, com ou sem chave; com o prefixo por extenso e o resto codificado, a rota responde com a chave. Única diferença: `POST` com prefixo não canônico **sem `Origin`** responde 401 (antes, 403 da checagem de Origin de F01), porque a isenção de sessão agora segue a rota casada. O contrato V02 da F07 envia `Origin` e não muda.
 - **Verificado pelo implementador:** `tsc` e os 107 casos de `f00-guards-bypass` e `f07-*` juntos; `./catraca up` com o app real saudável, sem `SyntaxError`, e G1 a G4 com `curl`. Gates na seção abaixo.
 
+### Na união com a F07 (commit `d8bb623`, que tem todo o código)
+Execuções em sequência, todas as que houve nesta etapa; nenhum teste alterado ou afrouxado. Host com 4 CPUs, dividido com outras execuções (contêineres de outras features no ar). Carga = média de 1 minuto, amostrada a cada 5 s com a trava já obtida.
+
+| Execução | Resultado | Duração (teto) | Carga inicial / média / máxima |
+|---|---|---|---|
+| rápido 1 (21:06 UTC) | aprovado: 614 aprovados, 6 pulados, ciclo de vida OK | 256 s (300 s) | 3,2 / 5,7 / 8,9 |
+| rápido 2 (21:12) | **reprovado**: F03-A01, 1072 ms (limite 1000 ms); 613 aprovados, 6 pulados; ciclo de vida não rodou | n/a | 3,6 / 5,4 / 6,7 |
+| rápido 3 (21:15) | aprovado: 614 aprovados, 6 pulados, ciclo de vida OK, com folga de 6 s no teto | 294 s (300 s) | 6,0 / 8,8 / 11,3 |
+| completo 1 (21:21) | **reprovado**: F03-A01, 1014 ms; 619 aprovados; ciclo de vida do nível completo não rodou | suíte 424 s (1500 s) | 9,0 / 10,4 / 14,8 |
+
+Não houve três aprovações seguidas. As duas reprovações são o mesmo limite de latência, já no grupo isolado do `vitest` (isolado dos outros arquivos, não do resto do host). Inferência, não provada: a causa é a carga; esta correção só acrescenta comparação de texto por requisição. A execução 2 falhou com carga média menor que a da 3, então a média de 1 minuto não explica sozinha.
+
 ## Pendências
+- `gates --full` **ainda não aprovado**, e o ciclo de vida do nível completo não foi exercitado nesta branch: repetir com a máquina livre.
+- F03-A01 (limite de 1 s) e o teto de 300 s do gate rápido continuam sensíveis à carga do host: sessão principal e dono da F03.
 - Testes de F03 e F04 sensíveis à carga do host (execuções 1, 3 e 4) e folga pequena no teto do gate rápido (execução 2): avaliar com a máquina ociosa; dono das features, se repetir.
-- `gates --full` na integração.
 - F07: o `onRequest` do núcleo continua sendo a guarda da chave. O hook da F07 com `isPartnerPath` é só recusa adicional; retirá-lo (e o export) é decisão futura com o dono da F07.
 - F06: o valor de `next` recebido pelo login continua sendo entrada do usuário; a tela precisa validá-lo.
 - Arquiteto-software: se `contratos.md` passar a descrever os guardas, apontar para o ADR 0006.
