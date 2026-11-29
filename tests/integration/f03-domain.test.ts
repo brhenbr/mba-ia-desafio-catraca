@@ -347,26 +347,37 @@ describe('F03 laço de resolução', () => {
     const poisoned = ids[0] as string;
     // ids[1] pode cair no mesmo lote de 2 do envenenado; ids[2] em diante, nunca
     const healthy = ids.slice(2);
-    await app.db.query(`CREATE FUNCTION test_poison() RETURNS trigger LANGUAGE plpgsql AS $$
-      BEGIN IF OLD.id = '${poisoned}' THEN RAISE EXCEPTION 'linha envenenada'; END IF; RETURN NEW; END $$;
+    // A sequência não é desfeita pelo rollback: conta quantas vezes o lote envenenado falhou.
+    await app.db.query(`CREATE SEQUENCE test_poison_hits;
+      CREATE FUNCTION test_poison() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN IF OLD.id = '${poisoned}' THEN PERFORM nextval('test_poison_hits'); RAISE EXCEPTION 'linha envenenada'; END IF;
+      RETURN NEW; END $$;
       CREATE TRIGGER test_poison BEFORE UPDATE ON tickets FOR EACH ROW EXECUTE FUNCTION test_poison()`);
+    const hits = async () =>
+      Number((await app.db.query<{ n: number }>('SELECT CASE WHEN is_called THEN last_value ELSE 0 END AS n FROM test_poison_hits')).rows[0]?.n);
+    const statuses = (list: string[]) => Promise.all(list.map((id) => statusOf(app.db, id)));
     try {
+      // 1. Uma única passada, sem o laço de fundo (app desligado): com ele no ar, o SKIP LOCKED
+      //    faz a passada pular as linhas que ele trava, e o resultado dependeria de quem chega antes.
+      await app.stop();
       await forceDue(app.db, ...ids);
-      // o laço de fundo (lote de 200) falha o lote inteiro; a passada de lote 2 resolve os outros
-      const errors: string[] = [];
-      const deadline = performance.now() + 5_000;
-      for (;;) {
-        await resolvePending(app.db, 2).catch((err: Error) => errors.push(err.message));
-        const statuses = await Promise.all(healthy.map((id) => statusOf(app.db, id)));
-        if (errors.length > 0 && statuses.every((st) => st === 'confirmed')) break;
-        if (performance.now() > deadline) throw new Error(`lotes seguintes não resolvidos: ${statuses}`);
+      await expect(resolvePending(app.db, 2)).rejects.toThrow(/envenenada/);
+      expect(await statuses(healthy)).toEqual(healthy.map(() => 'confirmed'));
+      expect(await statusOf(app.db, poisoned)).toBe('pending');
+      expect(await hits()).toBe(1);
+
+      // 2. Com o app de volta, o laço de fundo falha, registra e volta a tentar (não morre).
+      await app.restart();
+      const deadline = performance.now() + 30_000;
+      while ((await hits()) < 3) {
+        if (performance.now() > deadline) throw new Error('o laço de fundo não voltou a tentar');
         await sleep(20);
       }
-      expect(errors[0]).toMatch(/envenenada/);
       expect(await statusOf(app.db, poisoned)).toBe('pending');
     } finally {
-      await app.db.query('DROP TRIGGER test_poison ON tickets; DROP FUNCTION test_poison()');
+      await app.db.query('DROP TRIGGER test_poison ON tickets; DROP FUNCTION test_poison(); DROP SEQUENCE test_poison_hits');
+      await app.restart();
     }
-    await waitForStatus(app.db, poisoned, 'confirmed', 3_000); // a volta seguinte recupera
+    await waitForStatus(app.db, poisoned, 'confirmed', 30_000); // a volta seguinte recupera
   });
 });
