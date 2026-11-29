@@ -27,7 +27,7 @@ const text = (max: number) =>
     .refine((v) => !v.includes('\u0000'));
 
 // `cardNumber` é `unknown` de propósito: a validação do cartão é uma só, a de `purchase`.
-const common = { eventId: z.string().min(1), cardNumber: z.unknown() };
+const common = { eventId: z.string().min(1), cardNumber: z.unknown().optional() };
 const purchaseBody = z.discriminatedUnion('channel', [
   z.object({ channel: z.literal('storefront'), participantId: text(64), ...common }).strict(),
   z.object({ channel: z.literal('partner'), buyerEmail: text(254), ...common }).strict(),

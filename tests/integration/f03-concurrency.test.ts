@@ -2,17 +2,19 @@
 // (a) trava retida, determinístico; (b) rajada com barreira, repetida em eventos novos.
 // Oráculo: SQL direto. As auditorias A1 a A9 rodam depois de cada teste.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { cancelEvent, lockEvent, updateEvent } from '../../src/modules/events/api.ts';
-import { markCheckedIn, purchase, seatsFor } from '../../src/modules/tickets/api.ts';
-import { resolvePending } from '../../src/modules/tickets/domain/resolve.ts';
+import * as events from '../../src/modules/events/api.ts';
+import * as ticketsApi from '../../src/modules/tickets/api.ts';
+import type { Tx } from '../../src/core/types.ts';
+import * as loop from '../../src/modules/tickets/domain/resolve.ts';
 import { applyResolution, cancelOpenTickets } from '../../src/modules/tickets/domain/transitions.ts';
 import { burst, fulfilled, rejected } from '../support/burst.ts';
+import { retrySpuriousTimeout as clockSafe } from '../support/f03-clock.ts';
 import { rounds } from '../support/gate-level.ts';
 import { startSampler } from '../support/sampler.ts';
 import {
   auditViolations,
   buildTicketsApp,
-  buyAsPartner,
+  buyAsPartner as rawBuyAsPartner,
   cancel,
   card,
   databaseDeadlocks,
@@ -21,7 +23,7 @@ import {
   expectBlocked,
   forceDue,
   holdTransaction,
-  mustBuy,
+  mustBuy as rawMustBuy,
   mustBuyConfirmed,
   newEvent,
   rawReserve,
@@ -34,6 +36,21 @@ import {
 
 const BUY_ROUNDS = rounds({ fast: 3, full: 20 });
 const RACE_ROUNDS = rounds({ fast: 10, full: 50 });
+
+// Operações do produto. Só um estouro de prazo IMPOSSÍVEL (salto de relógio, ADR 0013) é repetido;
+// dentro de uma transação retida pelo teste, nada é repetido.
+const safe = <T>(tx: Tx | undefined, op: () => Promise<T>) => (tx ? op() : clockSafe(op));
+const { lockEvent } = events;
+const { seatsFor } = ticketsApi;
+const cancelEvent = (actor: string, id: string) => clockSafe(() => events.cancelEvent(actor, id));
+const updateEvent = (actor: string, id: string, patch: Parameters<typeof events.updateEvent>[2], tx?: Tx) =>
+  safe(tx, () => events.updateEvent(actor, id, patch, tx));
+const purchase = (input: Parameters<typeof ticketsApi.purchase>[0]) => clockSafe(() => ticketsApi.purchase(input));
+const markCheckedIn = (eventId: string, ticketId: string, tx?: Tx) =>
+  safe(tx, () => ticketsApi.markCheckedIn(eventId, ticketId, tx));
+const resolvePending = (...args: Parameters<typeof loop.resolvePending>) => clockSafe(() => loop.resolvePending(...args));
+const buyAsPartner = (eventId: string, last4?: string) => clockSafe(() => rawBuyAsPartner(eventId, last4));
+const mustBuy = (eventId: string, last4?: string) => clockSafe(() => rawMustBuy(eventId, last4));
 
 let app: TicketsApp;
 let changesOf: (ids: string[]) => Promise<string[]>;
@@ -55,7 +72,12 @@ afterEach(async () => {
 
 /** Falha se qualquer chamada lançou (40P01, 55P03, pool esgotado...). */
 function settledValues<T>(results: PromiseSettledResult<T>[]): T[] {
-  expect(rejected(results)).toEqual([]);
+  // com SQLSTATE e instante, para a causa aparecer no relatório
+  const failures = rejected(results).map((e) => {
+    const { code, message } = e as { code?: string; message?: string };
+    return `${new Date().toISOString()} ${code ?? 'sem SQLSTATE'} ${message}`;
+  });
+  expect(failures).toEqual([]);
   return fulfilled(results);
 }
 

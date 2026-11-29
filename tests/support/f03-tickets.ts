@@ -13,6 +13,7 @@ import { cancelEvent, createEvent, publishEvent, type EventView } from '../../sr
 import { authorize } from '../../src/modules/gateway/api.ts';
 import { purchase, type PurchaseReceipt, type TicketStatus } from '../../src/modules/tickets/api.ts';
 import { appEnv, databaseUrl } from './app-env.ts';
+import { retrySpuriousTimeout } from './f03-clock.ts';
 import { randomSuffix } from './fixture-modules.ts';
 
 export const TEST_TOKEN = 'catraca-test-token';
@@ -62,7 +63,9 @@ export interface TicketsApp {
   url: string;
   organizerId: string;
   participantId: string;
-  /** Fecha e sobe de novo no mesmo banco (reinício do app). */
+  /** Desliga a aplicação; o banco continua. */
+  stop(): Promise<void>;
+  /** Fecha (se ainda estiver no ar) e sobe de novo no mesmo banco. */
   restart(): Promise<void>;
   close(): Promise<void>;
 }
@@ -87,18 +90,25 @@ export async function buildTicketsApp(opts: TicketsAppOptions = {}): Promise<Tic
       );
       return (rows[0] as { id: string }).id;
     };
+    let running = true;
     const app: TicketsApp = {
       built,
       db,
       url: database.url,
       organizerId: await userId('organizer'),
       participantId: await userId('participant'),
-      async restart() {
+      async stop() {
+        if (!running) return;
+        running = false;
         await app.built.close();
+      },
+      async restart() {
+        await app.stop();
         app.built = await start();
+        running = true;
       },
       async close() {
-        await app.built.close();
+        await app.stop();
         await app.db.close();
         await database.drop();
       },
@@ -131,7 +141,8 @@ export async function newEvent(
 }
 
 export async function cancel(app: TicketsApp, eventId: string, tx?: Tx): Promise<void> {
-  const result = await cancelEvent(app.organizerId, eventId, tx);
+  const run = () => cancelEvent(app.organizerId, eventId, tx);
+  const result = await (tx ? run() : retrySpuriousTimeout(run));
   if (!result.ok) throw new Error(result.error);
 }
 
