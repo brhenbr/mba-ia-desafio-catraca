@@ -30,7 +30,7 @@ export interface Measured {
  * Duas amostras separadas por 250 ms, ficando com a maior, descartam o recuo transitório que a
  * sincronização de hora do hipervisor pode causar. Não adiciona latência ao instante medido.
  */
-async function wallTimeOf(at: number): Promise<number> {
+export async function wallTimeOf(at: number): Promise<number> {
   const first = Date.now() - performance.now();
   await sleep(250);
   return at + Math.max(first, Date.now() - performance.now());

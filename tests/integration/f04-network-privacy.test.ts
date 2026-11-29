@@ -9,7 +9,7 @@ import { buildApp } from '../../src/core/app.ts';
 import type { Tx } from '../../src/core/types.ts';
 import { authorize, resultsFor } from '../../src/modules/gateway/api.ts';
 import { appEnv, databaseUrl } from '../support/app-env.ts';
-import { cardEnding, gatewayHttp, sleep, TEST_TOKEN, waitForOutcome } from '../support/f04-gateway.ts';
+import { cardEnding, sleep, TEST_TOKEN, waitForOutcome, wallTimeOf } from '../support/f04-gateway.ts';
 import { walkTs } from '../support/imports.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -179,7 +179,7 @@ describe('F04-A08 com processo real: o processo morre e o cartão não aparece n
     );
     expect(measured.outcome).toBe('approved');
     const { dueAt } = JSON.parse(before) as { dueAt: string };
-    expect(Date.now()).toBeGreaterThanOrEqual(Date.parse(dueAt) - 5);
+    expect(await wallTimeOf(performance.now())).toBeGreaterThanOrEqual(Date.parse(dueAt) - 5);
     await kill(child);
 
     // Os logs existem (requisições registradas) e não trazem o número, nem sem o final.
