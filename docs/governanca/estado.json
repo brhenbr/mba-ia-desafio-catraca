@@ -1,0 +1,115 @@
+{
+  "atualizado_em": "2026-11-28",
+  "features": [
+    {
+      "id": "F00",
+      "nome": "Base: harness, seed e gates",
+      "wave": 0,
+      "dependencias": [],
+      "status": "concluida",
+      "branch": "feat/f00-base",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F00/2026-11-28-avaliacao-2.md",
+      "commit_avaliado": "40e5574"
+    },
+    {
+      "id": "F01",
+      "nome": "Contas e acesso",
+      "wave": 1,
+      "dependencias": ["F00"],
+      "status": "em_avaliacao",
+      "branch": "feat/f01-contas",
+      "relatorio_avaliacao": null,
+      "commit_avaliado": "eee390e"
+    },
+    {
+      "id": "F02",
+      "nome": "Eventos (domínio)",
+      "wave": 1,
+      "dependencias": ["F00"],
+      "status": "concluida",
+      "branch": "feat/f02-eventos",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F02/2026-11-28-avaliacao-1.md",
+      "commit_avaliado": "bf38386"
+    },
+    {
+      "id": "F03",
+      "nome": "Vendas e ingressos",
+      "wave": 2,
+      "dependencias": ["F01", "F02", "F04"],
+      "status": "pendente",
+      "branch": null,
+      "relatorio_avaliacao": null,
+      "commit_avaliado": null
+    },
+    {
+      "id": "F04",
+      "nome": "Gateway simulado",
+      "wave": 1,
+      "dependencias": ["F00"],
+      "status": "em_implementacao",
+      "branch": "feat/f04-gateway",
+      "relatorio_avaliacao": null,
+      "commit_avaliado": null
+    },
+    {
+      "id": "F05",
+      "nome": "Área do organizador e página de gestão",
+      "wave": 2,
+      "dependencias": ["F01", "F02"],
+      "status": "pendente",
+      "branch": null,
+      "relatorio_avaliacao": null,
+      "commit_avaliado": null
+    },
+    {
+      "id": "F06",
+      "nome": "Vitrine e Meus ingressos",
+      "wave": 3,
+      "dependencias": ["F01", "F02", "F03"],
+      "status": "pendente",
+      "branch": null,
+      "relatorio_avaliacao": null,
+      "commit_avaliado": null
+    },
+    {
+      "id": "F07",
+      "nome": "API de parceiros",
+      "wave": 3,
+      "dependencias": ["F00", "F02", "F03"],
+      "status": "pendente",
+      "branch": null,
+      "relatorio_avaliacao": null,
+      "commit_avaliado": null
+    },
+    {
+      "id": "F08",
+      "nome": "Check-in",
+      "wave": 3,
+      "dependencias": ["F02", "F03", "F05"],
+      "status": "pendente",
+      "branch": null,
+      "relatorio_avaliacao": null,
+      "commit_avaliado": null
+    },
+    {
+      "id": "F09",
+      "nome": "Painel",
+      "wave": 3,
+      "dependencias": ["F03", "F05"],
+      "status": "pendente",
+      "branch": null,
+      "relatorio_avaliacao": null,
+      "commit_avaliado": null
+    },
+    {
+      "id": "F10",
+      "nome": "Edição de evento (interface)",
+      "wave": 3,
+      "dependencias": ["F02", "F03", "F05"],
+      "status": "pendente",
+      "branch": null,
+      "relatorio_avaliacao": null,
+      "commit_avaliado": null
+    }
+  ]
+}

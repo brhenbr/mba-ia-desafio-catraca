@@ -61,7 +61,8 @@ describe('F00-A10: dois módulos em branches separadas, merge sem conflito e os 
     const built = await buildApp({ env: appEnv(), modulesDir, logger: false });
     const db = createDb(databaseUrl(), { max: 2 });
     try {
-      expect(built.modules.map((m) => m.module.name).sort()).toEqual([a, b].sort());
+      // Módulos reais de features já integradas (src/modules/*) sobem junto; só os de exemplo são conferidos.
+      expect(built.modules.map((m) => m.module.name)).toEqual(expect.arrayContaining([a, b]));
       for (const ex of [exA, exB]) {
         const res = await built.app.inject(ex.route);
         expect(res.statusCode).toBe(200);

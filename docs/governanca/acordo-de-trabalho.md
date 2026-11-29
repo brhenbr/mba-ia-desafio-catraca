@@ -7,6 +7,7 @@ Define como o projeto é conduzido. Dono: Governança.
 - A pessoa responsável pelo projeto decide produto e arquitetura (fases 1 e 2) e valida o relatório de UAT (fase 5).
 - Fora disso, só é chamada quando for absolutamente necessário: mudança de escopo ou de arquitetura aprovada, ambiguidade relevante do enunciado ou ação que só ela pode executar.
 - Decisões menores são tomadas pelos agentes e registradas.
+- Decisão da pessoa responsável (2026-11-28): autonomia máxima. Os agentes decidem e registram (ADR ou registro) tudo o que conseguirem resolver; ela só é chamada para o que for irresolvível, no formato: o quê, por que é problema, opções com prós e contras, sugestão e consequência de não agir.
 - Autorizado: subagentes para as personas; criar o repositório; commits, push, PRs e merge neste repositório. Merge somente com gates e avaliação aprovados.
 
 ## 2. Equipe (proposta para a fase 0)
@@ -64,7 +65,9 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Decisão da pessoa responsável (2026-11-28): delegou ao PO a divisão em features e aos arquitetos as decisões técnicas; não decide nesses pontos.
 - Feito na fase 2: ADRs, C1/C2 (`docs/arquitetura/`), C3, contratos, estados e sequências (`software/`), modelos e `audit.sql` (`dados/`), estratégia de testes (`docs/testes/`). Decisões técnicas delegadas aos arquitetos (registros em `docs/governanca/registros/`).
 - F00 (Base) aprovada na avaliação 2 (`docs/testes/avaliacoes/F00/2026-11-28-avaliacao-2.md`, commit avaliado 40e5574) e integrada à `main` por PR. A avaliação 1 reprovou e permanece como histórico.
-- Próximo passo: o testador alinha o `fluxo-avaliador.md` aos formulários e `data-testid` de `software/contratos.md` §13-14; criar o arquivo de estado do projeto (features, status, último relatório); iniciar a wave 1 (F01, F02, F04) em paralelo, cada feature em branch própria com spec, plano e contrato, avaliada por avaliador novo.
+- Feito: `fluxo-avaliador.md` alinhado aos formulários e `data-testid` (9 lacunas de testabilidade registradas para os arquitetos em `2026-11-28-fluxo-avaliador-alinhado.md`); arquivo de estado em `docs/governanca/estado.json`.
+- Em andamento: wave 1 (F01, F02, F04) em paralelo, cada feature no seu worktree e branch (`feat/f01-contas`, `feat/f02-eventos`, `feat/f04-gateway`).
+- Próximo passo: avaliar cada feature da wave 1 com avaliador novo; corrigir e reavaliar até aprovar; PRs e merge; depois wave 2 (F03, F05).
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.
