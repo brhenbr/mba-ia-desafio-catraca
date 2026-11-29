@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-11-28",
+  "atualizado_em": "2026-11-29",
   "features": [
     {
       "id": "F00",
@@ -36,20 +36,20 @@
       "nome": "Vendas e ingressos",
       "wave": 2,
       "dependencias": ["F01", "F02", "F04"],
-      "status": "em_implementacao",
+      "status": "concluida",
       "branch": "feat/f03-vendas",
-      "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F03/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "b42f6b9"
     },
     {
       "id": "F04",
       "nome": "Gateway simulado",
       "wave": 1,
       "dependencias": ["F00"],
-      "status": "em_avaliacao",
+      "status": "concluida",
       "branch": "feat/f04-gateway",
-      "relatorio_avaliacao": "docs/testes/avaliacoes/F04/2026-11-29-avaliacao-1.md",
-      "commit_avaliado": "c597de8"
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F04/2026-11-29-avaliacao-2.md",
+      "commit_avaliado": "76d3da7"
     },
     {
       "id": "F05",
@@ -66,8 +66,8 @@
       "nome": "Vitrine e Meus ingressos",
       "wave": 3,
       "dependencias": ["F01", "F02", "F03"],
-      "status": "pendente",
-      "branch": null,
+      "status": "em_implementacao",
+      "branch": "feat/f06-vitrine",
       "relatorio_avaliacao": null,
       "commit_avaliado": null
     },
@@ -76,8 +76,8 @@
       "nome": "API de parceiros",
       "wave": 3,
       "dependencias": ["F00", "F02", "F03"],
-      "status": "pendente",
-      "branch": null,
+      "status": "em_implementacao",
+      "branch": "feat/f07-parceiros",
       "relatorio_avaliacao": null,
       "commit_avaliado": null
     },
