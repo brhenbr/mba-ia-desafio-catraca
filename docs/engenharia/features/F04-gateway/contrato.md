@@ -4,11 +4,21 @@ Dono: engenheiro (escreve); avaliador (executa). Origem dos critérios: [PRD](..
 
 ## 1. Pré-requisitos
 - Docker (Compose v2) e Git; `curl` e `bash` no host; Linux, macOS ou WSL. Clone limpo no commit da passagem; comandos a partir da raiz.
-- Relógio estável: o gateway usa o relógio do banco (ADR 0004) e os itens de tempo medem pelo relógio de parede. Antes de medir, rode `python3 -c 'import time; p=time.monotonic(); b=time.time()-p; end=p+70
-while time.monotonic()<end:
-    m=time.monotonic(); d=time.time()-m-b
-    if abs(d)>0.5: print(round(m-p,1), round(d,1)); b+=d
-    time.sleep(0.001)'`. Saída vazia é o esperado. Linhas na saída indicam que o relógio da máquina (VM do WSL2 ou do Docker) está sendo corrigido aos saltos: uma medição atravessada por um salto não vale; ressincronize (`wsl --shutdown`, reiniciar o Docker) ou repita a medição.
+- Relógio estável: o gateway usa o relógio do banco (ADR 0004) e os itens de tempo medem pelo relógio de parede. Antes de medir, rode o bloco abaixo (precisa de `python3`; dura 70 s). Saída vazia é o esperado. Linhas na saída indicam que o relógio da máquina (VM do WSL2 ou do Docker) está sendo corrigido aos saltos: uma medição atravessada por um salto não vale; ressincronize (`wsl --shutdown` ou reinício do Docker) ou repita a medição.
+```bash
+python3 - <<'EOF'
+import time
+start = time.monotonic()
+base = time.time() - start
+while time.monotonic() < start + 70:
+    now = time.monotonic()
+    jump = time.time() - now - base
+    if abs(jump) > 0.5:
+        print(round(now - start, 1), round(jump, 1))
+        base += jump
+    time.sleep(0.001)
+EOF
+```
 - Isolamento: se houver outros ambientes na máquina, exporte antes `CATRACA_PROJECT`, `CATRACA_PORT`, `CATRACA_GATE_PROJECT` e `CATRACA_GATE_PORT` com valores próprios e passe sempre `-p` ao `docker compose`. Sem elas valem `catraca`, `18080`, `catraca-gate` e `18181`.
 
 Preparação do shell (usada por todos os itens):
