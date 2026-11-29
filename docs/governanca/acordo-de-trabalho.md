@@ -67,8 +67,8 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - F00 (Base) aprovada na avaliação 2 (`docs/testes/avaliacoes/F00/2026-11-28-avaliacao-2.md`, commit avaliado 40e5574) e integrada à `main` por PR. A avaliação 1 reprovou e permanece como histórico.
 - Feito: `fluxo-avaliador.md` alinhado aos formulários e `data-testid` (9 lacunas de testabilidade registradas para os arquitetos em `2026-11-28-fluxo-avaliador-alinhado.md`); arquivo de estado em `docs/governanca/estado.json`.
 - Wave 1: F01 (PR #3) e F02 (PR #2) integradas. F04: código pronto na branch `feat/f04-gateway`; avaliação 1 reprovada só por ser inconclusiva (atrasos de 32 a 38 s não medíveis com o relógio do host saltando; registro `2026-11-29-relogio-do-host.md`). Merge aguarda nova avaliação.
-- Wave 2: F05 integrada (PR #4). F03 em implementação (`feat/f03-vendas`, empilhada sobre a F04; só integra depois dela).
-- Próximo passo: relógio do Windows sincronizado → reavaliar a F04 → merge; avaliar F03 e F05; depois wave 3.
+- Wave 2: F05 integrada (PR #4). F03 aprovada na avaliação 1 (`docs/testes/avaliacoes/F03/2026-11-29-avaliacao-1.md`, na branch `feat/f03-vendas`); só integra depois da F04, que está contida nela.
+- Próximo passo: relógio do Windows sincronizado → reavaliar a F04 → merge da F04 e da F03. Em paralelo, wave 3 em branches empilhadas sobre `feat/f03-vendas`.
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.
