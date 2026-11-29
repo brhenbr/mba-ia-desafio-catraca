@@ -47,6 +47,18 @@ export interface ModuleContext {
     every(name: string, ms: number, fn: (db: Db) => Promise<void>): void;
   };
   manage?: ManageApi;
+  /** Só existe quando a suíte passa `overrides` ao `buildApp` (contratos §12). */
+  overrides?: Readonly<ModuleOverrides>;
+}
+
+/**
+ * Pontos de injeção da suíte repassados aos módulos (contratos §12, mutação de protocolo).
+ * `core` não importa módulos: por isso o retorno de `lockEvent` é `unknown`.
+ */
+export interface ModuleOverrides {
+  lockEvent?: (tx: Tx, eventId: string) => Promise<unknown>;
+  /** Adicionais: rodam depois dos tratadores registrados, na mesma transação. */
+  cancellationHandlers?: Array<{ onEventCancelled(tx: Tx, eventId: string): Promise<void> }>;
 }
 
 export interface Module {
