@@ -24,20 +24,27 @@ export async function seed(db: Tx): Promise<void> {
     { ...creds.participant, role: 'participant' as const },
   ];
 
+  const missing: SeedAccount[] = [];
   for (const account of accounts) {
     const exists = await db.query(
       'SELECT 1 FROM users WHERE email_normalized = lower(btrim($1))',
       [account.email],
     );
-    if (exists.rowCount > 0) continue;
+    if (exists.rowCount === 0) missing.push(account);
+  }
+  // O scrypt roda em paralelo (threadpool) e o SQL em série na transação: a seed segura a
+  // trava que enfileira as outras subidas, então o trecho caro deve ser curto.
+  const hashes = await Promise.all(missing.map((a) => hashPassword(a.password)));
+  for (const [i, account] of missing.entries()) {
     await insertUser(db, {
       name: account.name,
       email: account.email,
-      passwordHash: await hashPassword(account.password),
+      passwordHash: hashes[i] as string,
       role: account.role,
     });
   }
 
+  const stored: Array<{ account: SeedAccount; passwordHash: string }> = [];
   for (const account of accounts) {
     const found = await db.query<{ role: string; password_hash: string }>(
       'SELECT role, password_hash FROM users WHERE email_normalized = lower(btrim($1))',
@@ -50,10 +57,15 @@ export async function seed(db: Tx): Promise<void> {
         `seed de contas: "${account.email}" existe com papel "${row.role}" (esperado "${account.role}"); rode ./catraca reset`,
       );
     }
-    if (!(await verifyPassword(account.password, row.password_hash))) {
-      throw new Error(
-        `seed de contas: a senha de "${account.email}" difere de config/demo-credentials.json; rode ./catraca reset`,
-      );
-    }
+    stored.push({ account, passwordHash: row.password_hash });
+  }
+  const matches = await Promise.all(
+    stored.map((s) => verifyPassword(s.account.password, s.passwordHash)),
+  );
+  const wrong = stored[matches.indexOf(false)];
+  if (wrong) {
+    throw new Error(
+      `seed de contas: a senha de "${wrong.account.email}" difere de config/demo-credentials.json; rode ./catraca reset`,
+    );
   }
 }
