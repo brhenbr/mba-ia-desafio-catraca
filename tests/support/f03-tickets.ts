@@ -333,14 +333,15 @@ export async function rowsWithText(db: Queryable, pattern: string): Promise<stri
  * muda no máximo o número de vezes esperado, com quantos laços estiverem rodando.
  */
 export async function recordStatusChanges(db: Queryable) {
-  await db.query(`CREATE TABLE test_status_changes (ticket_id text, old_status text, new_status text);
+  await db.query(`CREATE TABLE test_status_changes (seq serial, ticket_id text, old_status text, new_status text);
     CREATE FUNCTION test_record_status() RETURNS trigger LANGUAGE plpgsql AS $$
-    BEGIN INSERT INTO test_status_changes VALUES (OLD.id, OLD.status, NEW.status); RETURN NEW; END $$;
+    BEGIN INSERT INTO test_status_changes (ticket_id, old_status, new_status)
+          VALUES (OLD.id, OLD.status, NEW.status); RETURN NEW; END $$;
     CREATE TRIGGER test_record_status AFTER UPDATE OF status ON tickets
       FOR EACH ROW EXECUTE FUNCTION test_record_status()`);
   return async (ticketIds: string[]) => {
     const { rows } = await db.query<{ ticket_id: string; old_status: string; new_status: string }>(
-      'SELECT * FROM test_status_changes WHERE ticket_id = ANY($1::text[])',
+      'SELECT * FROM test_status_changes WHERE ticket_id = ANY($1::text[]) ORDER BY seq',
       [ticketIds],
     );
     return rows.map((r) => `${r.ticket_id}:${r.old_status}>${r.new_status}`);
