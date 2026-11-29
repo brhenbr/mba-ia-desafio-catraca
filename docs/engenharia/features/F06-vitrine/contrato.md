@@ -96,7 +96,7 @@ Esperado: `303 -> .../login?next=%2Fevents%2F<EP>`; o campo oculto `next` com `/
 ```sh
 echo "--- V04 conta nova pela tela, compra com 0001: pendente e, em até 5 s, confirmado, com código"
 E4=$(mk "Compra-$RUN" 10 100,00); pub $E4
-P1=$(signup p1); echo "${P1:+P1 ok}"; page "$P1" /my-tickets | has 'ticket"'
+P1=$(signup p1); echo "${P1:+P1 ok}"; page "$P1" /my-tickets | has ticket
 date -u +%T.%3N; buy "$P1" $E4 0001
 page "$P1" /my-tickets | tid ticket-event; page "$P1" /my-tickets | tid ticket-status; C1=$(page "$P1" /my-tickets | tid ticket-code); echo "$C1" | grep -cE '^[A-Z0-9]{8}$'
 sleep 5; date -u +%T.%3N; page "$P1" /my-tickets | tid ticket-status
@@ -220,10 +220,12 @@ Esperado: `303` (publicar), `303 -> .../my-tickets`; três linhas começando por
 
 ```sh
 echo "--- V13 o número do cartão não aparece nos logs do app"
-docker compose -p "${CATRACA_PROJECT:-catraca}" logs app | grep -cE '40000000000000(0[1-4])'
-rm -f v06.txt v08.txt v09.txt v10.txt v10.log v11.txt
+docker compose -p "${CATRACA_PROJECT:-catraca}" logs app > v13.log 2>&1
+grep -c '/purchase' v13.log                                  # os envios estão nos logs
+grep -cE '40000000000000(0[1-4])' v13.log
+rm -f v06.txt v08.txt v09.txt v10.txt v10.log v11.txt v13.log
 ```
-Esperado: `0`.
+Esperado: um número maior que 0 (as compras foram registradas) e `0`.
 
 ### Testes automatizados do gate (`./catraca gates`)
 Nomes de arquivo para procurar na saída verbose do vitest.
