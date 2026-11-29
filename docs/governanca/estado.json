@@ -56,10 +56,10 @@
       "nome": "Área do organizador e página de gestão",
       "wave": 2,
       "dependencias": ["F01", "F02"],
-      "status": "em_implementacao",
+      "status": "concluida",
       "branch": "feat/f05-organizador",
-      "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F05/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "a3d503f"
     },
     {
       "id": "F06",
