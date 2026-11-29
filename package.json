@@ -1,0 +1,29 @@
+{
+  "name": "catraca",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Catraca: MVP de venda de ingressos para eventos pequenos",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "seed": "node src/seed-cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "credentials:write": "node scripts/render-credentials.ts --write"
+  },
+  "dependencies": {
+    "fastify": "5.12.8",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
