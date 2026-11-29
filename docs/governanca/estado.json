@@ -106,7 +106,7 @@
       "nome": "Edição de evento (interface)",
       "wave": 3,
       "dependencias": ["F02", "F03", "F05"],
-      "status": "em_implementacao",
+      "status": "em_avaliacao",
       "branch": "feat/f10-edicao",
       "relatorio_avaliacao": null,
       "commit_avaliado": null
