@@ -36,8 +36,8 @@
       "nome": "Vendas e ingressos",
       "wave": 2,
       "dependencias": ["F01", "F02", "F04"],
-      "status": "pendente",
-      "branch": null,
+      "status": "em_implementacao",
+      "branch": "feat/f03-vendas",
       "relatorio_avaliacao": null,
       "commit_avaliado": null
     },
@@ -48,7 +48,7 @@
       "dependencias": ["F00"],
       "status": "em_avaliacao",
       "branch": "feat/f04-gateway",
-      "relatorio_avaliacao": null,
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F04/2026-11-29-avaliacao-1.md",
       "commit_avaliado": "c597de8"
     },
     {
@@ -56,10 +56,10 @@
       "nome": "Área do organizador e página de gestão",
       "wave": 2,
       "dependencias": ["F01", "F02"],
-      "status": "pendente",
-      "branch": null,
-      "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "status": "concluida",
+      "branch": "feat/f05-organizador",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F05/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "a3d503f"
     },
     {
       "id": "F06",
