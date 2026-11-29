@@ -17,7 +17,7 @@ Dono: engenheiro. Spec: [spec.md](spec.md). Verificação: [contrato.md](contrat
 - **Medição de tempo nos testes** pelo relógio de parede, o mesmo do banco (ADR 0012), com amostra dupla que descarta recuo transitório do relógio.
 - **Nível do gate** (ADR 0007): o rápido fixa atrasos em 100 a 300 ms; o completo mede em tempo real (20 de 0001, 0002 e outros finais em rajada, 10 de 0003/0004, 30 simultâneas, XC-F04-F00).
 - **Sem seed:** F04 não tem dado de demonstração.
-- **Isolamento de execução em paralelo:** projeto `catraca-f04` na porta 18104 e gate `catraca-f04-gate` na porta 18114. A tag de imagem `catraca-app:local` é comum a todos os projetos (fixa em `compose.yaml`, do núcleo); anotado no registro como risco.
+- **Isolamento de execução em paralelo:** projeto `catraca-f04` na porta 18104 e gate `catraca-f04-gate` na porta 18114. A tag de imagem é própria de cada projeto desde o `compose.yaml` integrado da `main`.
 
 ## Riscos
 - Medição de prazo em máquina carregada: a tolerância superior dos testes de tempo real cobre o intervalo de sondagem; o limite inferior é estrito.
