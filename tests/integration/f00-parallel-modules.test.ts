@@ -27,6 +27,8 @@ describe('F00-A10: dois módulos em branches separadas, merge sem conflito e os 
     git('init', '-q', '-b', 'main');
     // A base é o src/ real do repositório (núcleo + pasta de módulos), sem editar nada nele.
     cpSync(REPO_SRC, join(workDir, 'src'), { recursive: true });
+    // O núcleo lê config/demo-credentials.json relativo a src/ (as seeds dos módulos reais também).
+    cpSync(join(REPO_SRC, '..', 'config'), join(workDir, 'config'), { recursive: true });
     git('add', '-A');
     git('commit', '-q', '-m', 'base');
 

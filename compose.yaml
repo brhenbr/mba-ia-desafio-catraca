@@ -15,10 +15,14 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catraca -d catraca"]
       interval: 2s
       timeout: 3s
       retries: 30
+      # Sondagem curta só durante a subida. Por TCP (-h): o servidor temporário do initdb
+      # escuta só no socket e não pode contar como pronto.
+      start_period: 30s
+      start_interval: 500ms
 
   app:
     build: .
@@ -42,7 +46,8 @@ services:
       interval: 2s
       timeout: 3s
       retries: 60
-      start_period: 3s
+      start_period: 30s
+      start_interval: 500ms
     stop_grace_period: 10s
 
   tests:
