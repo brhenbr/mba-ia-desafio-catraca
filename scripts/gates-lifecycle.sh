@@ -1,13 +1,13 @@
 #!/bin/sh
 # Ciclo de vida do ambiente, de fora, com o wrapper real (F00-A01 a A05, A07, XC-F02-F00 e
 # XC-F07-F00 na parte de infraestrutura). Roda num projeto compose isolado ("catraca-gate",
-# porta 18181 e arquivo de perfil próprio), sem tocar nos dados nem no perfil do produto.
+# porta 18181 e arquivo de perfil próprio; CATRACA_GATE_PROJECT e CATRACA_GATE_PORT permitem rodar vários em paralelo), sem tocar nos dados nem no perfil do produto.
 # Host: só Docker e Git; usa curl se existir para provar a porta publicada.
 set -eu
 
 cd "$(dirname "$0")/.."
 
-export CATRACA_PROJECT=catraca-gate
+export CATRACA_PROJECT="${CATRACA_GATE_PROJECT:-catraca-gate}"
 export CATRACA_PORT="${CATRACA_GATE_PORT:-18181}"
 export CATRACA_ENV_FILE=.catraca/gate.env
 export GATEWAY_DELAY_MS_0001=999   # deve ser ignorado fora do perfil de teste (F00-A07)
