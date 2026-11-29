@@ -60,13 +60,15 @@ fi
   && ok "GATEWAY_DELAY_MS_0001 do host não chegou ao app no perfil padrão" || bad "variável de atraso vazou para o app"
 
 step "2. fixture e seed (F00-A05, XC-F02-F00)"
+# exec no container no ar (processos e conexões próprios), não run: cada run cria um container e
+# custava ~7 s por seed, tempo que faltava de folga no teto do gate.
 psql_db -c "CREATE TABLE IF NOT EXISTS f00_fixture (id text PRIMARY KEY); INSERT INTO f00_fixture VALUES ('antes-do-down') ON CONFLICT DO NOTHING"
-$DC run --rm -T app node src/seed-cli.ts
-$DC run --rm -T app node src/seed-cli.ts
+$DC exec -T app node src/seed-cli.ts
+$DC exec -T app node src/seed-cli.ts
 echo "$SEED_PARALLEL seeds simultâneas:"
 pids=""
 for i in $(seq 1 "$SEED_PARALLEL"); do
-  $DC run --rm -T app node src/seed-cli.ts > ".catraca/seed-$i.log" 2>&1 &
+  $DC exec -T app node src/seed-cli.ts > ".catraca/seed-$i.log" 2>&1 &
   pids="$pids $!"
 done
 seed_rc=0
