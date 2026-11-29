@@ -36,7 +36,7 @@
       "nome": "Vendas e ingressos",
       "wave": 2,
       "dependencias": ["F01", "F02", "F04"],
-      "status": "aprovada",
+      "status": "concluida",
       "branch": "feat/f03-vendas",
       "relatorio_avaliacao": "docs/testes/avaliacoes/F03/2026-11-29-avaliacao-1.md",
       "commit_avaliado": "b42f6b9"
