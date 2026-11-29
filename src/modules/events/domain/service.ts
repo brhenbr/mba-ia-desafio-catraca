@@ -60,6 +60,8 @@ export interface EventsServiceDeps {
   clock: Clock;
   /** Substituível só em teste (mutação de protocolo); em produção é a leitura com `FOR UPDATE`. */
   lockEvent?: LockEventFn;
+  /** Só em teste (contratos §12): rodam depois dos registrados, na mesma transação. */
+  extraCancellationHandlers?: readonly CancellationHandler[];
 }
 
 /**
@@ -189,7 +191,9 @@ export function createEventsService(deps: EventsServiceDeps) {
           [current.id, clock.now()],
         );
         // ADR 0003: tratadores na mesma transação; uma falha desfaz o cancelamento inteiro.
-        for (const handler of cancellationHandlers) await handler.onEventCancelled(t, current.id);
+        for (const handler of [...cancellationHandlers, ...(deps.extraCancellationHandlers ?? [])]) {
+          await handler.onEventCancelled(t, current.id);
+        }
         return ok(toView(res.rows[0] as EventRow));
       });
     },

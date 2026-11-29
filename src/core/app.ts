@@ -13,12 +13,10 @@ import { loggerOptions } from './logger.ts';
 import { runMigrations } from './migrate.ts';
 import { notFoundPage } from './not-found.ts';
 import { runSeeds } from './seed.ts';
-import type { Clock, CodeGenerator, LoadedModule, ModuleContext, Tx } from './types.ts';
+import type { Clock, CodeGenerator, LoadedModule, ModuleContext, ModuleOverrides } from './types.ts';
 
 /** Pontos de injeção só para a suíte (contratos §12). `main.ts` nunca os passa. */
-export interface AppOverrides {
-  lockEvent?: (tx: Tx, eventId: string) => Promise<unknown>;
-  cancellationHandlers?: unknown[];
+export interface AppOverrides extends ModuleOverrides {
   clock?: Clock;
   codes?: CodeGenerator;
 }
@@ -98,6 +96,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<BuiltApp> {
       logger: instance.log,
       background: { every: (name, ms, fn) => background.every(name, ms, fn) },
     };
+    const { lockEvent, cancellationHandlers } = overrides;
+    if (lockEvent || cancellationHandlers) ctx.overrides = { lockEvent, cancellationHandlers };
     for (const { module } of modules) {
       await module.register(ctx);
     }
