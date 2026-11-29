@@ -39,3 +39,21 @@
 - [x] Artefato no lugar certo, sem duplicar informação (`docs/engenharia/features/F01-contas/`, `src/modules/accounts/`)
 - [x] Documentação e testes atualizados (unidade e integração; ver evidência)
 - [ ] Estado atual do acordo atualizado (a sessão principal consolida; ver "O que muda" acima)
+
+## Correções da avaliação 1 (nova entrega, AINDA NÃO PRONTA para o avaliador novo)
+- **De → Para:** engenheiro → sessão principal; depois, avaliador (instância nova, sem memória)
+- **O quê:** correções de `docs/testes/avaliacoes/F01/2026-11-28-avaliacao-1.md` (reprovou eee390e; relatório não alterado), após merge de `origin/main` sem rebase (F02 e imagem por projeto). Commit de código: `55be663`.
+- **Como:** evidência na seção 5 de `evidencia-implementador.md`; contrato e comandos de subida isolada inalterados.
+  - V05: o logout aceita qualquer content-type e corpo vazio (204), com teste.
+  - V16: causa raiz e correção na seção 5.2.
+  - V15: seção 5.3.
+  - Conflito em `f00-parallel-modules.test.ts`: ficou a versão da `main`; a branch só acrescenta a cópia de `config/`.
+  - A decisão 5 (imagem com tag única) foi resolvida pela `main` (e50d001).
+- **Arquivos compartilhados alterados (registrar na integração):** `src/core/seed.ts` (espera da trava sem `statement_timeout`), `compose.yaml` (healthchecks), `scripts/gates-lifecycle.sh` (seeds por `exec`).
+- **Pendências:**
+  1. **Bloqueante:** rodar o gate rápido 3x e o completo 2x seguidos sobre `55be663`. A execução foi interrompida pelo Claude Code por falta de memória no host durante a primeira suíte e não foi reiniciada; depende de pedido explícito. Comandos: os de "Subir isolado" acima, com `gates` e `gates --full`. As mudanças de V15 nunca passaram por um ciclo de vida completo.
+  2. Host: os saltos de ~28 s do relógio do WSL2 continuam. Outras esperas de 1 s ou mais (`lock_timeout` 5 s, `statement_timeout` 10 s da aplicação) seguem expostas neste host. Corrigir o relógio (por exemplo, rever o `systemd-timesyncd` da distro) altera a máquina e cabe à pessoa responsável.
+- **Definition of Done desta entrega:**
+  - [x] V05 e V16 corrigidos, com testes que falham sem a correção
+  - [ ] Gates rápido 3x e completo 2x verdes e dentro do teto
+  - [x] Evidência e registro atualizados
