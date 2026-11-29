@@ -16,10 +16,10 @@
       "nome": "Contas e acesso",
       "wave": 1,
       "dependencias": ["F00"],
-      "status": "em_avaliacao",
+      "status": "concluida",
       "branch": "feat/f01-contas",
-      "relatorio_avaliacao": null,
-      "commit_avaliado": "eee390e"
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F01/2026-11-29-avaliacao-2.md",
+      "commit_avaliado": "681677e"
     },
     {
       "id": "F02",
@@ -46,10 +46,10 @@
       "nome": "Gateway simulado",
       "wave": 1,
       "dependencias": ["F00"],
-      "status": "em_implementacao",
+      "status": "em_avaliacao",
       "branch": "feat/f04-gateway",
       "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "commit_avaliado": "c597de8"
     },
     {
       "id": "F05",
