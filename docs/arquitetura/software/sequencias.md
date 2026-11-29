@@ -85,7 +85,7 @@ sequenceDiagram
     E->>DB: COMMIT
     E-->>M: ok
   end
-  M-->>O: 302 para gestão (cancelado, sem edição)
+  M-->>O: 303 para gestão (cancelado, sem edição)
 ```
 Corridas, todas resolvidas pelo bloqueio de linha mais o filtro `status`:
 ```mermaid

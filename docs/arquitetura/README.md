@@ -19,6 +19,7 @@ Dono: arquiteto-solucao, arquiteto-software, arquiteto-dados. Ver a skill `arqui
 | [0010](adr/0010-contratos-entre-modulos.md) | Forma dos contratos entre módulos |
 | [0011](adr/0011-integridade-do-modelo-fisico.md) | Restrições mínimas do modelo físico |
 | [0012](adr/0012-prazos-e-orcamentos.md) | Prazos e orçamentos de tempo |
+| [0013](adr/0013-relogio-de-parede.md) | Dependência do relógio de parede |
 
 ## Software (arquiteto-software)
 - [C3: componentes](software/c3-componentes.md)

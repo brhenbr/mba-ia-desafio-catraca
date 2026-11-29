@@ -6,8 +6,10 @@ Dono: arquiteto-software. Concretiza o [ADR 0008](../adr/0008-convencoes-de-modu
 ```
 src/
   main.ts                      sobe: config, migra, semeia, abre a porta (F00)
-  core/                        F00: db, config, clock, codes, money, time, html, layout, logger,
-                               loader (descoberta), migrate, seed, health, not-found, types
+  core/                        F00: app (buildApp), db, config, clock, codes, money, time, html,
+                               layout, logger, loader (descoberta), migrate, seed, background,
+                               guards (token de teste e chave de parceiro), internal, not-found, types
+  seed-cli.ts                  migra e semeia uma vez (gates)
   modules/
     accounts/    events/    gateway/    tickets/    manage/
     storefront/  partner/   checkin/    dashboard/  eventedit/
@@ -77,4 +79,4 @@ Pasta de módulo = nome do módulo no `index.ts` = valor usado em `dependsOn`. U
 | 2 | tickets, manage | nenhum; tickets lê apenas `api.ts` de events e gateway |
 | 3 | storefront, partner, checkin, dashboard, eventedit | só `package-lock.json`; seções entram por `addSection`, sem tocar `manage/` |
 
-Regras: a branch de uma feature só altera a pasta do seu módulo, seus testes de integração e, se necessário, um arquivo **novo** em `tests/support/`. Mudança em `core/` ou em contrato de outro módulo sai da branch: abre-se uma branch curta própria ou pede-se ao dono. Dependência nova de pacote é rara e, havendo conflito de lockfile, regenera-se com `npm install` e não se resolve à mão.
+Regras: a branch de uma feature só altera a pasta do seu módulo, seus testes de integração e, se necessário, um arquivo **novo** em `tests/support/`. Mudança em `core/` ou em contrato de outro módulo sai da branch: abre-se uma branch curta própria ou pede-se ao dono. Exceção só quando o contrato a declara, arquivo por arquivo (hoje: repasse de `overrides` na F03, contratos §12). Dependência nova de pacote é rara e, havendo conflito de lockfile, regenera-se com `npm install` e não se resolve à mão.

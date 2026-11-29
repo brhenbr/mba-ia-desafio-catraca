@@ -19,13 +19,14 @@ type EventState = 'draft' | 'published' | 'cancelled';
 
 Núcleo (`src/core/`, F00), usado por todos:
 ```ts
-interface Db { tx<T>(fn: (tx: Tx) => Promise<T>): Promise<T>; query: Queryable['query']; }
+interface Db extends Queryable { tx<T>(fn: (tx: Tx) => Promise<T>): Promise<T>; close(): Promise<void> }
 interface Clock { now(): Date }                 // injetável em teste
 interface CodeGenerator { next(): string }      // 8 chars [A-Z0-9]; injetável para forçar colisão
 interface ModuleContext {
-  app: FastifyInstance; db: Db /* pool HTTP, 20 conexões */; bgDb: Db /* pool próprio de 2, só para laços de fundo (ADR 0002) */; config: Config; clock: Clock; codes: CodeGenerator; logger: Logger;
+  app: FastifyInstance; db: Db /* pool HTTP, 20 conexões */; bgDb: Db /* pool próprio de 2, só para laços de fundo (ADR 0002) */; config: Config; clock: Clock; codes: CodeGenerator; logger: FastifyBaseLogger;
   background: { every(name: string, ms: number, fn: (db: Db) => Promise<void>): void };  // laços recebem bgDb; sem sobreposição da mesma tarefa
-  manage?: ManageApi;            // preenchido por F05; módulos que dependem de manage o enxergam
+  manage?: unknown;              // F05 preenche; consumidores usam getManageApi(ctx) (§5)
+  overrides?: Readonly<ModuleOverrides>;  // só existe quando a suíte passa overrides ao buildApp (§12)
 }
 interface Module { name: string; dependsOn: string[]; register(ctx: ModuleContext): void | Promise<void> }
 // config: único ponto de leitura de env; ignora variáveis de teste fora de CATRACA_PROFILE=test (ADR 0007)
@@ -40,11 +41,20 @@ register(input: { name: string; email: string; password: string }, tx?): Promise
 login(input: { email: string; password: string }, tx?): Promise<Result<{ userId: string; role: 'participant'|'organizer'; sessionToken: string }, 'invalid_credentials'>>
 logout(sessionToken: string): Promise<void>
 resolveSession(sessionToken: string | undefined): Promise<Actor>   // visitor se ausente, inválido ou expirado
+
+// cookie de sessão: uma só definição, usada pelas telas de F06 e por /internal/accounts
+SESSION_COOKIE: 'sid'; SESSION_TTL_SECONDS: number /* 7 dias */
+sessionCookie(token: string): string      // valor de Set-Cookie: Max-Age, Path=/, HttpOnly, SameSite=Lax
+clearedSessionCookie(): string            // apaga o cookie (Max-Age=0)
 ```
 - `register` sempre cria `participant`; qualquer papel enviado é ignorado (não existe parâmetro). `email_taken` vem da violação do `UNIQUE (email_normalized)`, não de checagem prévia.
 - Precedência de validação: nome, e-mail, senha. `login`: um só erro para e-mail desconhecido e senha errada.
 - Plugin de F01 (hook global): lê cookie `sid`, chama `resolveSession`, define `req.actor`; aplica a checagem de Origin em requisições não-GET (ADR 0006).
-- Seed (`seed.ts`): 2 organizadores e 1 participante de `config/demo-credentials.json`.
+- Validação: senha de 8 a 128 caracteres; e-mail `local@dominio.tld`. Criação e expiração de sessão usam a porta `Clock`; um laço de hora em hora apaga as expiradas.
+- A checagem de Origin (403) vale para POST, PUT, PATCH e DELETE, exceto `/api/partner` e `/internal`.
+- Seed (`seed.ts`): 2 organizadores e 1 participante de `config/demo-credentials.json`; falha alto se papel ou senha de conta existente divergirem (modelo físico §8).
+- `/internal/accounts` (perfil de teste): `POST register` (201, abre sessão; 409 `email_taken`; 422 validação), `POST login` (200; 401), `POST logout` (204, ignora o corpo), `GET session` (o `Actor`), `GET counts` (`{ organizers, participants }`).
+- F01 não tem telas: `/signup`, `/login` e `/logout` são de F06.
 
 ### Consome
 `core`: `Db`, executor de seed.
@@ -83,7 +93,8 @@ registerCancellationHandler(handler: CancellationHandler): void
 - **`publishEvent`:** só `draft`; data de início > agora (`invalid_start`); `invalid_state` caso contrário.
 - **`cancelEvent`:** só `published` (`invalid_state` para rascunho e cancelado); chama os tratadores na mesma transação (seção 2.1).
 - Preço alterado em evento publicado afeta compras futuras; o valor pago de ingressos existentes não muda (F03).
-- Rotas `/internal/events` (perfil de teste, `X-Test-Token`): `POST /internal/events` (`{actorId, ...EventInput}`), `PATCH /internal/events/:id` (`{actorId, ...patch}`), `POST /internal/events/:id/publish` e `/cancel` (`{actorId}`), `GET /internal/events/:id`, `GET /internal/events/on-sale`. Corpo de erro: `{ "error": "<código>" }`; 404 para `not_found`, 409 para `invalid_state`/`event_cancelled`/`capacity_below_occupied`, 422 para validação.
+- `createEvent` com `actorId` fora de 1 a 64 caracteres é erro de programação (lança). `cancelled_at` e `published_at` vêm da porta `Clock`.
+- Rotas `/internal/events` (perfil de teste, `X-Test-Token`): `POST /internal/events` (`{actorId, ...EventInput}`), `PATCH /internal/events/:id` (`{actorId, ...patch}`), `POST /internal/events/:id/publish` e `/cancel` (`{actorId}`), `GET /internal/events/:id`, `GET /internal/events/on-sale`. Corpo de erro: `{ "error": "<código>" }`; 404 para `not_found`, 409 para `invalid_state`/`event_cancelled`/`capacity_below_occupied`, 422 para validação. Criação: 201 com o `EventView` (`startsAt` ISO `-03:00`); sem `actorId` válido, 422 `invalid_actor` (código só desta rota); nas demais escritas, ator inválido é `not_found`. `GET on-sale` responde `{ events: [...] }`. `startsAt` de entrada: ISO 8601 com deslocamento ou `AAAA-MM-DDTHH:mm` em `-03:00`. `57014` e `55P03`: 503 `busy`.
 
 ### 2.1 Portas (declaradas por F02, ADR 0002 e 0003)
 ```ts
@@ -106,7 +117,7 @@ resultsFor(authorizationIds: string[], tx?: Tx): Promise<Map<string, 'approved' 
 ```
 - `authorize` presume cartão de 16 dígitos (a validação de negócio é de F03); `invalid_card` é rede de segurança. Decide resultado pelo final, sorteia o atraso (faixas do ADR 0004; no perfil de teste `GATEWAY_DELAY_MS_<final>` via `config`), grava a linha na transação do chamador (`outcome`, `due_at = clock_timestamp() + atraso`, `last4`) e descarta o número.
 - `resultsFor` devolve só as autorizações com `due_at <= clock_timestamp()` do banco (nunca `now()`: ADR 0004 e 0009); id sem resultado pronto ou desconhecido não entra no mapa. F04 não conhece ingresso.
-- `/internal/gateway` (teste): `POST /internal/gateway/authorize` (`{cardNumber}` → `{authorizationId}`, em transação própria) e `GET /internal/gateway/results?ids=a,b` (→ `{ results: { id: outcome } }`). O avaliador mede o atraso consultando `results` até aparecer. `GET /internal/gateway/authorizations/:id` devolve `{ outcome, dueAt, createdAt }` (sem `last4` além do próprio; nunca o número) para conferir faixa de atraso contra os carimbos do ingresso.
+- `/internal/gateway` (teste): `POST /internal/gateway/authorize` (`{cardNumber}` → `{authorizationId}`, em transação própria) e `GET /internal/gateway/results?ids=a,b` (→ `{ results: { id: outcome } }`). O avaliador mede o atraso consultando `results` até aparecer. `GET /internal/gateway/authorizations/:id` devolve só `{ outcome, dueAt, createdAt }` para conferir faixa de atraso contra os carimbos do ingresso.
 - Nenhum acesso à rede no módulo (F04-A09); o número completo nunca é gravado, logado ou devolvido.
 
 ### Consome
@@ -140,6 +151,7 @@ summary(eventId: string, tx?): Promise<TicketSummary>                           
 seatsOf(capacity: number, state: EventState, occupied: number): number            // função pura: única fórmula de vagas
 ```
 - **`purchase`:** sem `tx` (abre a própria). Ordem: (1) cartão com exatamente 16 dígitos numéricos, `invalid_card`, **antes de qualquer consulta**; (2) transação; `lockEvent`; (3) evento nulo ou `state != published` = `event_not_available`; (4) contagem de pending+confirmed, `occupied >= capacity` = `sold_out`; (5) `gateway.authorize(tx, cardNumber)`; (6) `INSERT` do ingresso `pending` com `paid_cents` = preço lido sob a trava, `authorization_id`, canal, `participant_id` (canal `storefront`) ou `buyer_email` (canal `partner`), conforme `tickets_buyer_chk`; o e-mail do comprador **nunca** é vínculo com conta. Canal e comprador formam uma união discriminada: combinação inválida não compila e, em execução, `purchase` lança erro de programação (o CHECK do banco é a última defesa), código por `INSERT ... ON CONFLICT DO NOTHING` (sem alvo, como no modelo físico; cobre também colisão de id) com até 5 tentativas. Commit; só então responde. Cartão 4000000000000001 etc. nunca saem do processo.
+- **Nova tentativa ([ADR 0013](../adr/0013-relogio-de-parede.md)):** se a transação de `purchase` falhar com SQLSTATE `57014` ou `55P03`, repetir **uma vez**, inteira; nenhum outro erro é repetido; a segunda falha propaga (o apresentador responde 503). Erro em um lote não para o laço de resolução. Testes de tempo e `forceDue`: ADR 0013 itens 5 e 6.
 - **`seatsFor`:** uma consulta agregada sem trava (`GROUP BY event_id`). `available = seatsOf(capacity, state, occupied)` = `state === 'cancelled' ? 0 : max(0, capacity - occupied)`. Única fórmula de vagas; F06 e F07 usam `seatsFor`, F09 usa `seatsOf`. Vazio de ingressos = `occupied: 0`.
 - **`markCheckedIn`:** `UPDATE ... SET checked_in = true WHERE id = $1 AND event_id = $2 AND status = 'confirmed' AND NOT checked_in`. 1 linha = ok. 0 linhas: relê por `(id, event_id)`; inexistente = `ticket_not_found`; `checked_in` já verdadeiro e `confirmed` = `already_used`; demais = `not_confirmed`. Ingresso `refunded` com `checked_in` verdadeiro responde `not_confirmed` (F08 reinterpreta, seção 8).
 - **`summary`:** uma instrução `SELECT count(*) FILTER (...) ... FROM tickets WHERE event_id = $1` (dados/modelo-fisico.md §6); `COUNT FILTER` por status, `checkedInConfirmed` (status confirmed e checked_in), `confirmedPaidCents = SUM(paid_cents) FILTER (confirmed)`, `occupied = pending + confirmed`; leitura única consistente (F03-A20, F09-A07).
@@ -167,7 +179,13 @@ onEventCancelled(tx, eventId): Promise<void>         // CancellationHandler: um 
 
 ### Provê para módulos (`ctx.manage`, `manage/api.ts`)
 ```ts
-interface ManageApi { addSection(section: ManageSection): void }
+interface ManageApi {
+  addSection(section: ManageSection): void;
+  // para as rotas POST de seção: responde a página de gestão completa, trocando o fragmento de uma seção
+  renderPage(req: ManageRequest, reply: FastifyReply,
+             opts: { status: 200 | 422; sectionId: string; fragment: SafeHtml }): Promise<FastifyReply>;
+}
+declare function getManageApi(ctx: ModuleContext): ManageApi;   // lança se manage não registrou (dependsOn)
 interface ManageSection {
   id: string;                       // slug; vira o segmento da rota: /manage/events/:eventId/<id>
   title: string;
@@ -178,13 +196,16 @@ interface ManageSection {
 }
 interface ManageRequest extends FastifyRequest { actor: { role: 'organizer'; id: string }; managedEvent: EventView }
 ```
+- F05 atribui `ctx.manage` em `register()`; `core` o tipa como `unknown` e **não muda** por causa de F05.
+- `renderPage` relê o evento (estado e `isAvailable` atuais) antes de desenhar. Se a seção alvo ficou indisponível (edição de evento cancelado), o `fragment` aparece no topo da página, sem o invólucro `section`.
+- Ids e `order` das seções: `dashboard` (10), `checkin` (20), `eventedit` (30), `example` (900). F05 envolve cada uma em `data-testid="section"` com `data-section-id="<id>"`; indisponível fica sem invólucro.
 - `addSection` só é válido durante `register()`; id duplicado lança erro na subida. Registrar uma seção **não edita arquivo existente** (F05-A08).
 - Páginas de seção e suas rotas (GET e POST) ficam **dentro** do escopo guardado: o `preHandler` da guarda roda antes de qualquer manipulador de seção. Seção nunca implementa sua própria checagem de dono.
 - Seção de exemplo (`manage/example-section.ts`): prova o caminho para F05-A08 e é o modelo para F08, F09 e F10.
 
 ### Guarda de dono
 Plugin com prefixo `/manage/events/:eventId`, `preHandler`:
-1. `req.actor.role === 'visitor'`: redireciona 302 a `/login?next=<caminho local>`.
+1. `req.actor.role === 'visitor'`: **303** a `/login?next=<caminho local>`. Em GET, `next` é o caminho pedido; nos demais métodos, a página `/manage/events/:eventId` (o POST não é retomado). Vale também para `/manage` e `/manage/events/new` (ali, `next` é o próprio caminho), onde o participante recebe o 404 idêntico. A checagem de Origin de F01 (403) roda antes.
 2. Senão `events.getOwnedEvent(actor.id, eventId)` (participante nunca é dono). Nulo: responde **404 com o mesmo corpo** da rota desconhecida (`core` renderiza uma só página `not_found`), sem nome, número nem pista. Evento inexistente, de outro dono e participante logado: respostas idênticas em status, cabeçalhos relevantes e corpo.
 3. Define `req.managedEvent` (estado lido na guarda; seções que dependem de estado atual re-lêem sob a operação do dono, nunca confiam só nesse valor).
 
@@ -202,9 +223,10 @@ F01: `req.actor` (plugin de sessão); F02: `getOwnedEvent`, `listOwnedEvents`, `
 
 ### Provê
 Telas (sem API de módulo): `GET /` (vitrine), `GET /events/:id`, `POST /events/:id/purchase`, `GET /my-tickets`, `GET|POST /signup`, `GET|POST /login`, `POST /logout`.
+- `GET /`: o núcleo serve uma página de abertura só enquanto nenhum módulo registra a rota; F06 a assume.
 - Vitrine: `listOnSale()` + `seatsFor(events)`; esgotado mostra "Ingressos esgotados" e não oferece compra.
 - Compra: exige `participant`; visitante é redirecionado a `/login?next=<caminho local do evento>` e volta depois. `next` só é aceito se começar com `/` e não com `//` (sem redirecionamento aberto). Organizador logado não compra (mensagem).
-- Proteção de reenvio (F06-A09): após `purchase`, resposta `303` para `/my-tickets` (POST-redirect-GET). O formulário leva um `nonce` por renderização; o servidor o consome de forma atômica (`Map.delete` retorna verdadeiro uma só vez; expira em 10 min; vive no processo). Reenvio do mesmo `nonce`, inclusive simultâneo, não cria ingresso e mostra "Compra já enviada; veja Meus ingressos". Perder o `Map` num reinício só rejeita o envio com "Recarregue a página".
+- Proteção de reenvio (F06-A09): após `purchase`, resposta `303` para `/my-tickets` (POST-redirect-GET). O formulário leva um `nonce` por renderização; o servidor o consome de forma atômica (`Map.delete` retorna verdadeiro uma só vez; expira em 10 min medidos por `performance.now()`; vive no processo). Reenvio do mesmo `nonce`, inclusive simultâneo, não cria ingresso e mostra "Compra já enviada; veja Meus ingressos". Perder o `Map` num reinício só rejeita o envio com "Recarregue a página".
 
 Mapeamento de erros de F03: `invalid_card` "Cartão inválido: informe 16 dígitos", `event_not_available` "Evento indisponível", `sold_out` "Ingressos esgotados". Rótulos de status: `pending` pendente, `confirmed` confirmado, `declined` recusado, `cancelled` cancelado, `refunded` estornado.
 
@@ -220,7 +242,7 @@ F01: `register`, `login`, `logout`; F02: `listOnSale`, `getEvent`, `getEventsByI
 | `POST /api/partner/events/:id/purchases` (`{buyerEmail, cardNumber}`) | 202 `{ ticketId, code, status: "pending" }` | 401, 422, 404, 409 |
 | `GET /api/partner/tickets/:id` | 200 `{ ticketId, code, eventId, status, checkedIn }` | 401, 404 |
 
-Precedência fixa: **chave, corpo, evento, vaga** (a chave é o primeiro passo do manipulador, antes de ler o corpo). Corpo válido = `buyerEmail` e-mail bem formado e `cardNumber` string com 16 dígitos (a regra do cartão é a de F03; F07 só confere presença e tipo e deixa F03 responder `invalid_card`, que também vira 422).
+Precedência fixa: **chave, corpo, evento, vaga**. A checagem da chave é um `onRequest` do **núcleo** sobre todo `/api/partner` (entregue por F00, antes de ler o corpo); F07 só adiciona rotas e não a reimplementa. Corpo válido = `buyerEmail` e-mail bem formado e `cardNumber` string com 16 dígitos (a regra do cartão é a de F03; F07 só confere presença e tipo e deixa F03 responder `invalid_card`, que também vira 422).
 
 | Erro de F03 / de F07 | Status | Corpo |
 |---|---|---|
@@ -230,7 +252,7 @@ Precedência fixa: **chave, corpo, evento, vaga** (a chave é o primeiro passo d
 | `sold_out` | 409 | `{"error":"sold_out"}` |
 | `ticket_not_found` (consulta) | 404 | `{"error":"ticket_not_found"}` |
 
-Detalhes: `startsAt` via `toApiIso` (com `-03:00`); `availableSeats` de `seatsFor`. A compra chama `purchase({ channel: 'partner', buyerEmail, ... })`. Resposta nunca repete `cardNumber`; logger com redator em `cardNumber` e `buyerEmail`. Chave comparada por hash e `timingSafeEqual` com o valor de `config.partnerApiKey` (fonte: `config/demo-credentials.json`). Evento id malformado = `event_not_available`; ticket id malformado = `ticket_not_found`.
+Detalhes: `startsAt` via `toApiIso` (com `-03:00`); `availableSeats` de `seatsFor`. A compra chama `purchase({ channel: 'partner', buyerEmail, ... })`. Resposta nunca repete `cardNumber`; logger com redator em `cardNumber` e `buyerEmail`. A chave vem de `config.partnerApiKey` (fonte: `config/demo-credentials.json`). Evento id malformado = `event_not_available`; ticket id malformado = `ticket_not_found`.
 
 ### Consome
 F00: `config`; F02: `listOnSale`, `getEvent`; F03: `purchase`, `seatsFor`, `getTicket`.
@@ -308,24 +330,46 @@ Todas as rotas `/internal/*` exigem `X-Test-Token` (ausente ou inválido: 401). 
 | `GET /internal/tickets?eventId=` | tickets | `{ tickets: TicketStamped[] }` |
 | `GET /internal/tickets/:id` | tickets | `TicketStamped` |
 | `GET /internal/gateway/authorizations/:id` | gateway | `{ outcome, dueAt, createdAt }` (ISO UTC); 404 se desconhecida |
+| `/internal/events` (criar, ler, `on-sale`, editar, publicar, cancelar, com `actorId`) | events | existem; formato na §2 |
+| `/internal/accounts/*` | accounts | formato na §1 |
+| `POST /internal/gateway/authorize`, `GET /internal/gateway/results` | gateway | formato na §3 |
+| demais `/internal/tickets/*` | tickets | formato na §4 |
 
 ```ts
-interface TicketStamped extends TicketView { createdAt: string; statusChangedAt: string | null; authorizationId: string }  // ISO UTC
+interface TicketStamped extends Omit<TicketView, 'createdAt'> { createdAt: string; statusChangedAt: string | null; authorizationId: string }  // ISO UTC
 ```
-`./catraca audit [eventId]` (psql no container `db`, só leitura, também no modo padrão) é de F00 e não é rota; seu SQL é `audit.sql` do arquiteto-dados.
+`./catraca audit [eventId]` (psql no container `db`, só leitura, também no modo padrão) é de F00 e não é rota; executa [`dados/audit.sql`](../dados/audit.sql). Sem violação: código **0** e a linha `AUDITORIA OK` (a saída **traz** tabelas de resultado e contagem; não é vazia). Com violação: código **3**, linhas culpadas e `AUDITORIA FALHOU`.
+
+**Token:** `X-Test-Token: catraca-test-token`, valor fixo de demonstração (não é segredo) quando se sobe por `./catraca up --test`. `config.testToken` só difere se `CATRACA_TEST_TOKEN` chegar ao ambiente do processo (a suíte). O README o publica na seção de testes.
 
 ### `buildApp` e mutação de protocolo (ADR 0005 item 11)
 ```ts
-// src/core/app.ts
-interface AppOverrides {
-  lockEvent?: (tx: Tx, eventId: string) => Promise<EventView | null>;      // ex.: versão sem FOR UPDATE
-  cancellationHandlers?: CancellationHandler[];                            // ex.: um que falha
-  clock?: Clock; codes?: CodeGenerator;
+// src/core/types.ts (core não importa módulos: por isso o retorno é unknown)
+interface ModuleOverrides {
+  lockEvent?: (tx: Tx, eventId: string) => Promise<unknown>;   // na prática, LockEventFn de events
+  cancellationHandlers?: Array<{ onEventCancelled(tx: Tx, eventId: string): Promise<void> }>;  // ADICIONAIS
 }
-function buildApp(opts?: { overrides?: AppOverrides; config?: Partial<Config> }): Promise<{ app: FastifyInstance; close(): Promise<void> }>
+// src/core/app.ts
+interface AppOverrides extends ModuleOverrides { clock?: Clock; codes?: CodeGenerator }
+interface BuildAppOptions { overrides?: AppOverrides; config?: Partial<Config>; env?: Env;
+  modulesDir?: string; migrate?: boolean /* padrão true: migra e semeia antes de registrar */; logger?: boolean }
+declare function buildApp(opts?: BuildAppOptions):
+  Promise<{ app: FastifyInstance; config: Config; modules: LoadedModule[]; clock: Clock; close(): Promise<void> }>;
 ```
-- `main.ts` chama `buildApp()` **sem** `overrides`; não há variável de ambiente, rota nem gancho que os injete em produção. Só a suíte (`tests/`) os passa, em processo, no gate completo, para provar que o teste de concorrência **falha** sem a trava e que a falha de um tratador desfaz o cancelamento.
-- `overrides.lockEvent` substitui a implementação consumida por F02 (e por F03 via `events/api.ts`); `cancellationHandlers`, quando presente, **substitui** os registrados.
+- `main.ts` chama `buildApp()` **sem** `overrides`; não há variável de ambiente, rota nem gancho que os injete em produção.
+- `clock` e `codes` entram no `ModuleContext` como hoje.
+
+**Repasse aos módulos (a implementar na F03).** Hoje o núcleo aceita `lockEvent` e `cancellationHandlers` e os ignora.
+1. `src/core/types.ts`: declarar `ModuleOverrides` e `ModuleContext.overrides?`.
+2. `src/core/app.ts`: `AppOverrides extends ModuleOverrides`; definir `ctx.overrides = { lockEvent, cancellationHandlers }` antes do laço de `register`, **somente** se ao menos um foi passado (senão `undefined`).
+3. `src/modules/events/index.ts`: passar a `createEventsService` `lockEvent: ctx.overrides?.lockEvent as LockEventFn | undefined` e `extraCancellationHandlers: ctx.overrides?.cancellationHandlers ?? []`.
+4. `src/modules/events/domain/service.ts`: o `lockEvent` das dependências já é usado por F02 e exposto por `api.lockEvent`, então F03 recebe a mesma versão. Em `cancelEvent`, rodar os tratadores registrados e **depois** os adicionais, na mesma transação. `registerCancellationHandler` não muda.
+
+Os tratadores injetados são **adicionais**, não substitutos (isto troca a regra anterior deste contrato). Assim o teste de falha prova que o efeito já aplicado pelo tratador real de F03 é desfeito: `cancelEvent` lança, o evento segue `published` e os ingressos ficam como antes.
+
+Provas no gate completo, via `buildApp`, sem instanciar o serviço à mão: (a) com `lockEvent` sem `FOR UPDATE` (pode esperar após o `SELECT` para abrir a janela), a rajada de compras estoura a lotação em ao menos uma rodada, e o teste só passa se o estouro aparecer; (b) o tratador adicional que falha, como acima; (c) um `buildApp` seguinte sem `overrides` não herda nada.
+
+Exceção declarada ao c4-codigo §7: a branch da F03 toca, fora do próprio módulo, **só** esses quatro arquivos por este motivo, e o plano e o registro da F03 os citam. A F05, em paralelo, não os altera.
 
 ## 13. Formulários (HTML, sem JavaScript)
 Campos fixos (ADR 0005 item 12): `name`, `email`, `password`, `location` (mapeia para `venue` do domínio), `startsAt` (`datetime-local`, deslocamento `-03:00`), `capacity`, `price` (reais, texto), `cardNumber`, `code`, mais `nonce` na compra. Todo POST exige Origin do produto (ADR 0006). Sucesso = **303**; erro de validação = **422** re-renderizando a página com `data-testid="form-error"`; nenhum formulário responde 200 com erro.
@@ -341,6 +385,12 @@ Campos fixos (ADR 0005 item 12): `name`, `email`, `password`, `location` (mapeia
 | Editar (F10) | `/manage/events/:eventId/eventedit` | `name`, `location`, `startsAt`, `capacity`, `price` (qualquer subconjunto; omitido mantém o valor) | `/manage/events/<id>` | R01, `capacity_below_occupied`, `event_cancelled` |
 | Check-in (F08) | `/manage/events/:eventId/checkin` | `code` | **200** com a página e a mensagem (não é 303) | código vazio |
 | Compra (F06) | `/events/:id/purchase` | `cardNumber`, `nonce` | `/my-tickets` | `invalid_card`, `sold_out`, `event_not_available`, nonce já usado |
+
+**Edição e releitura:** no GET da página de gestão, o formulário de edição vem preenchido com os valores **atuais** (`name`; `location`; `startsAt` como `AAAA-MM-DDTHH:mm` em `-03:00`; `capacity` inteiro; `price` como `100,00`). No 422, a página reexibe os valores **enviados**; para ler os atuais, faça novo GET. O 200 e o 422 de seção usam `renderPage` (§5).
+
+**Id do evento criado:** vem do cabeçalho `Location: /manage/events/<id>` do 303 de criação, igual para rascunho e publicado (a API de parceiros só lista publicados).
+
+**Página do evento:** `GET /events/:id` de evento inexistente, rascunho ou cancelado responde o 404 de `core/not-found`. Publicado com vaga: traz `purchase-form` (também para visitante, cujo POST dá 303 ao login; não para organizador). Publicado sem vaga: `sold-out`, sem `purchase-form`. POST de compra em evento não publicado: 422 com `form-error`. Esta rota é de F06.
 
 Rotas de GET correspondentes: `/signup`, `/login`, `/manage/events/new`, `/events/:id` (formulário de compra), seção de edição e de check-in na página `/manage/events/:eventId`. Dono inválido ou inexistente: 404 idêntico (não 422). Compra por visitante: 303 para `/login?next=<caminho do evento>`.
 
@@ -359,6 +409,34 @@ Estáveis; o avaliador lê o texto do elemento (`curl` + extração do atributo)
 | `sold-out` | página do evento e vitrine (F06) | "Ingressos esgotados" |
 | `event-card` (atributo `data-event-id`) | vitrine e lista de gestão | contêiner de evento |
 | `event-state` | página de gestão (F05) | rótulo do estado (rascunho, publicado, cancelado) |
-| `section` (atributo `data-section-id`) | página de gestão | contêiner de cada seção registrada |
+| `purchase-form` | página do evento (F06) | o `<form>` de compra; presença e ausência conforme §13 |
+| `publish-form`, `cancel-form` | página de gestão (F05) | presentes só quando a ação é permitida (publicar: rascunho; cancelar: publicado) |
+| `edit-form` | seção `eventedit` (F10) | o `<form>` de edição; ausente em evento cancelado |
+| `checkin-form` | seção `checkin` (F08) | o `<form>` de check-in; ausente em evento cancelado |
+| `section` (atributo `data-section-id`) | página de gestão | contêiner de cada seção disponível; ids na §5 (`dashboard`, `checkin`, `eventedit`, `example`). Edição ausente: não há `section` com `data-section-id="eventedit"` |
 
 Convenção: o `render` de uma seção emite `data-testid` próprios e não repete os de outra; a lista acima é o piso e só cresce por registro.
+
+## 15. Mensagens de `form-error` (textos exatos e estáveis)
+| Código ou caso | Texto |
+|---|---|
+| `invalid_name` | Informe o nome |
+| `invalid_venue` | Informe o local |
+| `invalid_start` | A data deve ser futura |
+| `invalid_capacity` | Lotação deve ser um inteiro de 1 ou mais |
+| `invalid_price` | Preço inválido (até 2 casas, maior que zero) |
+| `invalid_state` | Ação não permitida neste estado |
+| `event_cancelled` | Evento cancelado: edição indisponível |
+| `capacity_below_occupied` | A lotação não pode ser menor que as vagas ocupadas (N) |
+| `invalid_email` | E-mail inválido |
+| `invalid_password` | A senha deve ter de 8 a 128 caracteres |
+| `email_taken` | E-mail já cadastrado |
+| `invalid_credentials` | E-mail ou senha incorretos |
+| `invalid_card` | Cartão inválido: informe 16 dígitos |
+| `event_not_available` | Evento indisponível |
+| `sold_out` | Ingressos esgotados |
+| nonce já usado | Compra já enviada; veja Meus ingressos |
+| nonce desconhecido ou expirado | Recarregue a página |
+| código vazio no check-in | Informe o código |
+
+Data ausente, mal formada, passada ou igual ao instante atual dá `invalid_start`. N é o número de vagas ocupadas. Com vários campos inválidos, aparece o primeiro da precedência.
