@@ -40,9 +40,16 @@ export function registerInternal(app: FastifyInstance, db: Db): void {
       .send({ userId: result.value.userId, role: result.value.role });
   });
 
-  app.post('/internal/accounts/logout', async (req, reply) => {
-    await logout(readCookie(req.headers.cookie, SESSION_COOKIE) ?? '');
-    return reply.code(204).header('set-cookie', clearedSessionCookie()).send();
+  // O logout não lê corpo: escopo próprio que aceita (e descarta) qualquer content-type,
+  // inclusive `application/json` sem corpo, que o parser padrão recusaria com 400 e deixaria a
+  // sessão aberta.
+  app.register(async (scope) => {
+    scope.removeAllContentTypeParsers();
+    scope.addContentTypeParser('*', { parseAs: 'string' }, (_req, _body, done) => done(null));
+    scope.post('/internal/accounts/logout', async (req, reply) => {
+      await logout(readCookie(req.headers.cookie, SESSION_COOKIE) ?? '');
+      return reply.code(204).header('set-cookie', clearedSessionCookie()).send();
+    });
   });
 
   // Papel e identificador da requisição (F01-A06): o que `req.actor` carrega.

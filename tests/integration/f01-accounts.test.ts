@@ -192,6 +192,36 @@ describe('F01-A04: login e logout', () => {
     expect(await sessionOf(cookie)).toEqual({ role: 'visitor' });
   });
 
+  it('logout encerra a sessão com ou sem content-type, com corpo vazio ou não (V05)', async () => {
+    const email = uniqueEmail('a04out');
+    await signup(email, 'senha-boa-123');
+    const variants: Array<[string, Record<string, string>, string | undefined]> = [
+      ['sem content-type e sem corpo', {}, undefined],
+      ['application/json sem corpo', { 'content-type': 'application/json' }, undefined],
+      ['application/json com {}', { 'content-type': 'application/json' }, '{}'],
+      ['formulário vazio', { 'content-type': 'application/x-www-form-urlencoded' }, ''],
+    ];
+    for (const [label, headers, payload] of variants) {
+      const cookie = cookieOf((await loginHttp(email, 'senha-boa-123')).headers['set-cookie']);
+      const out = await app().inject({
+        method: 'POST',
+        url: '/internal/accounts/logout',
+        headers: internalHeaders({ cookie, ...headers }),
+        payload,
+      });
+      expect(out.statusCode, label).toBe(204);
+      expect(String(out.headers['set-cookie']), label).toMatch(/Max-Age=0/);
+      expect(await sessionOf(cookie), label).toEqual({ role: 'visitor' });
+    }
+    // O parser permissivo vale só para o logout: as demais rotas continuam recusando JSON vazio.
+    const other = await app().inject({
+      method: 'POST',
+      url: '/internal/accounts/login',
+      headers: internalHeaders({ 'content-type': 'application/json' }),
+    });
+    expect(other.statusCode).toBe(400);
+  });
+
   it('senha errada e e-mail desconhecido respondem exatamente o mesmo', async () => {
     const email = uniqueEmail('a04b');
     await signup(email, 'senha-boa-123');
