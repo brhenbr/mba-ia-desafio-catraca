@@ -27,7 +27,9 @@ die() { echo "catraca: $*" >&2; exit "${2:-1}"; }
 need_docker() {
   command -v docker >/dev/null 2>&1 || die "Docker não encontrado; instale o Docker com Compose."
   docker compose version >/dev/null 2>&1 || die "Docker Compose (plugin v2) não encontrado."
-  docker info >/dev/null 2>&1 || die "o daemon do Docker não responde; inicie o Docker."
+  # `docker version` consulta o daemon e falha se ele não responder; `docker info` custava ~0,8 s a mais
+  # por comando, e os gates chamam o wrapper mais de dez vezes.
+  docker version --format '{{.Server.Version}}' >/dev/null 2>&1 || die "o daemon do Docker não responde; inicie o Docker."
 }
 
 dc() { docker compose -p "$PROJECT" "$@"; }

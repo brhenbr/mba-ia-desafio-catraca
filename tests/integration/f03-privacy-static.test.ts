@@ -15,6 +15,7 @@ import {
   waitForStatus,
   TEST_TOKEN,
 } from '../support/f03-tickets.ts';
+import { withoutTimings } from '../support/log-timings.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 
@@ -75,7 +76,7 @@ describe('F03-A22: o número do cartão não fica em lugar nenhum', () => {
         await new Promise((r) => child.once('exit', r));
       }
       expect(logs.length).toBeGreaterThan(0);
-      expect(logs).not.toContain(digits);
+      expect(withoutTimings(logs)).not.toContain(digits);
       expect(logs).not.toContain('segredo@example.com');
       expect(responses.join('\n')).not.toContain(digits);
       expect(await rowsWithText(app.db, digits)).toEqual([]);

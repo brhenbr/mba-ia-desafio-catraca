@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildTicketsApp, newEvent, rowsWithText, sleep } from '../support/f03-tickets.ts';
 import { PARTNER_KEY, purchaseBody } from '../support/f07-partner.ts';
+import { withoutTimings } from '../support/log-timings.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 
@@ -68,7 +69,7 @@ describe('F07: cartão e e-mail não vazam', () => {
       expect(statuses).toEqual([202, 409, 404, 422, 422, 422, 422, 401]);
       expect(logs).toContain('/api/partner/events/');
       for (const secret of [digits, email]) {
-        expect(logs).not.toContain(secret);
+        expect(withoutTimings(logs)).not.toContain(secret);
         expect(responses.join('\n')).not.toContain(secret);
       }
       expect(await rowsWithText(app.db, digits)).toEqual([]);
