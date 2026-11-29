@@ -4,7 +4,6 @@ import {
   buildManageApp,
   createByForm,
   get,
-  newOrganizer,
   post,
   seedPeople,
   sectionIds,
@@ -69,8 +68,7 @@ let b: Person;
 let participant: Person;
 beforeAll(async () => {
   app = await buildManageApp({ extra: [NEW_FEATURE] });
-  ({ participant } = await seedPeople());
-  [a, b] = [await newOrganizer(), await newOrganizer()];
+  ({ a, b, participant } = await seedPeople());
 });
 afterAll(async () => {
   await app.close();
@@ -222,7 +220,7 @@ describe('duas aplicações não compartilham seções', () => {
   it('um buildApp sem o módulo novo mostra só a seção de exemplo, e no perfil padrão a gestão funciona', async () => {
     const plain = await buildManageApp({ profile: 'default' });
     try {
-      const owner = await newOrganizer();
+      const { a: owner } = await seedPeople();
       const { id } = await createByForm(plain, owner);
       expect(sectionIds((await get(plain, `/manage/events/${id}`, owner)).payload)).toEqual(['example']);
     } finally {

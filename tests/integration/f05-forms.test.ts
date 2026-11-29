@@ -12,12 +12,13 @@ import {
   get,
   hasTestId,
   localDate,
-  newOrganizer,
   post,
+  seedPeople,
   testIds,
   type ManageApp,
   type Person,
 } from '../support/f05-manage.ts';
+import { randomSuffix } from '../support/fixture-modules.ts';
 import { rounds } from '../support/gate-level.ts';
 
 let app: ManageApp;
@@ -26,14 +27,22 @@ let a: Person;
 beforeAll(async () => {
   app = await buildManageApp();
   db = createDb(databaseUrl(), { max: 5 });
-  a = await newOrganizer();
+  ({ a } = await seedPeople());
 });
 afterAll(async () => {
   await db.close();
   await app.close();
 });
 
-const ownedCount = async () => (await listOwnedEvents(a.id)).length;
+/** Eventos de A que carregam o marcador no nome ou no local (A é dividido entre arquivos). */
+const ownedWith = async (marker: string) =>
+  (await listOwnedEvents(a.id)).filter((e) => e.name.includes(marker) || e.venue.includes(marker)).length;
+
+/** Campos válidos, todos com o marcador nos textos livres, mais o que o caso troca. */
+const markedFields = (marker: string, over: Record<string, string>) => {
+  const fields = eventFields({ name: `Nome ${marker}`, location: `Local ${marker}` });
+  return { ...fields, ...over };
+};
 const onSale = async (id: string) => (await listOnSale()).some((e) => e.id === id);
 const page = async (id: string) => (await get(app, `/manage/events/${id}`, a)).payload;
 
@@ -73,12 +82,12 @@ describe('F05-A06: criação pelo formulário', () => {
     ['preço com 3 casas', { price: '10,123' }, 'Preço inválido (até 2 casas, maior que zero)'],
     ['tudo vazio: primeiro da precedência', { name: '', location: '', startsAt: '', capacity: '', price: '' }, 'Informe o nome'],
   ])('%s: 422 com form-error e nada é criado', async (_label, over, message) => {
-    const before = await ownedCount();
-    const res = await post(app, '/manage/events/new', a, eventFields(over));
+    const marker = `m-${randomSuffix()}`;
+    const res = await post(app, '/manage/events/new', a, markedFields(marker, over));
     expect(res.statusCode).toBe(422);
     expect(testIds(res.payload, 'form-error')).toEqual([message]);
     expect(res.headers.location).toBeUndefined();
-    expect(await ownedCount()).toBe(before);
+    expect(await ownedWith(marker)).toBe(0);
   });
 
   it('no 422 o formulário reexibe os valores enviados', async () => {
@@ -89,15 +98,19 @@ describe('F05-A06: criação pelo formulário', () => {
     }
   });
 
-  it('corpo JSON ou vazio não cria nada', async () => {
-    const before = await ownedCount();
-    const res = await app.app.inject({
+  it('POST sem corpo e corpo JSON com tipos errados não criam nada', async () => {
+    const headers = { host: 'localhost:80', origin: 'http://localhost:80', cookie: a.cookie };
+    const empty = await app.app.inject({ method: 'POST', url: '/manage/events/new', headers });
+    expect(empty.statusCode).toBe(422);
+    const marker = `m-${randomSuffix()}`;
+    const json = await app.app.inject({
       method: 'POST',
       url: '/manage/events/new',
-      headers: { host: 'localhost:80', origin: 'http://localhost:80', cookie: a.cookie },
+      headers,
+      payload: markedFields(marker, { capacity: 5 as unknown as string }),
     });
-    expect(res.statusCode).toBe(422);
-    expect(await ownedCount()).toBe(before);
+    expect(json.statusCode).toBe(422);
+    expect(await ownedWith(marker)).toBe(0);
   });
 });
 
@@ -228,7 +241,7 @@ describe('F05-A07: rascunho com data vencida não publica', () => {
     const clock = new FakeClock(new Date());
     const other = await buildManageApp({ clock });
     try {
-      const owner = await newOrganizer();
+      const { a: owner } = await seedPeople();
       const { id } = await createByForm(other, owner, { startsAt: localDate(2) });
       clock.advance(3 * 86_400_000);
       const res = await post(other, `/manage/events/${id}/publish`, owner);

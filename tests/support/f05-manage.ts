@@ -5,8 +5,7 @@ import type { Env } from '../../src/core/config.ts';
 import { readDemoCredentials } from '../../src/core/config.ts';
 import { login, register, sessionCookie } from '../../src/modules/accounts/api.ts';
 import type { Clock } from '../../src/core/types.ts';
-import { createDb } from '../../src/core/db.ts';
-import { appEnv, databaseUrl } from './app-env.ts';
+import { appEnv } from './app-env.ts';
 import { makeModulesDir, randomSuffix } from './fixture-modules.ts';
 
 const MODULES = join(import.meta.dirname, '..', '..', 'src', 'modules');
@@ -87,7 +86,11 @@ async function openSession(email: string, password: string): Promise<Person> {
   };
 }
 
-/** Contas da seed: organizadores A e B e o participante. */
+/**
+ * Contas da seed: organizadores A e B e o participante. Os arquivos de teste rodam em paralelo
+ * no mesmo banco e dividem essas contas (o produto não cria organizador, e a contagem de F01
+ * exige dois): nunca conte "todos os eventos de A", confira por marcador único.
+ */
 export async function seedPeople(): Promise<{ a: Person; b: Person; participant: Person }> {
   const { organizers, participant } = readDemoCredentials();
   const [first, second] = organizers as [(typeof organizers)[number], (typeof organizers)[number]];
@@ -98,28 +101,13 @@ export async function seedPeople(): Promise<{ a: Person; b: Person; participant:
   };
 }
 
-async function newAccount(promote: boolean): Promise<Person> {
+export async function newParticipant(): Promise<Person> {
   const email = `f05-${randomSuffix()}@example.com`;
   const password = 'senha-boa-123';
   const created = await register({ name: 'Pessoa F05', email, password });
   if (!created.ok) throw new Error('cadastro falhou');
-  if (promote) {
-    // Só de teste (o produto não cria organizador, R13): evita que arquivos que rodam em
-    // paralelo dividam a lista de eventos da conta da seed.
-    const db = createDb(databaseUrl(), { max: 1 });
-    try {
-      await db.query("UPDATE users SET role = 'organizer' WHERE id = $1", [created.value.userId]);
-    } finally {
-      await db.close();
-    }
-  }
   return openSession(email, password);
 }
-
-export const newParticipant = (): Promise<Person> => newAccount(false);
-
-/** Organizador novo, sem eventos. */
-export const newOrganizer = (): Promise<Person> => newAccount(true);
 
 export function get(app: ManageApp, url: string, who?: Person) {
   return app.app.inject({
