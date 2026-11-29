@@ -6,6 +6,11 @@
 - **Como:** evidências do avaliador (saídas do contrato e logs dos gates) preservadas em `~/avaliacao/f06-tools/`, fora do repositório. O relato verbal do avaliador não vale como relatório.
 - **Pendências:** escolher entre (A, sugerida) nova avaliação com avaliador novo que grave o relatório; (B) transcrição pela sessão principal, identificada como tal. Integrar sem relatório está descartado. Enquanto isso, a F06 fica `em_avaliacao`, e o que não depende dela segue.
 
+## Mesmo bloqueio na F10
+- Avaliação do commit `41ff230`: veredito aprovado (V01 a V16) só como texto, com a mesma mensagem de negativa; sem relatório, sem commit e sem merge. O clone ficou limpo. Evidências em `~/avaliacao/f10-ev-tools/`; o script `assemble.py` que ficou lá não deve ser usado para gravar o relatório sem a decisão.
+- Nos dois casos o arquivo negado se chamava `report.tpl.md`. Que o nome acione o bloqueio é inferência. Os avaliadores da F07 e da F08 gravaram os relatórios sem negativa.
+- A decisão pendente (A ou B) vale para F06 e F10. A F10 fica `em_avaliacao`.
+
 ## Definition of Done
 - [x] Bloqueio registrado e evidências preservadas
 - [ ] Decisão da pessoa responsável

@@ -69,7 +69,7 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Feito: `fluxo-avaliador.md` alinhado aos formulários e `data-testid` (9 lacunas de testabilidade registradas para os arquitetos em `2026-11-28-fluxo-avaliador-alinhado.md`); arquivo de estado em `docs/governanca/estado.json`.
 - Wave 1: F01 (PR #3), F02 (PR #2) e F04 (PR #5) integradas. A avaliação 1 da F04, inconclusiva pelo relógio do host, permanece como histórico.
 - Wave 2: F05 (PR #4) e F03 (PR #6) integradas.
-- Wave 3: F07 integrada (ocorrências em `registros/2026-11-29-avaliacao-f07-ocorrencias.md`); F06 em avaliação, parada: relatório não gravado (`registros/2026-11-29-relatorio-f06-bloqueado.md`, aguarda a pessoa responsável); F08 integrada (PR #8); F09 em implementação; F10 em avaliação. Em paralelo, correção de segurança dos guardas do núcleo (`fix/core-guards`).
+- Wave 3: F07 integrada (ocorrências em `registros/2026-11-29-avaliacao-f07-ocorrencias.md`); F06 em avaliação, parada: relatório não gravado (`registros/2026-11-29-relatorio-f06-bloqueado.md`, aguarda a pessoa responsável); F08 integrada (PR #8); F09 implementada, aguarda a `fix/core-guards` (testes) antes da avaliação; F10 com o mesmo bloqueio de relatório da F06. Em paralelo, correção de segurança dos guardas do núcleo (`fix/core-guards`).
 - Próximo passo: avaliar e integrar F06 e F07; depois F08, F09 e F10.
 
 ## 7. Prioridade e eficiência
