@@ -58,11 +58,12 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Enunciado do desafio (fonte das regras): `~/catraca-privado/enunciado.pdf`, fora do repositório.
 
 ## 6. Estado atual
-- Fases 0 e 1 fechadas. Fase 2 (Arquitetura) a iniciar.
+- Fases 0, 1 e 2 fechadas. Fase 3 (Base) a iniciar.
 - Feito: ambiente, repositório, agentes (`.claude/agents/`), skills (`.claude/skills/`), protocolo de passagem e estrutura de pastas.
 - Feito na fase 1: PRD (`docs/produto/prd.md`) escrito pelo PO e revisado pelos três arquitetos; ajustes e rejeições no registro `2026-11-28-prd-divisao-features.md`.
 - Decisão da pessoa responsável (2026-11-28): delegou ao PO a divisão em features e aos arquitetos as decisões técnicas; não decide nesses pontos.
-- Próximo passo: fase 2. O arquiteto de solução abre os ADRs listados no registro (C1, C2); depois software (C3, contratos, estados) e dados (modelos) em paralelo.
+- Feito na fase 2: ADRs, C1/C2 (`docs/arquitetura/`), C3, contratos, estados e sequências (`software/`), modelos e `audit.sql` (`dados/`), estratégia de testes (`docs/testes/`). Decisões técnicas delegadas aos arquitetos (registros em `docs/governanca/registros/`).
+- Próximo passo: fase 3. O engenheiro cria o scaffold, o wrapper `./catraca`, harness, seed e gates (F00); em seguida, o testador alinha o `fluxo-avaliador.md` aos formulários e `data-testid` de `software/contratos.md` §13-14; depois, waves do PRD.
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.
