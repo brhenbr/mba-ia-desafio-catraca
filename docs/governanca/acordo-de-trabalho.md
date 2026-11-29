@@ -64,7 +64,9 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Decisão da pessoa responsável (2026-11-28): delegou ao PO a divisão em features e aos arquitetos as decisões técnicas; não decide nesses pontos.
 - Feito na fase 2: ADRs, C1/C2 (`docs/arquitetura/`), C3, contratos, estados e sequências (`software/`), modelos e `audit.sql` (`dados/`), estratégia de testes (`docs/testes/`). Decisões técnicas delegadas aos arquitetos (registros em `docs/governanca/registros/`).
 - F00 (Base) aprovada na avaliação 2 (`docs/testes/avaliacoes/F00/2026-11-28-avaliacao-2.md`, commit avaliado 40e5574) e integrada à `main` por PR. A avaliação 1 reprovou e permanece como histórico.
-- Próximo passo: o testador alinha o `fluxo-avaliador.md` aos formulários e `data-testid` de `software/contratos.md` §13-14; criar o arquivo de estado do projeto (features, status, último relatório); iniciar a wave 1 (F01, F02, F04) em paralelo, cada feature em branch própria com spec, plano e contrato, avaliada por avaliador novo.
+- Feito: `fluxo-avaliador.md` alinhado aos formulários e `data-testid` (9 lacunas de testabilidade registradas para os arquitetos em `2026-11-28-fluxo-avaliador-alinhado.md`); arquivo de estado em `docs/governanca/estado.json`.
+- Em andamento: wave 1 (F01, F02, F04) em paralelo, cada feature no seu worktree e branch (`feat/f01-contas`, `feat/f02-eventos`, `feat/f04-gateway`).
+- Próximo passo: avaliar cada feature da wave 1 com avaliador novo; corrigir e reavaliar até aprovar; PRs e merge; depois wave 2 (F03, F05).
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.

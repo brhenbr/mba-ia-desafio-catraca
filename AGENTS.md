@@ -42,6 +42,7 @@ Rodar a suíte direto no container (sem o ciclo de vida): `docker compose --prof
 | Acordo de trabalho | `docs/governanca/acordo-de-trabalho.md` |
 | Protocolo de passagem | `docs/governanca/protocolo-de-passagem.md` |
 | Registros de decisão e passagem | `docs/governanca/registros/` |
+| Estado do projeto (status das features) | `docs/governanca/estado.json`, explicado em `docs/governanca/estado.md` |
 | Agentes | `.claude/agents/` |
 | Skills | `.claude/skills/` |
 | PRD | `docs/produto/prd.md` |
