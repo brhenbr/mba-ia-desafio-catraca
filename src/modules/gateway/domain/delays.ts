@@ -12,9 +12,10 @@ const SLOW: DelayRange = { minMs: 32_000, maxMs: 38_000 };
 
 /**
  * `due_at` é calculado antes do commit e da resposta HTTP: sem esta folga, a espera percebida
- * pelo cliente poderia cair alguns milissegundos abaixo do mínimo da faixa.
+ * pelo cliente cairia abaixo do mínimo da faixa. Em rajada de 30, commit e resposta já passaram
+ * de 50 ms; 250 ms cobre isso sem mexer no teto, que é o que conta para os prazos (ADR 0012).
  */
-export const MIN_DELAY_GUARD_MS = 50;
+export const MIN_DELAY_GUARD_MS = 250;
 
 const APPROVED = new Set(['0001', '0003']);
 const SLOW_FINALS = new Set(['0003', '0004']);

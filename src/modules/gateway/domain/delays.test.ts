@@ -34,7 +34,7 @@ describe('F04 sorteador: resultado e faixa pelo final do cartão (A01 a A05)', (
   it.each(CASES)('final $last4: os extremos do gerador respeitam a folga e o teto', ({ last4, min, max }) => {
     const lowest: RandomInt = (lo) => lo;
     const highest: RandomInt = (_lo, hi) => hi;
-    expect(pickDelayMs(last4, {}, lowest)).toBe(min + 50);
+    expect(pickDelayMs(last4, {}, lowest)).toBe(min + 250);
     expect(pickDelayMs(last4, {}, highest)).toBe(max);
   });
 });
