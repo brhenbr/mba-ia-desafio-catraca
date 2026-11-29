@@ -22,7 +22,7 @@ services:
 
   app:
     build: .
-    image: catraca-app:local
+    image: ${COMPOSE_PROJECT_NAME:-catraca}-app:local
     depends_on:
       db:
         condition: service_healthy
@@ -48,7 +48,7 @@ services:
   tests:
     profiles: ["tests"]
     build: .
-    image: catraca-app:local
+    image: ${COMPOSE_PROJECT_NAME:-catraca}-app:local
     depends_on:
       db:
         condition: service_healthy
