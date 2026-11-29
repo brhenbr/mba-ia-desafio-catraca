@@ -33,7 +33,22 @@ A branch toca `accounts` (F01) e `manage` (F05), só nos dois pontos da tabela.
 - Testes: `tests/integration/f00-guards-bypass.test.ts` (HTTP real; `inject` reescreve a URL e esconde a falha). Antes da correção: 42 falhas em 77 casos.
 - Commit: o desta branch que contém este registro.
 
+## Gates do implementador (não substituem a avaliação)
+`./catraca gates` (rápido) no commit `829898a`, que tem todo o código; host com 4 CPUs, dividido com outras execuções (carga média entre 4 e 9). Nenhum teste foi alterado ou afrouxado.
+
+| Execução | Resultado |
+|---|---|
+| 1 | reprovada: `f03-mutation` C4 (janela de 80 ms; a edição não venceu a corrida) |
+| 2 | 549 aprovados, 6 pulados e ciclo de vida OK, mas 328 s, acima do teto de 300 s |
+| 3 | reprovada: `f03-soak` C14 (dois `55P03`, lock timeout) e `f04-default-profile` F04-A06, final 0002 (resultado já vencido quando conferido) |
+| 4 | reprovada: `f03-concurrency` F03-A01 (resposta em 1267 ms, limite de 1 s) |
+| 5 | **aprovada**: 549 aprovados, 6 pulados, ciclo de vida OK, 181 s |
+
+Houve ainda uma execução iniciada em segundo plano por engano, interrompida logo no começo e sem resultado. `gates --full` não foi executado. Os itens G1 a G4 do contrato também foram conferidos com `curl` no produto em execução (projeto `catraca-f00`, porta 18100), com o resultado esperado.
+
 ## Pendências
+- Testes de F03 e F04 sensíveis à carga do host (execuções 1, 3 e 4) e folga pequena no teto do gate rápido (execução 2): avaliar com a máquina ociosa; dono das features, se repetir.
+- `gates --full` na integração.
 - F07: o `onRequest` do núcleo continua sendo a guarda da chave; a F07 não deve repetir comparação de caminho.
 - F06: o valor de `next` recebido pelo login continua sendo entrada do usuário; a tela precisa validá-lo.
 - Arquiteto-software: se `contratos.md` passar a descrever os guardas, apontar para o ADR 0006.
