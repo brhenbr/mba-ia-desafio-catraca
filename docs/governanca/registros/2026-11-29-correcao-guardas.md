@@ -46,10 +46,17 @@ A branch toca `accounts` (F01) e `manage` (F05), só nos dois pontos da tabela.
 
 Houve ainda uma execução iniciada em segundo plano por engano, interrompida logo no começo e sem resultado. `gates --full` não foi executado. Os itens G1 a G4 do contrato também foram conferidos com `curl` no produto em execução (projeto `catraca-f00`, porta 18100), com o resultado esperado.
 
+## União com a F07 (2026-11-29)
+- **Defeito desta correção:** ela removeu o export `isPartnerPath`, que `src/modules/partner/routes.ts` (F07, integrada na `main` depois da criação da branch) importa. Sem conflito de Git, o produto não subia (`SyntaxError`) e o `tsc` reprovava. Os gates registrados acima rodaram sem a F07 e não pegavam isso. Achado na [estabilização](2026-11-29-estabilizacao-testes.md).
+- **Decisão** ([sessão principal](2026-11-29-bloqueio-guardas-f07.md)): o export volta no núcleo com a semântica que a F07 espera (prefixo por extenso na URL crua, sem query). `src/modules/partner/` não foi tocado.
+- **Não enfraquece a correção:** quem exige a chave continua sendo `partnerKeyGuard` por `requiresGuard`; `isPartnerPath` não participa dele nem de nenhuma isenção. O único uso é o hook da F07, que só acrescenta um 401. Um teste estático falha se aparecer outro uso, se a chamada da `partner` deixar de ser a recusa ou se outro arquivo de `src/` passar a ler a URL crua. Limite: o nome sugere "é caminho de parceiro", o que a função **não** responde; a documentação dela avisa. Retirar o export exige antes retirar o hook da F07 (muda o comportamento aprovado: opção B, não adotada).
+- **Comportamento da F07:** como aprovado, 401 para prefixo não canônico, com ou sem chave; com o prefixo por extenso e o resto codificado, a rota responde com a chave. Única diferença: `POST` com prefixo não canônico **sem `Origin`** responde 401 (antes, 403 da checagem de Origin de F01), porque a isenção de sessão agora segue a rota casada. O contrato V02 da F07 envia `Origin` e não muda.
+- **Verificado pelo implementador:** `tsc` e os 107 casos de `f00-guards-bypass` e `f07-*` juntos; `./catraca up` com o app real saudável, sem `SyntaxError`, e G1 a G4 com `curl`. Gates na seção abaixo.
+
 ## Pendências
 - Testes de F03 e F04 sensíveis à carga do host (execuções 1, 3 e 4) e folga pequena no teto do gate rápido (execução 2): avaliar com a máquina ociosa; dono das features, se repetir.
 - `gates --full` na integração.
-- F07: o `onRequest` do núcleo continua sendo a guarda da chave; a F07 não deve repetir comparação de caminho.
+- F07: o `onRequest` do núcleo continua sendo a guarda da chave. O hook da F07 com `isPartnerPath` é só recusa adicional; retirá-lo (e o export) é decisão futura com o dono da F07.
 - F06: o valor de `next` recebido pelo login continua sendo entrada do usuário; a tela precisa validá-lo.
 - Arquiteto-software: se `contratos.md` passar a descrever os guardas, apontar para o ADR 0006.
 

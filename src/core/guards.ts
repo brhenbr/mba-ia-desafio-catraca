@@ -11,6 +11,22 @@ export function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(digest(a), digest(b));
 }
 
+/**
+ * A URL **como foi escrita** começa por `/api/partner`, por extenso? (query ignorada)
+ *
+ * Uso EXCLUSIVO para RECUSAR forma não canônica numa rota de parceiro já casada (F07, spec 3.1).
+ * NUNCA use para dispensar credencial ou checagem, nem para decidir se uma requisição é de
+ * parceiro: `false` não quer dizer que a rota não seja de parceiro (o roteador decodifica `%xx`
+ * e aceita a forma absoluta). Quem exige a chave é `partnerKeyGuard`, por `requiresGuard`;
+ * quem dispensa checagem usa `isExempt` (`request-scope.ts`).
+ */
+export function isPartnerPath(req: FastifyRequest): boolean {
+  const url = req.raw.url ?? '';
+  const q = url.indexOf('?');
+  const path = q === -1 ? url : url.slice(0, q);
+  return path === '/api/partner' || path.startsWith('/api/partner/');
+}
+
 /** `X-Test-Token` do perfil de teste: ausente ou inválido responde 401. */
 export function testTokenGuard(token: string) {
   return async (req: FastifyRequest, reply: FastifyReply): Promise<void> => {

@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -7,6 +7,7 @@ import { buildApp, type BuiltApp } from '../../src/core/app.ts';
 import { readDemoCredentials } from '../../src/core/config.ts';
 import { appEnv } from '../support/app-env.ts';
 import { makeModulesDir, randomSuffix } from '../support/fixture-modules.ts';
+import { walkTs } from '../support/imports.ts';
 
 /**
  * Os guardas do núcleo não podem ser contornados por formas da URL que o roteador aceita
@@ -322,4 +323,78 @@ describe('isenção de sessão de /api/partner segue a rota casada', () => {
       expect((await send(port, target, { method: 'POST' })).status).toBe(403);
     },
   );
+});
+
+describe('união com a F07 (rotas reais de parceiro): forma não canônica, com e sem chave', () => {
+  let port: number;
+  beforeAll(async () => {
+    const built = await buildApp({ env: appEnv(), logger: false });
+    cleanups.push(() => built.close());
+    port = await listen(built);
+  });
+
+  const json = { 'content-type': 'application/json' };
+  const withKey = { ...json, 'x-api-key': KEY };
+
+  async function expectUnauthorized(method: string, target: string, headers: Record<string, string>) {
+    const res = await send(port, target, { method, headers });
+    expect(res.status, `${method} ${target}`).toBe(401);
+    expect(JSON.parse(res.body)).toEqual({ error: 'unauthorized' });
+  }
+
+  it.each([
+    '/api/%70artner/events',
+    '/%61pi/partner/events',
+    'http://x/api/partner/events',
+    'HTTPS://x:1/api/%70artner/events',
+    '/api/%70artner/tickets/tkt_naoexiste0',
+    'http://x/api/partner/tickets/tkt_naoexiste0',
+  ])('GET %s: 401 sem chave, com chave errada e também com a chave certa', async (target) => {
+    await expectUnauthorized('GET', target, {});
+    await expectUnauthorized('GET', target, { 'x-api-key': 'errada' });
+    await expectUnauthorized('GET', target, { 'x-api-key': KEY });
+  });
+
+  it.each([
+    '/api/%70artner/events/evt_naoexiste0/purchases',
+    'http://x/api/partner/events/evt_naoexiste0/purchases',
+  ])('POST %s: 401 com e sem chave, com e sem Origin', async (target) => {
+    await expectUnauthorized('POST', target, json);
+    await expectUnauthorized('POST', target, withKey);
+    await expectUnauthorized('POST', target, { ...withKey, origin: 'http://127.0.0.1' });
+  });
+
+  it('forma canônica continua como na F07: 401 sem chave; com a chave, a rota responde', async () => {
+    await expectUnauthorized('GET', '/api/partner/events', {});
+    const list = await send(port, '/api/partner/events', { headers: { 'x-api-key': KEY } });
+    expect(list.status).toBe(200);
+    // Só o prefixo precisa estar por extenso (comportamento aprovado da F07).
+    const tail = await send(port, '/api/partner/%65vents', { headers: { 'x-api-key': KEY } });
+    expect(tail.status).toBe(200);
+    await expectUnauthorized('GET', '/api/partner/%65vents', {});
+    const ticket = await send(port, '/api/partner/tickets/tkt_naoexiste0', { headers: { 'x-api-key': KEY } });
+    expect(ticket.status).toBe(404);
+    expect(JSON.parse(ticket.body)).toEqual({ error: 'ticket_not_found' });
+  });
+});
+
+describe('isPartnerPath só serve para recusar', () => {
+  it('em src/, só a partner o usa, e apenas na recusa com 401; nenhuma outra leitura da URL crua', () => {
+    const src = join(import.meta.dirname, '..', '..', 'src');
+    const files = walkTs(src).map((f) => ({ file: f.slice(src.length + 1), text: readFileSync(f, 'utf8') }));
+
+    const users = files.filter((f) => f.text.includes('isPartnerPath')).map((f) => f.file);
+    expect(users.sort()).toEqual(['core/guards.ts', 'modules/partner/routes.ts']);
+
+    const partner = files.find((f) => f.file === 'modules/partner/routes.ts')?.text ?? '';
+    const calls = partner.split('\n').filter((line) => line.includes('isPartnerPath('));
+    expect(calls.map((line) => line.trim())).toEqual([
+      "if (!isPartnerPath(req)) return reply.code(401).send({ error: 'unauthorized' });",
+    ]);
+    const guards = files.find((f) => f.file === 'core/guards.ts')?.text ?? '';
+    expect(guards.match(/isPartnerPath\(/g)).toHaveLength(1);
+
+    const rawReaders = files.filter((f) => /raw\.url|req\.url|request\.url/.test(f.text)).map((f) => f.file);
+    expect(rawReaders.sort()).toEqual(['core/guards.ts', 'core/request-scope.ts']);
+  });
 });
