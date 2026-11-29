@@ -46,10 +46,10 @@
       "nome": "Gateway simulado",
       "wave": 1,
       "dependencias": ["F00"],
-      "status": "em_avaliacao",
+      "status": "concluida",
       "branch": "feat/f04-gateway",
-      "relatorio_avaliacao": "docs/testes/avaliacoes/F04/2026-11-29-avaliacao-1.md",
-      "commit_avaliado": "c597de8"
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F04/2026-11-29-avaliacao-2.md",
+      "commit_avaliado": "76d3da7"
     },
     {
       "id": "F05",
