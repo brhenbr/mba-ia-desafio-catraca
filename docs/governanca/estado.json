@@ -16,20 +16,20 @@
       "nome": "Contas e acesso",
       "wave": 1,
       "dependencias": ["F00"],
-      "status": "em_implementacao",
+      "status": "em_avaliacao",
       "branch": "feat/f01-contas",
       "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "commit_avaliado": "eee390e"
     },
     {
       "id": "F02",
       "nome": "Eventos (domínio)",
       "wave": 1,
       "dependencias": ["F00"],
-      "status": "em_implementacao",
+      "status": "concluida",
       "branch": "feat/f02-eventos",
-      "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F02/2026-11-28-avaliacao-1.md",
+      "commit_avaliado": "bf38386"
     },
     {
       "id": "F03",
