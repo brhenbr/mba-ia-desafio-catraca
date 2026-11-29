@@ -7,6 +7,7 @@ Define como o projeto é conduzido. Dono: Governança.
 - A pessoa responsável pelo projeto decide produto e arquitetura (fases 1 e 2) e valida o relatório de UAT (fase 5).
 - Fora disso, só é chamada quando for absolutamente necessário: mudança de escopo ou de arquitetura aprovada, ambiguidade relevante do enunciado ou ação que só ela pode executar.
 - Decisões menores são tomadas pelos agentes e registradas.
+- Decisão da pessoa responsável (2026-11-28): autonomia máxima. Os agentes decidem e registram (ADR ou registro) tudo o que conseguirem resolver; ela só é chamada para o que for irresolvível, no formato: o quê, por que é problema, opções com prós e contras, sugestão e consequência de não agir.
 - Autorizado: subagentes para as personas; criar o repositório; commits, push, PRs e merge neste repositório. Merge somente com gates e avaliação aprovados.
 
 ## 2. Equipe (proposta para a fase 0)
