@@ -76,7 +76,7 @@
       "nome": "API de parceiros",
       "wave": 3,
       "dependencias": ["F00", "F02", "F03"],
-      "status": "em_implementacao",
+      "status": "em_avaliacao",
       "branch": "feat/f07-parceiros",
       "relatorio_avaliacao": null,
       "commit_avaliado": null
