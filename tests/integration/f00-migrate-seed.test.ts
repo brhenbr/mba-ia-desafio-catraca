@@ -75,7 +75,7 @@ describe('F00-A05: migrações e seed idempotentes e seguras sob concorrência',
   it('várias subidas ao mesmo tempo (buildApp completo) convergem para o mesmo estado', async () => {
     for (let round = 0; round < rounds({ fast: 3, full: 20 }); round++) {
       const { dir, example } = fixture();
-      const results = await burst(3, async () => {
+      const results = await burst(rounds({ fast: 3, full: 8 }), async () => {
         const built = await buildApp({ env: appEnv(), modulesDir: dir, logger: false });
         await built.close();
       });

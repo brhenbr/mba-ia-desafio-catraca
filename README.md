@@ -30,7 +30,7 @@ Trocar de perfil (`up` e `up --test`) recria o app e mantém os dados. O fluxo f
 - Saúde: `GET /healthz`. O Postgres não tem porta publicada no host.
 
 ## Credenciais de demonstração
-Valores fictícios, definidos em [`config/demo-credentials.json`](config/demo-credentials.json) (fonte única, usada pela seed e por este bloco). Para alterar: edite o JSON, rode `node scripts/render-credentials.ts --write` e, para refletir em contas já criadas, `./catraca reset`. Um teste dos gates falha se este bloco divergir do JSON.
+Valores fictícios, definidos em [`config/demo-credentials.json`](config/demo-credentials.json) (fonte única, usada pela seed e por este bloco). Para alterar: edite o JSON, rode `node scripts/render-credentials.ts --write` (precisa só de Node 24; sem `npm install`; sem Node no host, edite o bloco à mão e confira com `docker compose --profile tests run --rm --build tests`) e, para refletir em contas já criadas, `./catraca reset`. Um teste dos gates falha se este bloco divergir do JSON.
 
 <!-- credenciais:inicio (gerado por scripts/render-credentials.ts; não edite à mão) -->
 | Papel | Nome | E-mail | Senha |

@@ -8,11 +8,14 @@ out=/tmp/vitest-result.json
 rm -f "$out"
 
 echo "== tsc --noEmit"
-npx tsc --noEmit
+if ! npx tsc --noEmit; then
+  echo "FALHA: erro de tipos (tsc --noEmit)"
+  exit 1
+fi
 
 echo "== vitest (nível: $level)"
 rc=0
-npx vitest run --reporter=default --reporter=json --outputFile.json="$out" || rc=$?
+npx vitest run --reporter=verbose --reporter=json --outputFile.json="$out" || rc=$?
 
 total=0; passed=0; failed=0
 if [ -f "$out" ]; then

@@ -4,15 +4,16 @@ import { describe, expect, it } from 'vitest';
 import {
   applyBlock,
   extractBlock,
+  readCredentials,
   renderCredentialsBlock,
 } from '../../scripts/render-credentials.ts';
-import { loadConfig, readDemoCredentials } from '../../src/core/config.ts';
+import { loadConfig } from '../../src/core/config.ts';
 
 const root = join(import.meta.dirname, '..', '..');
 const read = (f: string) => readFileSync(join(root, f), 'utf8');
 
 describe('F00-A09: README e seed derivam da mesma fonte (config/demo-credentials.json)', () => {
-  const creds = readDemoCredentials();
+  const creds = readCredentials();
 
   it('o bloco de credenciais do README é exatamente o gerado a partir da fonte', () => {
     const block = extractBlock(read('README.md'));

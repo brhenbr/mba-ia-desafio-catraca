@@ -12,6 +12,10 @@ export CATRACA_PORT="${CATRACA_GATE_PORT:-18181}"
 export CATRACA_ENV_FILE=.catraca/gate.env
 export GATEWAY_DELAY_MS_0001=999   # deve ser ignorado fora do perfil de teste (F00-A07)
 
+# Diferença real entre os níveis (ADR 0007): o completo repete mais (seeds simultâneas e ciclos down/up).
+if [ "${CATRACA_GATE_LEVEL:-fast}" = full ]; then SEED_PARALLEL=8; EXTRA_CYCLES=3; else SEED_PARALLEL=3; EXTRA_CYCLES=0; fi
+echo "nível: ${CATRACA_GATE_LEVEL:-fast} (seeds simultâneas: $SEED_PARALLEL; ciclos extras de down/up: $EXTRA_CYCLES)"
+
 C="./catraca"
 DC="docker compose -p $CATRACA_PROJECT"
 WEB="http://localhost:$CATRACA_PORT"
@@ -59,9 +63,9 @@ step "2. fixture e seed (F00-A05, XC-F02-F00)"
 psql_db -c "CREATE TABLE IF NOT EXISTS f00_fixture (id text PRIMARY KEY); INSERT INTO f00_fixture VALUES ('antes-do-down') ON CONFLICT DO NOTHING"
 $DC run --rm -T app node src/seed-cli.ts
 $DC run --rm -T app node src/seed-cli.ts
-echo "três seeds simultâneas:"
+echo "$SEED_PARALLEL seeds simultâneas:"
 pids=""
-for i in 1 2 3; do
+for i in $(seq 1 "$SEED_PARALLEL"); do
   $DC run --rm -T app node src/seed-cli.ts > ".catraca/seed-$i.log" 2>&1 &
   pids="$pids $!"
 done
@@ -83,6 +87,16 @@ fi
 step "4. subir de novo preserva dados (F00-A03, XC-F02-F00)"
 $C up
 [ "$(psql_db -c "SELECT count(*) FROM f00_fixture WHERE id='antes-do-down'")" = 1 ] && ok "fixture criada antes do down continua existindo" || bad "fixture perdida"
+
+cycle=0
+while [ "$cycle" -lt "$EXTRA_CYCLES" ]; do
+  cycle=$((cycle + 1))
+  step "4.$cycle. ciclo extra down/up (nível completo)"
+  $C down
+  [ -z "$(project_containers)" ] && ok "ciclo $cycle: nenhum container após down" || bad "ciclo $cycle: container restante"
+  $C up
+  [ "$(psql_db -c "SELECT count(*) FROM f00_fixture WHERE id='antes-do-down'")" = 1 ] && ok "ciclo $cycle: dados preservados" || bad "ciclo $cycle: dados perdidos"
+done
 
 step "5. restart mantém o ambiente"
 $C restart

@@ -15,6 +15,8 @@ Dono: engenheiro. Spec: [spec.md](spec.md). Verificação: [contrato.md](contrat
 | 9 | Documentação | `AGENTS.md`, `README.md` (credenciais geradas da fonte única) | teste de documentos |
 | 10 | Evidência e passagem | `evidencia-implementador.md`, registro de passagem, push | comandos de `up`, `down`, `gates` e `gates --full` |
 
+| 11 | Correções da avaliação 1 | script de credenciais sem dependências com `--check` e teste do ramo negativo; `FALHA` em erro de tipos; casos explícitos de checksum; diferença real entre gate rápido e completo; contrato com dependências marcadas | `./catraca gates` (3x) e `gates --full` |
+
 ## Riscos e decisões
 - **Sem F01/F07/F06 ainda:** guarda de parceiro e abertura de `/` no núcleo, conforme spec §4; contradição com o PRD registrada em `docs/governanca/registros/2026-11-28-f00-implementacao.md`.
 - **Ciclo de vida em projeto isolado** (`catraca-gate`, porta 18181) para que `gates` nunca derrube nem apague o ambiente do produto.

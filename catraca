@@ -152,14 +152,14 @@ cmd_gates() {
   if [ "$was_db_up" = no ]; then
     dc --profile tests down --remove-orphans >/dev/null 2>&1 || true
   fi
-  [ "$rc" -eq 0 ] || die "gates reprovados na suíte do container (código $rc)"
+  [ "$rc" -eq 0 ] || die "FALHA: gates reprovados na suíte do container (código $rc)"
 
   echo "== gates ($level): ciclo de vida do ambiente (projeto compose isolado)"
-  sh scripts/gates-lifecycle.sh || die "gates reprovados no ciclo de vida"
+  sh scripts/gates-lifecycle.sh || die "FALHA: gates reprovados no ciclo de vida"
 
   elapsed=$(( $(date +%s) - start ))
   echo "== gates ($level) aprovados em ${elapsed}s (teto: ${ceiling}s)"
-  [ "$elapsed" -le "$ceiling" ] || die "gates passaram, mas excederam o teto de ${ceiling}s"
+  [ "$elapsed" -le "$ceiling" ] || die "FALHA: gates passaram, mas excederam o teto de ${ceiling}s"
 }
 
 [ $# -ge 1 ] || die "uso: ./catraca up|down|reset|restart|audit|gates (veja o cabeçalho deste arquivo)" 2

@@ -127,3 +127,77 @@ CICLO DE VIDA: OK
 container do produto continua no ar? app:healthy db:healthy 
 ```
 Duração: gate rápido cerca de 110 s (teto 300 s); completo 248 s (teto 1500 s).
+
+## 3. Correções da avaliação 1 (2026-11-28)
+Origem: `docs/testes/avaliacoes/F00/2026-11-28-avaliacao-1.md` (reprovou ad2eb67). Não substitui a reavaliação. Saída filtrada: script de credenciais sem `npm install` (container `node:24-bookworm-slim` só com o repositório montado), `./catraca gates` três vezes, `gates --full`, casos de checksum no verbose e erro de tipo proposital (revertido com `git checkout`).
+```text
+$ docker run node:24 (sem npm install) node scripts/render-credentials.ts --check
+README confere com config/demo-credentials.json
+(código: 0)
+
+$ ./catraca gates   (execução 1)
+== gates (fast): tipos, unidade e integração no container tests (banco catraca_test)
+== tsc --noEmit
+== vitest (nível: fast)
+ ✓ tests/integration/f00-credentials-script.test.ts > F00-A09 / V23: render-credentials roda sem dependências e o ramo negativo falha > ramo negativo: alterar o JSON sem regenerar o README reprova (--check sai com 1 e diz FALHA) 197ms
+TESTES EXECUTADOS: 118 (passaram: 118, falharam: 0, nível: fast)
+GATES NO CONTAINER: OK
+== gates (fast): ciclo de vida do ambiente (projeto compose isolado)
+nível: fast (seeds simultâneas: 3; ciclos extras de down/up: 0)
+CICLO DE VIDA: OK
+== gates (fast) aprovados em 113s (teto: 300s)
+(código: 0)
+
+$ ./catraca gates   (execução 2)
+== gates (fast): tipos, unidade e integração no container tests (banco catraca_test)
+== tsc --noEmit
+== vitest (nível: fast)
+ ✓ tests/integration/f00-credentials-script.test.ts > F00-A09 / V23: render-credentials roda sem dependências e o ramo negativo falha > ramo negativo: alterar o JSON sem regenerar o README reprova (--check sai com 1 e diz FALHA) 370ms
+TESTES EXECUTADOS: 118 (passaram: 118, falharam: 0, nível: fast)
+GATES NO CONTAINER: OK
+== gates (fast): ciclo de vida do ambiente (projeto compose isolado)
+nível: fast (seeds simultâneas: 3; ciclos extras de down/up: 0)
+CICLO DE VIDA: OK
+== gates (fast) aprovados em 115s (teto: 300s)
+(código: 0)
+
+$ ./catraca gates   (execução 3)
+== gates (fast): tipos, unidade e integração no container tests (banco catraca_test)
+== tsc --noEmit
+== vitest (nível: fast)
+ ✓ tests/integration/f00-credentials-script.test.ts > F00-A09 / V23: render-credentials roda sem dependências e o ramo negativo falha > ramo negativo: alterar o JSON sem regenerar o README reprova (--check sai com 1 e diz FALHA) 386ms
+TESTES EXECUTADOS: 118 (passaram: 118, falharam: 0, nível: fast)
+GATES NO CONTAINER: OK
+== gates (fast): ciclo de vida do ambiente (projeto compose isolado)
+nível: fast (seeds simultâneas: 3; ciclos extras de down/up: 0)
+CICLO DE VIDA: OK
+== gates (fast) aprovados em 117s (teto: 300s)
+(código: 0)
+
+--- casos de checksum na saída verbose (execução 3)
+ ✓ tests/integration/f00-checksum.test.ts > checksum de migração (V16, modelo físico §7) > checksum: o valor registrado é o sha256 do conteúdo do arquivo aplicado 187ms
+ ✓ tests/integration/f00-checksum.test.ts > checksum de migração (V16, modelo físico §7) > checksum: migração intacta pode ser reaplicada sem erro (subida repetida) 144ms
+ ✓ tests/integration/f00-checksum.test.ts > checksum de migração (V16, modelo físico §7) > checksum: migração integrada editada (acréscimo) é recusada e o erro cita o arquivo 130ms
+ ✓ tests/integration/f00-checksum.test.ts > checksum de migração (V16, modelo físico §7) > checksum: migração integrada editada por troca de conteúdo é recusada 124ms
+ ✓ tests/integration/f00-checksum.test.ts > checksum de migração (V16, modelo físico §7) > checksum: a correção é uma nova migração, que o executor aplica normalmente 335ms
+
+$ ./catraca gates --full
+== gates (full): tipos, unidade e integração no container tests (banco catraca_test)
+== tsc --noEmit
+== vitest (nível: full)
+ ✓ tests/integration/f00-credentials-script.test.ts > F00-A09 / V23: render-credentials roda sem dependências e o ramo negativo falha > ramo negativo: alterar o JSON sem regenerar o README reprova (--check sai com 1 e diz FALHA) 206ms
+TESTES EXECUTADOS: 118 (passaram: 118, falharam: 0, nível: full)
+GATES NO CONTAINER: OK
+== gates (full): ciclo de vida do ambiente (projeto compose isolado)
+nível: full (seeds simultâneas: 8; ciclos extras de down/up: 3)
+CICLO DE VIDA: OK
+== gates (full) aprovados em 178s (teto: 1500s)
+(código: 0)
+
+--- P2: erro de tipo proposital
+(código: 1)
+src/core/money.ts(24,14): error TS2322: Type 'string' is not assignable to type 'number'.
+FALHA: erro de tipos (tsc --noEmit)
+catraca: FALHA: gates reprovados na suíte do container (código 1)
+Updated 1 path from the index
+```

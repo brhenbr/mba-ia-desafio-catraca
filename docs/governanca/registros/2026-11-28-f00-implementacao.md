@@ -39,3 +39,16 @@ Nenhuma contradição bloqueante: as divergências 1, 2 e 4 completam lacunas de
 - [x] Artefato no lugar certo, sem duplicar informação (`docs/engenharia/features/F00-base/`, `AGENTS.md`, `README.md`)
 - [x] Documentação e testes atualizados (108 testes no gate rápido; ver evidência)
 - [x] Estado atual do acordo atualizado
+
+## Nova entrega (reavaliação por avaliador NOVO)
+- **De → Para:** engenheiro → avaliador (instância nova, sem memória), via sessão principal
+- **O quê:** correções da avaliação 1 (`docs/testes/avaliacoes/F00/2026-11-28-avaliacao-1.md`, reprovou ad2eb67; relatório não alterado). Commit final: ver `git log -1` da branch `feat/f00-base` (commit de correções que contém esta seção).
+- **Correções:**
+  - P1 (V23): `scripts/render-credentials.ts` sem dependências (roda em Node 24 sem `npm install`), com `--write` e `--check`; ramo negativo provado por teste em cópia isolada do script (`f00-credentials-script.test.ts`); README explica como.
+  - P2 (V21): erro de tipos agora imprime `FALHA` e sai com código 1; o wrapper também prefixa `FALHA`.
+  - P3 (V16): cinco casos `checksum:` explícitos (`f00-checksum.test.ts`) e reporter verbose, que os lista na saída.
+  - P4 (V20): diferença real entre os níveis (seeds simultâneas 8 contra 3, rodadas 20 contra 3, 3 ciclos extras de down/up no completo); o contrato diz o que ainda não difere (tempo real do gateway e mutações, de F04 e F03).
+  - Contrato: seção "Itens que dependem de outras features" com cada parte marcada como verificada no contrato de F01, F02, F03, F04 ou F07, sem contar para F00.
+  - Passo 18: spec, plano, contrato, README e estado do acordo ajustados para o mesmo comportamento (gates, script, estado de F00).
+- **Como:** contrato `docs/engenharia/features/F00-base/contrato.md`; evidência na seção 3 de `evidencia-implementador.md`; subir com `./catraca reset && ./catraca up`; gates `./catraca gates` e `./catraca gates --full`. 118 testes em ambos os níveis.
+- **Pendências:** as mesmas partes dependentes de F01, F02, F03, F04 e F07 (ver contrato); a primeira subida a frio continua sem medição.

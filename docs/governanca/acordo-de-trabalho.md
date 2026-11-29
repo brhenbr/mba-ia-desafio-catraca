@@ -63,7 +63,7 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Feito na fase 1: PRD (`docs/produto/prd.md`) escrito pelo PO e revisado pelos três arquitetos; ajustes e rejeições no registro `2026-11-28-prd-divisao-features.md`.
 - Decisão da pessoa responsável (2026-11-28): delegou ao PO a divisão em features e aos arquitetos as decisões técnicas; não decide nesses pontos.
 - Feito na fase 2: ADRs, C1/C2 (`docs/arquitetura/`), C3, contratos, estados e sequências (`software/`), modelos e `audit.sql` (`dados/`), estratégia de testes (`docs/testes/`). Decisões técnicas delegadas aos arquitetos (registros em `docs/governanca/registros/`).
-- F00 implementada na branch `feat/f00-base`, aguardando avaliação (registro `2026-11-28-f00-implementacao.md`).
+- F00 implementada na branch `feat/f00-base`, reprovada na avaliação 1 (`docs/testes/avaliacoes/F00/2026-11-28-avaliacao-1.md`); correções entregues para reavaliação por avaliador novo (registro `2026-11-28-f00-implementacao.md`).
 - Próximo passo: fase 3. O engenheiro cria o scaffold, o wrapper `./catraca`, harness, seed e gates (F00); em seguida, o testador alinha o `fluxo-avaliador.md` aos formulários e `data-testid` de `software/contratos.md` §13-14; depois, waves do PRD.
 
 ## 7. Prioridade e eficiência

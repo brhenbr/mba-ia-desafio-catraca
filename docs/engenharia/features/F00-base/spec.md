@@ -10,7 +10,7 @@ Dentro:
 - Scaffold TypeScript sobre Node 24 (sem etapa de build), Fastify 5, `pg`, zod, vitest.
 - `src/core/`: configuração (única leitura de env), pools (`db`, `bgDb`), `Clock`, `CodeGenerator`, `money`, `time`, `html`, layout mínimo, logger com redator, descoberta de módulos, executor de migrações com checksum, executor de seed, `/healthz`, página `not-found`, `buildApp({ overrides })`, rotas `/internal` do núcleo (relógio e auditoria por evento), guarda da chave de parceiro.
 - `Dockerfile`, `compose.yaml` (`app`, `db`, `tests`), wrapper `./catraca`.
-- `config/demo-credentials.json` como fonte única; README gerado a partir dela.
+- `config/demo-credentials.json` como fonte única; bloco de credenciais do README gerado e conferido por `scripts/render-credentials.ts` (`--write`, `--check`), que não tem dependências e roda em qualquer Node 24 sem `npm install`.
 - `tests/support/` (`burst`, amostrador, contagem direta, relógio e gerador fakes, nível do gate).
 - Gates rápido e completo, com testes de unidade, integração e ciclo de vida do ambiente.
 - `AGENTS.md` (comandos e mapa) e `README.md`.
@@ -27,7 +27,9 @@ Fora (de outras features): contas e seed de contas (F01), eventos (F02), gateway
 | `reset` | `docker compose down -v --remove-orphans` (apaga dados) |
 | `restart` | reinicia só o `app` e espera ficar saudável, mantendo o perfil |
 | `audit [eventId]` | executa `docs/arquitetura/dados/audit.sql` por `psql` no container `db` |
-| `gates [--full]` | `tsc --noEmit` + vitest no container `tests` (banco `catraca_test` recriado) + ciclo de vida do ambiente em projeto compose isolado; imprime o total de testes; código 0 só se tudo passar e o total for maior que zero; confere o teto de duração (5 min rápido, 25 min completo) |
+| `gates [--full]` | `tsc --noEmit` + vitest (reporter verbose) no container `tests` (banco `catraca_test` recriado) + ciclo de vida do ambiente em projeto compose isolado; imprime o total de testes; código 0 só se tudo passar e o total for maior que zero; falha sempre com a palavra `FALHA` e código diferente de 0 (tipos, teste ou ciclo de vida); confere o teto de duração (5 min rápido, 25 min completo) |
+
+Diferença entre os níveis nesta feature: o completo usa mais rodadas (subidas e seeds simultâneas 8 e 20 contra 3) e, no ciclo de vida, 8 seeds simultâneas e 3 ciclos extras de `down`/`up`. Tempo real do gateway (30, 32 a 38 e 45 s) e mutações entram com F04 e F03.
 
 Host: só Docker (com Compose) e Git. O perfil escolhido em `up` fica em `.catraca/up.env` (ignorado pelo Git) e é reaproveitado por `restart`.
 
