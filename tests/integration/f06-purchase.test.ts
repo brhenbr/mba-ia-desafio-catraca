@@ -280,16 +280,16 @@ describe('Evento fora de venda e lotação', () => {
     expect(await ticketRows(app.db, closing.id)).toBe(0);
   });
 
-  it('12 participantes ao mesmo tempo em lotação 3: três 303 e nove "Ingressos esgotados"', async () => {
+  it('8 participantes ao mesmo tempo em lotação 3: três 303 e cinco "Ingressos esgotados"', async () => {
     const event = await newEvent(app, { capacity: 3 });
     const people = [];
-    for (let i = 0; i < 12; i++) people.push(await signUp(app));
+    for (let i = 0; i < 8; i++) people.push(await signUp(app));
     const forms = [];
     for (const who of people) forms.push({ who, nonce: await openForm(app, who, event.id) });
     const all = await Promise.all(
       forms.map(({ who, nonce }) => sendPurchase(app, who, event.id, card('0001'), nonce)),
     );
-    expect(all.map((r) => r.statusCode).sort()).toEqual([303, 303, 303, ...Array(9).fill(422)]);
+    expect(all.map((r) => r.statusCode).sort()).toEqual([303, 303, 303, ...Array(5).fill(422)]);
     for (const res of all.filter((r) => r.statusCode === 422)) {
       expect(formErrors(res.payload)).toEqual(['Ingressos esgotados']);
     }

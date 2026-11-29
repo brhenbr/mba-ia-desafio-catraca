@@ -232,7 +232,7 @@ Nomes de arquivo para procurar na saída verbose do vitest.
 | V14 | `src/modules/storefront/storefront.test.ts` | `next`; armazém de nonces (uso único, escopo, expiração em 10 min, teto, reinício); leitura de formulário; textos da §15; rótulos; escape | F06-A04, A09 |
 | V15 | `tests/integration/f06-storefront.test.ts` | vitrine por estado, preço e cancelamento na carga seguinte; 404 idêntico fora de venda por papel; formulário por papel; esgotado e reabertura com ingressos de F03; escape | F06-A01, A05, XC-F06-F02, XC-F06-F03 |
 | V16 | `tests/integration/f06-account.test.ts` | cadastro, login e logout pela tela; erros; papel ignorado; redirecionamento aberto; Origin; ida e volta com a gestão | F06-A02, ADR 0006 |
-| V17 | `tests/integration/f06-purchase.test.ts` | volta ao evento; rótulos dos cinco status; cartão inválido e privacidade; isolamento entre contas; reenvio em sequência, simultâneo (3 ou 20 rodadas) e após reinício; rajada de 12 em lotação 3; 503 com a linha do evento presa | F06-A02 a A09, XC-F06-F01 |
+| V17 | `tests/integration/f06-purchase.test.ts` | volta ao evento; rótulos dos cinco status; cartão inválido e privacidade; isolamento entre contas; reenvio em sequência, simultâneo (3 ou 20 rodadas) e após reinício; rajada de 8 participantes em lotação 3; 503 com a linha do evento presa | F06-A02 a A09, XC-F06-F01 |
 | V18 | `tests/integration/f06-realtime.test.ts` | atrasos reais: confirmado e recusado em "Meus ingressos" em até 5 s | F06-A03, A08 |
 
 ## 3. Cobertura dos critérios de F06
