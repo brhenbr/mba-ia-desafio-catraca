@@ -44,8 +44,8 @@ describe('F00 perfil padrão: superfície mínima, 404 no padrão e guarda de pa
     expect(post.statusCode).toBe(401);
   });
 
-  it('chave correta passa pela guarda (sem rota ainda: 404 padrão)', async () => {
-    const res = await built.app.inject({ url: '/api/partner/events', headers: { 'x-api-key': key } });
+  it('chave correta passa pela guarda (caminho de parceiro sem rota: 404 padrão)', async () => {
+    const res = await built.app.inject({ url: '/api/partner/sem-rota', headers: { 'x-api-key': key } });
     expect(res.statusCode).toBe(404);
   });
 
