@@ -63,8 +63,8 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Feito na fase 1: PRD (`docs/produto/prd.md`) escrito pelo PO e revisado pelos três arquitetos; ajustes e rejeições no registro `2026-11-28-prd-divisao-features.md`.
 - Decisão da pessoa responsável (2026-11-28): delegou ao PO a divisão em features e aos arquitetos as decisões técnicas; não decide nesses pontos.
 - Feito na fase 2: ADRs, C1/C2 (`docs/arquitetura/`), C3, contratos, estados e sequências (`software/`), modelos e `audit.sql` (`dados/`), estratégia de testes (`docs/testes/`). Decisões técnicas delegadas aos arquitetos (registros em `docs/governanca/registros/`).
-- F00 implementada na branch `feat/f00-base`, reprovada na avaliação 1 (`docs/testes/avaliacoes/F00/2026-11-28-avaliacao-1.md`); correções entregues para reavaliação por avaliador novo (registro `2026-11-28-f00-implementacao.md`).
-- Próximo passo: fase 3. O engenheiro cria o scaffold, o wrapper `./catraca`, harness, seed e gates (F00); em seguida, o testador alinha o `fluxo-avaliador.md` aos formulários e `data-testid` de `software/contratos.md` §13-14; depois, waves do PRD.
+- F00 (Base) aprovada na avaliação 2 (`docs/testes/avaliacoes/F00/2026-11-28-avaliacao-2.md`, commit avaliado 40e5574) e integrada à `main` por PR. A avaliação 1 reprovou e permanece como histórico.
+- Próximo passo: o testador alinha o `fluxo-avaliador.md` aos formulários e `data-testid` de `software/contratos.md` §13-14; criar o arquivo de estado do projeto (features, status, último relatório); iniciar a wave 1 (F01, F02, F04) em paralelo, cada feature em branch própria com spec, plano e contrato, avaliada por avaliador novo.
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.
