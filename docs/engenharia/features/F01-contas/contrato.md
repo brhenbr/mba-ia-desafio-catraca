@@ -15,6 +15,8 @@ call()  { jar=$1; shift; curl -s -b $jar.jar -c $jar.jar -w '\n-> %{http_code}\n
 export WEB T   # o V03 usa sh -c
 # credenciais de demonstração: README (bloco "Credenciais de demonstração")
 ```
+Em host compartilhado, rode os gates um por vez: `flock /tmp/catraca-gates.lock ./catraca gates [--full]` (o tempo na fila não conta no teto).
+
 Todo `POST /internal/*` exige só o token; não exige `Origin` (a checagem de Origin é coberta no item V09).
 
 ## 2. Itens verificáveis por comando
@@ -27,7 +29,7 @@ Todo `POST /internal/*` exige só o token; não exige `Origin` (a checagem de Or
 | V02 | repetir o V01 com `ANA@Example.com`, `' ana@example.com'` e `'ana@example.com  '`; depois `{"name":"","email":"b@example.com","password":"senha-boa-123"}`, `{"name":"B","email":"","password":"senha-boa-123"}`, `{"name":"B","email":"sem-arroba","password":"senha-boa-123"}`, `{"name":"B","email":"b@example.com","password":""}`; `psqlc "select count(*) from users where email_normalized like 'ana@%' or email_normalized like 'b@%'"` | repetidos: `409 {"error":"email_taken"}`; vazios e mal formado: `422` com `invalid_name`, `invalid_email`, `invalid_email`, `invalid_password`; nenhuma resposta de erro traz `Set-Cookie`; a contagem final é `1` (só `ana@example.com`) | F01-A02; gate |
 | V03 | 20 cadastros simultâneos do mesmo e-mail com variações: `seq 20 \| xargs -P 20 -I{} sh -c 'case $(({}%4)) in 0) e="c8@example.com";; 1) e="C8@EXAMPLE.COM";; 2) e=" c8@example.com";; *) e="c8@example.com ";; esac; curl -s -o /dev/null -w "%{http_code}\n" -X POST $WEB/internal/accounts/register -H "$T" -H "content-type: application/json" -d "{\"name\":\"C8\",\"email\":\"$e\",\"password\":\"senha-boa-123\"}"' \| sort \| uniq -c`; `psqlc "select count(*) from users where email_normalized='c8@example.com'"` | exatamente `1 201` e `19 409`; nenhum `500`; contagem `1`. Repetir com e-mails novos (`c8b`, `c8c`) | F01-A02 (C8); gate (3 rodadas no rápido, 10 no completo) |
 | V04 | `psqlc "select left(password_hash,7), password_hash like '%senha-boa-123%' from users where email_normalized='ana@example.com'"`; `psqlc "select count(distinct password_hash) from users"` | `scrypt$\|f`: a senha não aparece em texto puro; hashes diferentes por conta (sal) | F01-A03; gate |
-| V05 | `call ana2 $WEB/internal/accounts/login -d '{"email":"ana@example.com","password":"senha-boa-123"}'`; `call ana2 $WEB/internal/accounts/session`; `call ana2 -X POST $WEB/internal/accounts/logout`; `call ana2 $WEB/internal/accounts/session` | login `200` com `Set-Cookie`; sessão `participant`; logout `204` com `Set-Cookie` de `Max-Age=0`; depois do logout a sessão é `{"role":"visitor"}`; reenviar o **cookie antigo** (copiado antes do logout) também dá `visitor` (a sessão foi apagada no servidor) | F01-A04; gate |
+| V05 | `call ana2 $WEB/internal/accounts/login -d '{"email":"ana@example.com","password":"senha-boa-123"}'`; `call ana2 $WEB/internal/accounts/session`; `call ana2 -X POST $WEB/internal/accounts/logout`; `call ana2 $WEB/internal/accounts/session` | login `200` com `Set-Cookie`; sessão `participant`; logout `204` com `Set-Cookie` de `Max-Age=0`, com ou sem o cabeçalho `content-type` (o `call` envia JSON sem corpo; o logout ignora o corpo); depois do logout a sessão é `{"role":"visitor"}`; reenviar o **cookie antigo** (copiado antes do logout) também dá `visitor` (a sessão foi apagada no servidor) | F01-A04; gate |
 | V06 | `call x $WEB/internal/accounts/login -d '{"email":"ana@example.com","password":"errada-999"}'`, depois `'{"email":"naoexiste@example.com","password":"senha-boa-123"}'` e `'{"email":"","password":""}'` | os três: `401` com **corpo idêntico** `{"error":"invalid_credentials"}`, sem `Set-Cookie`; a mensagem não diz qual campo errou | F01-A04; gate |
 | V07 | `call r1 $WEB/internal/accounts/register -d '{"name":"X","email":"x1@example.com","password":"senha-boa-123","role":"organizer"}'`; também com `"role":"ORGANIZER"` e `"isOrganizer":true`; `psqlc "select role from users where email_normalized like 'x%@example.com'"` | todos `201` com `"role":"participant"` e a sessão `participant`; o banco só tem `participant` para os cadastrados; não existe rota de cadastro de organizador: `psqlc "select count(*) from users where role='organizer'"` continua `2` e só a seed os cria (`curl -s -o /dev/null -w '%{http_code}\n' $WEB/signup` dá `404`: a tela é de F06) | F01-A05; gate |
 | V08 | `curl -s -H "$T" $WEB/internal/accounts/session` (sem cookie); com o jar de uma conta cadastrada; com o jar do organizador A (login com a credencial do README); com cookie inventado `-H 'cookie: sid=abc'` | `{"role":"visitor"}` (sem `id`); `{"role":"participant","id":"usr_..."}`; `{"role":"organizer","id":"usr_..."}`; cookie inventado: `visitor` | F01-A06; gate |
@@ -46,7 +48,7 @@ Todo `POST /internal/*` exige só o token; não exige `Origin` (a checagem de Or
 | Item | Comando | Resultado esperado | Critérios |
 |---|---|---|---|
 | V15 | `./catraca gates; echo $?` e procurar `F01` | código 0; `TESTES EXECUTADOS: N` com N maior que zero; os blocos `F01-A01` a `F01-A06`, `ADR 0006`, `XC-F01-F00` e `F01 validação`, `F01 senha`, `F01 cookie e Origin` aparecem aprovados | todos |
-| V16 | `./catraca gates --full; echo $?` | código 0; mesmos blocos com mais rodadas (cadastro simultâneo: 10 em vez de 3; subidas simultâneas da seed: 6 de 8 em vez de 2 de 3) | todos |
+| V16 | `./catraca gates --full; echo $?` | código 0, sem `57014` (a fila na trava das seeds é limitada por `lock_timeout`; teste em `f01-seed-lock.test.ts`); mesmos blocos com mais rodadas (cadastro simultâneo: 10 em vez de 3; subidas simultâneas da seed: 6 de 8 em vez de 2 de 3) | todos |
 
 ## 3. Mapa dos critérios de F01 para os itens
 
@@ -55,7 +57,7 @@ Todo `POST /internal/*` exige só o token; não exige `Origin` (a checagem de Or
 | F01-A01 | V01 | `f01-accounts.test.ts` > "F01-A01" |
 | F01-A02 | V02, V03 | "F01-A02" (inclui C8 por HTTP e por `register()`) |
 | F01-A03 | V04 | "F01-A03"; unidade "F01 senha" |
-| F01-A04 | V05, V06 | "F01-A04" |
+| F01-A04 | V05, V06 | "F01-A04" (inclui o logout com e sem `content-type`) |
 | F01-A05 | V07 | "F01-A05" (papel ignorado; sem rota de organizador) |
 | F01-A06 | V08, V09 | "F01-A06" (inclui expiração e o módulo de sonda) |
 | XC-F01-F00 | V10, V11, V12, V14 | `f01-seed.test.ts` > "XC-F01-F00" |
