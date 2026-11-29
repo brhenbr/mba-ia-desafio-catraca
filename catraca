@@ -1,0 +1,175 @@
+#!/bin/sh
+# Wrapper do Catraca. Único requisito no host: Docker (com Compose) e Git. Não usa Node no host.
+#
+#   ./catraca up [--test] [--delay <final>=<ms>]...   sobe e só retorna com o produto saudável
+#   ./catraca down                                    derruba e PRESERVA os dados
+#   ./catraca reset                                   derruba e APAGA os dados
+#   ./catraca restart                                 reinicia só o app (o db segue) e espera ficar saudável
+#   ./catraca audit [eventId]                         auditorias de integridade (SQL, somente leitura)
+#   ./catraca gates [--full]                          gates rápido (padrão) ou completo
+#
+# Variáveis opcionais: CATRACA_PORT (padrão 18080), CATRACA_PROJECT (padrão catraca),
+# CATRACA_ENV_FILE (padrão .catraca/up.env). As duas últimas servem aos gates, para não tocar
+# no ambiente do produto.
+set -eu
+
+ROOT=$(cd "$(dirname "$0")" && pwd)
+cd "$ROOT"
+
+PROJECT="${CATRACA_PROJECT:-catraca}"
+ENV_FILE="${CATRACA_ENV_FILE:-.catraca/up.env}"
+PORT="${CATRACA_PORT:-18080}"
+export CATRACA_PORT="$PORT"
+export CATRACA_ENV_FILE="$ENV_FILE"
+
+die() { echo "catraca: $*" >&2; exit "${2:-1}"; }
+
+need_docker() {
+  command -v docker >/dev/null 2>&1 || die "Docker não encontrado; instale o Docker com Compose."
+  docker compose version >/dev/null 2>&1 || die "Docker Compose (plugin v2) não encontrado."
+  docker info >/dev/null 2>&1 || die "o daemon do Docker não responde; inicie o Docker."
+}
+
+dc() { docker compose -p "$PROJECT" "$@"; }
+
+ensure_env_file() {
+  mkdir -p "$(dirname "$ENV_FILE")"
+  [ -f "$ENV_FILE" ] || printf 'CATRACA_PROFILE=default\n' > "$ENV_FILE"
+}
+
+current_profile() {
+  if grep -qx 'CATRACA_PROFILE=test' "$ENV_FILE" 2>/dev/null; then echo test; else echo default; fi
+}
+
+smoke() {
+  dc exec -T app node scripts/smoke.ts --profile "$(current_profile)"
+}
+
+print_addresses() {
+  echo "Catraca no ar (perfil $(current_profile)):"
+  echo "  WEB e API: http://localhost:$PORT"
+  echo "  Credenciais e chave de parceiro: README.md"
+}
+
+cmd_up() {
+  profile=default
+  delays=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --test) profile=test ;;
+      --delay)
+        [ $# -ge 2 ] || die "--delay exige <final>=<ms>" 2
+        shift
+        case "$1" in
+          [0-9][0-9][0-9][0-9]=[0-9]*|DEFAULT=[0-9]*) delays="$delays $1" ;;
+          *) die "--delay inválido: '$1' (use <final de 4 dígitos>=<ms>, ex.: 0001=300)" 2 ;;
+        esac
+        ;;
+      *) die "opção desconhecida para up: $1" 2 ;;
+    esac
+    shift
+  done
+  if [ -n "$delays" ] && [ "$profile" != test ]; then
+    die "--delay só vale com --test" 2
+  fi
+  need_docker
+  mkdir -p "$(dirname "$ENV_FILE")"
+  {
+    echo "CATRACA_PROFILE=$profile"
+    for d in $delays; do
+      echo "GATEWAY_DELAY_MS_${d%%=*}=${d#*=}"
+    done
+  } > "$ENV_FILE"
+
+  if ! dc up -d --build --wait --wait-timeout 240; then
+    echo "catraca: a subida falhou; últimas linhas do app:" >&2
+    dc logs --tail 40 app >&2 || true
+    exit 1
+  fi
+  smoke || die "o produto subiu, mas a sondagem de fumaça falhou"
+  print_addresses
+}
+
+cmd_down() {
+  need_docker
+  ensure_env_file
+  dc --profile tests down --remove-orphans
+  echo "Catraca derrubada; dados preservados (use ./catraca reset para apagar)."
+}
+
+cmd_reset() {
+  need_docker
+  ensure_env_file
+  dc --profile tests down -v --remove-orphans
+  echo "Catraca derrubada e dados apagados; o próximo ./catraca up recria banco e seed."
+}
+
+cmd_restart() {
+  need_docker
+  ensure_env_file
+  dc ps --status running --services 2>/dev/null | grep -qx app \
+    || die "o app não está no ar; rode ./catraca up"
+  dc restart app
+  dc up -d --no-build --wait --wait-timeout 120 app || die "o app não ficou saudável após o restart"
+  smoke || die "a sondagem de fumaça falhou após o restart"
+  print_addresses
+}
+
+cmd_audit() {
+  need_docker
+  ensure_env_file
+  sql="docs/arquitetura/dados/audit.sql"
+  [ -f "$sql" ] || die "arquivo não encontrado: $sql"
+  dc ps --status running --services 2>/dev/null | grep -qx db \
+    || die "o banco não está no ar; rode ./catraca up"
+  if [ $# -ge 1 ]; then
+    dc exec -T db psql -U catraca -d catraca -X -q -v ON_ERROR_STOP=1 -v "event=$1" -f - < "$sql"
+  else
+    dc exec -T db psql -U catraca -d catraca -X -q -v ON_ERROR_STOP=1 -f - < "$sql"
+  fi
+}
+
+cmd_gates() {
+  level=fast
+  ceiling=300
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --full) level=full; ceiling=1500 ;;
+      *) die "opção desconhecida para gates: $1" 2 ;;
+    esac
+    shift
+  done
+  need_docker
+  ensure_env_file
+  start=$(date +%s)
+  was_db_up=no
+  dc ps --status running --services 2>/dev/null | grep -qx db && was_db_up=yes
+
+  echo "== gates ($level): tipos, unidade e integração no container tests (banco catraca_test)"
+  rc=0
+  export CATRACA_GATE_LEVEL="$level"
+  dc --profile tests run --rm --build tests || rc=$?
+  if [ "$was_db_up" = no ]; then
+    dc --profile tests down --remove-orphans >/dev/null 2>&1 || true
+  fi
+  [ "$rc" -eq 0 ] || die "gates reprovados na suíte do container (código $rc)"
+
+  echo "== gates ($level): ciclo de vida do ambiente (projeto compose isolado)"
+  sh scripts/gates-lifecycle.sh || die "gates reprovados no ciclo de vida"
+
+  elapsed=$(( $(date +%s) - start ))
+  echo "== gates ($level) aprovados em ${elapsed}s (teto: ${ceiling}s)"
+  [ "$elapsed" -le "$ceiling" ] || die "gates passaram, mas excederam o teto de ${ceiling}s"
+}
+
+[ $# -ge 1 ] || die "uso: ./catraca up|down|reset|restart|audit|gates (veja o cabeçalho deste arquivo)" 2
+sub="$1"; shift
+case "$sub" in
+  up) cmd_up "$@" ;;
+  down) cmd_down ;;
+  reset) cmd_reset ;;
+  restart) cmd_restart ;;
+  audit) cmd_audit "$@" ;;
+  gates) cmd_gates "$@" ;;
+  *) die "comando desconhecido: $sub" 2 ;;
+esac
