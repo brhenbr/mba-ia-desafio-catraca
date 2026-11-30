@@ -1,0 +1,96 @@
+## execução 'fast-1': ./catraca gates  (com flock /tmp/catraca-gates.lock; espera pela trava 50 ms)
+início 2026-11-30T04:52:50.982Z; fim 2026-11-30T04:56:49.838Z; código 0; duração monotônica externa 238675 ms
+carga antes:  01:52:50 up 1 day,  5:28,  2 users,  load average: 2.03, 1.55, 2.37
+carga depois:  01:56:49 up 1 day,  5:32,  2 users,  load average: 5.91, 4.01, 3.22
+memória antes (MiB): Mem:            7890        2197         616          98        5366        5692
+containers no ar antes: catraca-uat-app-1 catraca-uat-db-1 catraca-db-1 
+ ✓  suite  tests/integration/f02-concurrency.test.ts > F02 R03 x R07: reduzir a lotação e comprar ao mesmo tempo > mutação: lockEvent sem FOR UPDATE quebra o invariante (prova que o teste detecta a falta da trava) 31ms
+stdout | tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1: a rajada estoura a lotação e a auditoria A1 acusa
+mutação C1: 15 ocupadas em lotação 5
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1: a rajada estoura a lotação e a auditoria A1 acusa 2016ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1 (a): com a trava retida, as duas compras mutantes contam antes de esperar e vendem 2 em lotação 1 1804ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C4: a redução de lotação x compra deixa mais ocupadas que a lotação 1993ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C2: a compra que não relê o estado sob a trava deixa pendente em evento cancelado (A2) 1593ms
+ ✓  suite  tests/integration/f03-codes.test.ts > F03-A02 código único (C9) > mutação de constraint: sem UNIQUE (code), a colisão forçada produz códigos repetidos 185ms
+stdout | tests/integration/f03-soak.test.ts > C14: compras, edições, check-ins, recusas, aprovações e cancelamentos ao acaso > 30 s sem erro, sem deadlock e com as auditorias limpas a cada segundo
+C14 maior espera por trava observada: 219 ms (active/WALWrite: COMMIT)
+C14 (30 s): {"compra vitrine":107,"compra parceiro":228,"vencimento forçado":1299,"edição":254,"sold_out":9526,"edição capacity_below_occupied":2003,"check-in":152,"check-in already_used":3056,"auditoria":29,"cancelamento":11,"event_not_available":258,"edição event_cancelled":65,"check-in not_confirmed":1}
+ ✓  isolado  tests/integration/f03-soak.test.ts > C14: compras, edições, check-ins, recusas, aprovações e cancelamentos ao acaso > 30 s sem erro, sem deadlock e com as auditorias limpas a cada segundo 32035ms
+ Test Files  65 passed | 1 skipped (66)
+TESTES EXECUTADOS: 799 (passaram: 793, falharam: 0, nível: fast)
+GATES NO CONTAINER: OK
+CICLO DE VIDA: OK
+== gates (fast) aprovados em 238s (teto: 300s)
+
+## execução 'full-1': ./catraca gates --full (com flock /tmp/catraca-gates.lock; espera pela trava 80 ms)
+início 2026-11-30T04:57:02.665Z; fim 2026-11-30T05:04:52.449Z; código 0; duração monotônica externa 469589 ms
+carga antes:  01:57:02 up 1 day,  5:33,  2 users,  load average: 5.15, 3.91, 3.20
+carga depois:  02:04:52 up 1 day,  5:40,  2 users,  load average: 7.50, 5.17, 3.99
+memória antes (MiB): Mem:            7890        2134         743         136        5339        5755
+containers no ar antes: catraca-uat-app-1 catraca-uat-db-1 catraca-db-1 
+ ✓  suite  tests/integration/f02-concurrency.test.ts > F02 R03 x R07: reduzir a lotação e comprar ao mesmo tempo > mutação: lockEvent sem FOR UPDATE quebra o invariante (prova que o teste detecta a falta da trava) 119ms
+stdout | tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1: a rajada estoura a lotação e a auditoria A1 acusa
+mutação C1: 16 ocupadas em lotação 5
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1: a rajada estoura a lotação e a auditoria A1 acusa 2516ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1 (a): com a trava retida, as duas compras mutantes contam antes de esperar e vendem 2 em lotação 1 1969ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C4: a redução de lotação x compra deixa mais ocupadas que a lotação 1756ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C2: a compra que não relê o estado sob a trava deixa pendente em evento cancelado (A2) 1474ms
+ ✓  suite  tests/integration/f03-codes.test.ts > F03-A02 código único (C9) > mutação de constraint: sem UNIQUE (code), a colisão forçada produz códigos repetidos 232ms
+stdout | tests/integration/f03-soak.test.ts > C14: compras, edições, check-ins, recusas, aprovações e cancelamentos ao acaso > 120 s sem erro, sem deadlock e com as auditorias limpas a cada segundo
+C14 maior espera por trava observada: 302 ms (active/WALWrite: COMMIT)
+C14 (120 s): {"compra vitrine":127,"vencimento forçado":1122,"edição":770,"compra parceiro":208,"sold_out":34462,"check-in":168,"edição capacity_below_occupied":7013,"check-in already_used":11571,"auditoria":108,"cancelamento":11,"event_not_available":292,"edição event_cancelled":58}
+ ✓  isolado  tests/integration/f03-soak.test.ts > C14: compras, edições, check-ins, recusas, aprovações e cancelamentos ao acaso > 120 s sem erro, sem deadlock e com as auditorias limpas a cada segundo 123976ms
+ Test Files  66 passed (66)
+TESTES EXECUTADOS: 799 (passaram: 799, falharam: 0, nível: full)
+GATES NO CONTAINER: OK
+CICLO DE VIDA: OK
+== gates (full) aprovados em 470s (teto: 1500s)
+
+## execução 'fast-2': ./catraca gates  (com flock /tmp/catraca-gates.lock; espera pela trava 64 ms)
+início 2026-11-30T05:05:00.576Z; fim 2026-11-30T05:08:57.678Z; código 0; duração monotônica externa 236937 ms
+carga antes:  02:05:00 up 1 day,  5:41,  2 users,  load average: 6.43, 5.02, 3.95
+carga depois:  02:08:57 up 1 day,  5:44,  2 users,  load average: 8.28, 5.99, 4.55
+memória antes (MiB): Mem:            7890        2188         780         138        5251        5701
+containers no ar antes: catraca-uat-app-1 catraca-uat-db-1 catraca-db-1 
+ ✓  suite  tests/integration/f02-concurrency.test.ts > F02 R03 x R07: reduzir a lotação e comprar ao mesmo tempo > mutação: lockEvent sem FOR UPDATE quebra o invariante (prova que o teste detecta a falta da trava) 46ms
+stdout | tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1: a rajada estoura a lotação e a auditoria A1 acusa
+mutação C1: 19 ocupadas em lotação 5
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1: a rajada estoura a lotação e a auditoria A1 acusa 2031ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1 (a): com a trava retida, as duas compras mutantes contam antes de esperar e vendem 2 em lotação 1 1543ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C4: a redução de lotação x compra deixa mais ocupadas que a lotação 2618ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C2: a compra que não relê o estado sob a trava deixa pendente em evento cancelado (A2) 1985ms
+ ✓  suite  tests/integration/f03-codes.test.ts > F03-A02 código único (C9) > mutação de constraint: sem UNIQUE (code), a colisão forçada produz códigos repetidos 147ms
+stdout | tests/integration/f03-soak.test.ts > C14: compras, edições, check-ins, recusas, aprovações e cancelamentos ao acaso > 30 s sem erro, sem deadlock e com as auditorias limpas a cada segundo
+C14 maior espera por trava observada: 198 ms (active/WALWrite: COMMIT)
+C14 (30 s): {"compra parceiro":187,"vencimento forçado":880,"edição":208,"compra vitrine":112,"check-in":156,"sold_out":7870,"check-in already_used":2504,"edição capacity_below_occupied":1669,"auditoria":28,"cancelamento":10,"event_not_available":243,"edição event_cancelled":53,"check-in not_confirmed":1}
+ ✓  isolado  tests/integration/f03-soak.test.ts > C14: compras, edições, check-ins, recusas, aprovações e cancelamentos ao acaso > 30 s sem erro, sem deadlock e com as auditorias limpas a cada segundo 31480ms
+ Test Files  65 passed | 1 skipped (66)
+TESTES EXECUTADOS: 799 (passaram: 793, falharam: 0, nível: fast)
+GATES NO CONTAINER: OK
+CICLO DE VIDA: OK
+== gates (fast) aprovados em 237s (teto: 300s)
+
+## execução 'fast-3': ./catraca gates  (com flock /tmp/catraca-gates.lock; espera pela trava 58 ms)
+início 2026-11-30T05:25:09.718Z; fim 2026-11-30T05:29:00.285Z; código 0; duração monotônica externa 230386 ms
+carga antes:  02:25:09 up 1 day,  6:01,  2 users,  load average: 1.36, 1.63, 2.51
+carga depois:  02:29:00 up 1 day,  6:05,  2 users,  load average: 7.71, 4.35, 3.40
+memória antes (MiB): Mem:            7890        2143         801         101        5238        5746
+containers no ar antes: catraca-uat-app-1 catraca-uat-db-1 catraca-db-1 
+ ✓  suite  tests/integration/f02-concurrency.test.ts > F02 R03 x R07: reduzir a lotação e comprar ao mesmo tempo > mutação: lockEvent sem FOR UPDATE quebra o invariante (prova que o teste detecta a falta da trava) 57ms
+stdout | tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1: a rajada estoura a lotação e a auditoria A1 acusa
+mutação C1: 20 ocupadas em lotação 5
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1: a rajada estoura a lotação e a auditoria A1 acusa 3288ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C1 (a): com a trava retida, as duas compras mutantes contam antes de esperar e vendem 2 em lotação 1 1882ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C4: a redução de lotação x compra deixa mais ocupadas que a lotação 1573ms
+ ✓  suite  tests/integration/f03-mutation.test.ts > mutação de protocolo: lockEvent sem FOR UPDATE > C2: a compra que não relê o estado sob a trava deixa pendente em evento cancelado (A2) 1425ms
+ ✓  suite  tests/integration/f03-codes.test.ts > F03-A02 código único (C9) > mutação de constraint: sem UNIQUE (code), a colisão forçada produz códigos repetidos 184ms
+stdout | tests/integration/f03-soak.test.ts > C14: compras, edições, check-ins, recusas, aprovações e cancelamentos ao acaso > 30 s sem erro, sem deadlock e com as auditorias limpas a cada segundo
+C14 maior espera por trava observada: 144 ms (active/WALWrite: COMMIT)
+C14 (30 s): {"compra parceiro":212,"compra vitrine":98,"edição":226,"vencimento forçado":1231,"edição capacity_below_occupied":2011,"check-in":154,"sold_out":9493,"check-in already_used":2926,"auditoria":28,"cancelamento":11,"event_not_available":275,"edição event_cancelled":55,"check-in not_confirmed":1}
+ ✓  isolado  tests/integration/f03-soak.test.ts > C14: compras, edições, check-ins, recusas, aprovações e cancelamentos ao acaso > 30 s sem erro, sem deadlock e com as auditorias limpas a cada segundo 31224ms
+ Test Files  65 passed | 1 skipped (66)
+TESTES EXECUTADOS: 799 (passaram: 793, falharam: 0, nível: fast)
+GATES NO CONTAINER: OK
+CICLO DE VIDA: OK
+== gates (fast) aprovados em 231s (teto: 300s)
+

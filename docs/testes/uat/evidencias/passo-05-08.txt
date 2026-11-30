@@ -1,0 +1,65 @@
+### Passo 5
+## 2026-11-30T04:49:27.343Z $ post novo /signup --data-urlencode name=Pessoa Nova --data-urlencode email=novo1796014167@example.com --data-urlencode password=senha-forte-123
+303 -> http://localhost:18300/
+
+## 2026-11-30T04:49:27.626Z $ bash -c curl -s -b novo.jar -o /dev/null -w "%{http_code} %{redirect_url}\n" $WEB/my-tickets
+200 
+
+## 2026-11-30T04:49:27.919Z $ post novo /events/evt_j1hqtw2iys/purchase --data-urlencode cardNumber=4000000000000001 --data-urlencode nonce=KRWbaJ81yt1nhANYB0QCkg
+303 -> http://localhost:18300/my-tickets
+
+compra na vitrine respondeu em 149 ms (monotônico)
+## 2026-11-30T04:49:28.088Z $ bash -c get novo /my-tickets > mt.html; tid ticket-event < mt.html; tid ticket-status < mt.html; tid ticket-code < mt.html
+E1 jazz
+pendente
+1J84TX9N
+
+status 'confirmado' observado 3447 ms após a resposta da compra (limite 5000 ms)
+C1=1J84TX9N
+reenvio do mesmo nonce:
+## 2026-11-30T04:49:31.620Z $ bash -c postb novo /events/evt_j1hqtw2iys/purchase --data-urlencode cardNumber=4000000000000001 --data-urlencode nonce=KRWbaJ81yt1nhANYB0QCkg > last.txt; tail -1 last.txt; tid form-error < last.txt; get novo /my-tickets | tid ticket-code | wc -l
+HTTP 422
+Compra já enviada; veja Meus ingressos
+1
+
+### Passo 6
+## 2026-11-30T04:49:32.054Z $ cat last.txt
+{"ticketId":"tkt_ew9a7zvouj","code":"XHWH038W","status":"pending"}
+HTTP 202 time_total=0.017326s
+
+T2=tkt_ew9a7zvouj C2=XHWH038W T6=2026-11-30T04:49:32.006Z
+## 2026-11-30T04:49:32.109Z $ bash -c apiev | jget "j.find(e=>e.id===process.env.E1).availableSeats"
+0
+
+### Passo 7 (a 265 ms de T6; limite 30000)
+## 2026-11-30T04:49:32.273Z $ apibuy evt_j1hqtw2iys t3@example.com 4000000000000001
+{"error":"sold_out"}
+HTTP 409 time_total=0.006848s
+
+## 2026-11-30T04:49:32.335Z $ bash -c get novo /events/$E1 | tid sold-out
+Ingressos esgotados
+
+## 2026-11-30T04:49:32.510Z $ bash -c get novo /events/$E1 | grep -c purchase-form
+0
+
+passo 7 concluído a 653 ms de T6
+### Passo 8
+T2 passou a 'declined' a 37298 ms da resposta da compra (0004: PRD 32 a 38 s, mais até 0,5 s)
+consulta a 46278 ms de T6
+## 2026-11-30T04:50:18.279Z $ apitk tkt_ew9a7zvouj
+{"ticketId":"tkt_ew9a7zvouj","code":"XHWH038W","eventId":"evt_j1hqtw2iys","status":"declined","checkedIn":false}
+HTTP 200
+
+## 2026-11-30T04:50:18.339Z $ bash -c apiev | jget "j.find(e=>e.id===process.env.E1).availableSeats"
+1
+
+## 2026-11-30T04:50:18.568Z $ cat last.txt
+{"ticketId":"tkt_ezn650fnai","code":"CE9BUFIA","status":"pending"}
+HTTP 202 time_total=0.014517s
+
+T3 'confirmed' a 4029 ms da resposta da compra (limite 5000)
+## 2026-11-30T04:50:22.556Z $ apitk tkt_ezn650fnai
+{"ticketId":"tkt_ezn650fnai","code":"CE9BUFIA","eventId":"evt_j1hqtw2iys","status":"confirmed","checkedIn":false}
+HTTP 200
+
+carga:  01:50:22 up 1 day,  5:26,  2 users,  load average: 1.19, 1.50, 2.52

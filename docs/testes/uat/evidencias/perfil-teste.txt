@@ -1,0 +1,45 @@
+carga:  02:24:03 up 1 day,  6:00,  2 users,  load average: 1.10, 1.51, 2.53
+./catraca up --test --delay 0001=300 --delay 0004=300 rc=0 :: Catraca no ar (perfil test):
+## token de teste (ataques direcionados)
+sem token -> 401 {"error":"unauthorized"}
+token com token certo -> 200 {"offsetMs":0,"now":"2026-11-30T05:24:13.743Z"}
+token=[] -> 401 {"error":"unauthorized"}
+token=[errado] -> 401 {"error":"unauthorized"}
+token=[catraca-test-toke] -> 401 {"error":"unauthorized"}
+token=[catraca-test-tokenx] -> 401 {"error":"unauthorized"}
+token=[CATRACA-TEST-TOKEN] -> 401 {"error":"unauthorized"}
+token=[catraca-parceiro-demo-2026] -> 401 {"error":"unauthorized"}
+token na query -> 401 {"error":"unauthorized"}
+sem token /%69nternal/clock -> 401 {"error":"unauthorized"}
+sem token /i%6Eternal/clock -> 401 {"error":"unauthorized"}
+sem token /internal%2Fclock -> 404 <!doctype html> <html lang="pt-BR"> <head> <meta charset="utf-8"> <meta name="vi
+sem token //internal/clock -> 404 <!doctype html> <html lang="pt-BR"> <head> <meta charset="utf-8"> <meta name="vi
+sem token /INTERNAL/clock -> 404 <!doctype html> <html lang="pt-BR"> <head> <meta charset="utf-8"> <meta name="vi
+sem token /internal/clock/ -> 401 {"error":"unauthorized"}
+sem token /x/../internal/clock -> 404 <!doctype html> <html lang="pt-BR"> <head> <meta charset="utf-8"> <meta name="vi
+sem token /internal/../internal/clock -> 401 {"error":"unauthorized"}
+sem token /internal/clock#x -> 401 {"error":"unauthorized"}
+sem token /internal/clock;x -> 401 {"error":"unauthorized"}
+sem token, forma absoluta -> 401 {"error":"unauthorized"}
+sem token GET /internal/clock -> 401 {"error":"unauthorized"}
+sem token GET /internal/accounts/counts -> 401 {"error":"unauthorized"}
+sem token GET /internal/accounts/session -> 401 {"error":"unauthorized"}
+sem token GET /internal/events/on-sale -> 401 {"error":"unauthorized"}
+sem token GET /internal/tickets?eventId=x -> 401 {"error":"unauthorized"}
+sem token GET /internal/gateway/results?ids=x -> 401 {"error":"unauthorized"}
+sem token GET /internal/audit/event/x -> 401 {"error":"unauthorized"}
+sem token POST /internal/clock -> 401 {"error":"unauthorized"}
+sem token POST /internal/events -> 401 {"error":"unauthorized"}
+sem token POST /internal/accounts/register -> 401 {"error":"unauthorized"}
+sem token POST /internal/accounts/login -> 401 {"error":"unauthorized"}
+sem token POST /internal/tickets/purchase -> 401 {"error":"unauthorized"}
+sem token POST /internal/gateway/authorize -> 401 {"error":"unauthorized"}
+sem token POST /internal/events/x/cancel -> 401 {"error":"unauthorized"}
+chave de parceiro continua exigida no perfil de teste -> 401 {"error":"unauthorized"}
+## complemento do roteiro (itens que o modo padrão não provoca)
+POST /internal/clock advanceMs=172800000 -> 200 {"offsetMs":172800000,"now":"2026-12-02T05:24:14.562Z"}
+publicar rascunho vencido -> HTTP 422 A data deve ser futura
+reiniciar relógio -> 200 {"offsetMs":0,"now":"2026-11-30T05:24:15.080Z"}
+atraso fixado 300 ms: ticket -> 200 {"id":"tkt_xizdq... status=confirmed
+audit/event -> {"byStatus":{"pending":0,"confirmed":1,"declined":0,"cancelled":0,"refunded":0},"checkedIn":0,"paidCents":1000,"occupied":1}
+./catraca up --delay sem --test rc=2 :: catraca: --delay só vale com --test 2

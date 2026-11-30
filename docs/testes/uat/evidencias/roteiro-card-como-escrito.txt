@@ -1,0 +1,87 @@
+### Passo 5
+## 2026-11-30T04:47:55.813Z $ post novo /signup --data-urlencode name=Pessoa Nova --data-urlencode email=novo1796014075@example.com --data-urlencode password=senha-forte-123
+303 -> http://localhost:18300/
+
+## 2026-11-30T04:47:55.987Z $ bash -c curl -s -b novo.jar -o /dev/null -w "%{http_code} %{redirect_url}\n" $WEB/my-tickets
+200 
+
+## 2026-11-30T04:47:56.125Z $ post novo /events/evt_iijrkmd3og/purchase --data-urlencode cardNumber=40000000000000001 --data-urlencode nonce=wDDz-CfhQ-j7FOWfz8z3NQ
+422 -> 
+
+compra na vitrine respondeu em 117 ms (monotônico)
+## 2026-11-30T04:47:56.242Z $ bash -c get novo /my-tickets > mt.html; tid ticket-event < mt.html; tid ticket-status < mt.html; tid ticket-code < mt.html
+
+status '' observado 7181 ms após a resposta da compra (limite 5000 ms)
+C1=
+reenvio do mesmo nonce:
+## 2026-11-30T04:48:03.513Z $ bash -c postb novo /events/evt_iijrkmd3og/purchase --data-urlencode cardNumber=4000000000000001 --data-urlencode nonce=wDDz-CfhQ-j7FOWfz8z3NQ > last.txt; tail -1 last.txt; tid form-error < last.txt; get novo /my-tickets | tid ticket-code | wc -l
+HTTP 422
+Compra já enviada; veja Meus ingressos
+0
+
+### Passo 6
+## 2026-11-30T04:48:03.863Z $ cat last.txt
+{"error":"invalid_request"}
+HTTP 422 time_total=0.005214s
+
+T2= C2= T6=2026-11-30T04:48:03.770Z
+## 2026-11-30T04:48:03.978Z $ bash -c apiev | jget "j.find(e=>e.id===process.env.E1).availableSeats"
+2
+
+### Passo 7 (a 427 ms de T6; limite 30000)
+## 2026-11-30T04:48:04.204Z $ apibuy evt_iijrkmd3og t3@example.com 40000000000000001
+{"error":"invalid_request"}
+HTTP 422 time_total=0.002629s
+
+## 2026-11-30T04:48:04.278Z $ bash -c get novo /events/$E1 | tid sold-out
+
+## 2026-11-30T04:48:04.380Z $ bash -c get novo /events/$E1 | grep -c purchase-form
+1
+
+passo 7 concluído a 739 ms de T6
+### Passo 8
+T2 passou a '' a 803 ms da resposta da compra (0004: PRD 32 a 38 s, mais até 0,5 s)
+consulta a 46171 ms de T6
+## 2026-11-30T04:48:49.933Z $ apitk
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada</title>
+</head>
+<body>
+<main>
+<h1>Página não encontrada</h1><p>O endereço procurado não existe.</p>
+</main>
+</body>
+</html>
+
+HTTP 404
+
+## 2026-11-30T04:48:50.019Z $ bash -c apiev | jget "j.find(e=>e.id===process.env.E1).availableSeats"
+2
+
+## 2026-11-30T04:48:50.196Z $ cat last.txt
+{"error":"invalid_request"}
+HTTP 422 time_total=0.002129s
+
+T3 '' a 122 ms da resposta da compra (limite 5000)
+## 2026-11-30T04:48:50.318Z $ apitk
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada</title>
+</head>
+<body>
+<main>
+<h1>Página não encontrada</h1><p>O endereço procurado não existe.</p>
+</main>
+</body>
+</html>
+
+HTTP 404
+
+carga:  01:48:50 up 1 day,  5:24,  2 users,  load average: 0.56, 1.53, 2.63

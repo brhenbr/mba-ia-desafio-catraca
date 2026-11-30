@@ -1,0 +1,32 @@
+perfil padrão; trava criada por psql no banco do meu ambiente: LOCK TABLE tickets IN ACCESS EXCLUSIVE MODE por 40 s; início 2026-11-30T05:20:18.594Z; carga:  02:20:18 up 1 day,  5:56,  2 users,  load average: 0.98, 1.75, 2.88
+GET página de gestão (dono) -> HTTP 500 em 5076ms :: {"statusCode":500,"code":"55P03","error":"Internal Server Error","message":"canceling statement due to lock timeout"} 
+GET vitrine -> HTTP 500 em 5091ms :: {"statusCode":500,"code":"55P03","error":"Internal Server Error","message":"canceling statement due to lock timeout"} 
+GET API listagem -> HTTP 503 em 5118ms :: {"error":"busy"} 
+GET Meus ingressos -> HTTP 500 em 5107ms :: {"statusCode":500,"code":"55P03","error":"Internal Server Error","message":"canceling statement due to lock timeout"} 
+GET página do evento -> HTTP 500 em 5077ms :: {"statusCode":500,"code":"55P03","error":"Internal Server Error","message":"canceling statement due to lock timeout"} 
+POST check-in (dono) -> HTTP 503 em 5141ms ::  Serviço ocupado | Catraca Serviço ocupado A entrada não foi registrada. Volte à página do evento e tente de novo. 
+POST compra vitrine -> HTTP 503 em 10102ms ::  Serviço ocupado | Catraca Vitrine Meus ingressos Sair Serviço ocupado A operação não foi concluída. Tente de novo. Voltar à vitrine 
+depois da trava: GET gestão -> HTTP 200 em 87ms ::  trava-1796016018 | Catraca Meus eventos Vitrine Sair trava-1796016018 Estado publicado Local Sala Início 30/12/2026 21:00 Lotação 5 Preço R$ 10,00 Cancelar evento (irreversível) Painel Confirmados 0 Pendentes 0 Check-ins 0 Vagas disponíveis 5 Receita R$ 0,00 Estornados 0 Recarregue a página 
+log do app: linhas de erro (nível 50)=17; linhas com 'detail'=0; com 16 dígitos 4000000000000=0
+      4 canceling statement due to lock timeout
+      1 falha em /api/partner
+     12 falha no laço de fundo
+AUDITORIA FALHOU; carga fim:  02:21:29 up 1 day,  5:57,  2 users,  load average: 0.69, 1.48, 2.70
+## a auditoria falhou ao fim: diagnóstico
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao 
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |        10 | FALHOU
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+users.email com 16+ digitos: 5; prefixos: nj,nul,pa,pb
+tickets.buyer_email com 16+ digitos: 0
+events com 16+ digitos: 0
+users.name com 16+ digitos: 0

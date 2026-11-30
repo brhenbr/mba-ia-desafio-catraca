@@ -1,0 +1,107 @@
+2026-11-30T05:10:56.418Z rodada 6 evento=evt_fafva4riw3 codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.381456s p95=0.370150s parede_rajada=540ms painel_conf=5 painel_vagas=0 confirmados_em=3953ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.53 4.67 4.24
+2026-11-30T05:11:02.109Z rodada 7 evento=evt_qwwlh0jnw2 codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.204163s p95=0.203329s parede_rajada=464ms painel_conf=5 painel_vagas=0 confirmados_em=3723ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.33 4.59 4.22
+2026-11-30T05:11:08.068Z rodada 8 evento=evt_fpk8z3tn36 codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.157981s p95=0.156830s parede_rajada=373ms painel_conf=5 painel_vagas=0 confirmados_em=4333ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.14 4.51 4.20
+2026-11-30T05:11:13.728Z rodada 9 evento=evt_pc1pbdc7gx codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.142296s p95=0.138816s parede_rajada=351ms painel_conf=5 painel_vagas=0 confirmados_em=3868ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=1.97 4.44 4.17
+2026-11-30T05:11:19.694Z rodada 10 evento=evt_777qkriwsg codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.192341s p95=0.186414s parede_rajada=424ms painel_conf=5 painel_vagas=0 confirmados_em=4064ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.37 4.48 4.19
+2026-11-30T05:11:24.945Z rodada 11 evento=evt_p7g7da67ls codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.198382s p95=0.197385s parede_rajada=398ms painel_conf=5 painel_vagas=0 confirmados_em=3457ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=3.22 4.62 4.24
+2026-11-30T05:11:30.956Z rodada 12 evento=evt_40f8gbjenn codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.139120s p95=0.133025s parede_rajada=345ms painel_conf=5 painel_vagas=0 confirmados_em=4075ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=3.04 4.54 4.21
+2026-11-30T05:11:36.900Z rodada 13 evento=evt_dazgxks4ey codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.185806s p95=0.182525s parede_rajada=380ms painel_conf=5 painel_vagas=0 confirmados_em=4193ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.80 4.46 4.19
+2026-11-30T05:11:42.308Z rodada 14 evento=evt_0dohoy9ctm codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.108036s p95=0.106566s parede_rajada=386ms painel_conf=5 painel_vagas=0 confirmados_em=3613ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.65 4.40 4.17
+2026-11-30T05:11:48.020Z rodada 15 evento=evt_oah9ng2vtg codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.149885s p95=0.149127s parede_rajada=375ms painel_conf=5 painel_vagas=0 confirmados_em=4099ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.52 4.35 4.15
+2026-11-30T05:11:54.089Z rodada 16 evento=evt_2iq2vbcvz4 codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.117280s p95=0.112425s parede_rajada=291ms painel_conf=5 painel_vagas=0 confirmados_em=4321ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.32 4.27 4.13
+2026-11-30T05:11:59.243Z rodada 17 evento=evt_1sdovc3lij codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.125229s p95=0.118163s parede_rajada=307ms painel_conf=5 painel_vagas=0 confirmados_em=3668ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.13 4.20 4.11
+2026-11-30T05:12:04.863Z rodada 18 evento=evt_dma1emm4yf codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.209618s p95=0.208270s parede_rajada=425ms painel_conf=5 painel_vagas=0 confirmados_em=3780ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=2.04 4.15 4.09
+2026-11-30T05:12:10.147Z rodada 19 evento=evt_siebdfu778 codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.103962s p95=0.100571s parede_rajada=314ms painel_conf=5 painel_vagas=0 confirmados_em=3723ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=1.96 4.06 4.06
+2026-11-30T05:12:15.803Z rodada 20 evento=evt_qzmbxi77l5 codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.240547s p95=0.235613s parede_rajada=465ms painel_conf=5 painel_vagas=0 confirmados_em=3838ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=1.97 4.03 4.05
+## variação 1: lotação 1, 30 compras, 5 eventos novos (último lugar)
+evento=evt_86qz7c53ar codigos=[ 1 202 29 409 ] ocupadas_sql=1
+evento=evt_5otwrb1a3z codigos=[ 1 202 29 409 ] ocupadas_sql=1
+evento=evt_ra34d9si1o codigos=[ 1 202 29 409 ] ocupadas_sql=1
+evento=evt_xfddmhfxlk codigos=[ 1 202 29 409 ] ocupadas_sql=1
+evento=evt_xun8mpf3pl codigos=[ 1 202 29 409 ] ocupadas_sql=1
+## variação 2: última vaga com canais misturados (10 participantes na vitrine + 20 de parceiro), lotação 2 com 1 já vendida, 3 eventos
+evento=evt_oslzv5seet resultados=[ 1 parceiro 202 19 parceiro 409 10 vitrine 422 ] ocupadas_sql=2 (esperado 2; exatamente um sucesso: 303 na vitrine ou 202 no parceiro)
+evento=evt_xx3o0rklqc resultados=[ 1 parceiro 202 19 parceiro 409 10 vitrine 422 ] ocupadas_sql=2 (esperado 2; exatamente um sucesso: 303 na vitrine ou 202 no parceiro)
+evento=evt_i7a1tgnjya resultados=[ 1 parceiro 202 19 parceiro 409 10 vitrine 422 ] ocupadas_sql=2 (esperado 2; exatamente um sucesso: 303 na vitrine ou 202 no parceiro)
+## variação 3: invariante amostrado durante 50 compras com cartão 0002 em lotação 5
+evento=evt_6u9fslmmrd codigos=[ 5 202 45 409 ] amostras=1 maior_amostra=0 final=0
+## ao fim
+./catraca audit (todos os eventos) rc=3
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao 
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |        20 | FALHOU
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+AUDITORIA FALHOU
+psql:<stdin>:135: ERROR:  division by zero
+logs desde a última subida: 40P01/deadlock=0 55P03/lock timeout=0 statusCode 5xx=0
+carga fim:  02:12:26 up 1 day,  5:48,  2 users,  load average: 1.82, 3.93, 4.02
+
+## nota sobre a auditoria acima: A8=20 veio dos dados de teste do próprio UAT (10 contas com e-mail contendo carimbo de 19 dígitos, em users.email e email_normalized). Diagnóstico:
+users.email com 16+ digitos: 10 (prefixo mix: 10); tickets.buyer_email: 0; events: 0
+volume limpo e repetição com e-mails sem sequência longa de dígitos
+reset + up rc=0
+2026-11-30T05:15:42.842Z rodada 21 evento=evt_qq4xlsqtk1 codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.367765s p95=0.366894s parede_rajada=570ms painel_conf=5 painel_vagas=0 confirmados_em=3507ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=1.79 2.59 3.45
+2026-11-30T05:15:48.991Z rodada 22 evento=evt_g2zqp5sp55 codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.139100s p95=0.138770s parede_rajada=361ms painel_conf=5 painel_vagas=0 confirmados_em=4256ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=1.73 2.56 3.44
+2026-11-30T05:15:55.016Z rodada 23 evento=evt_islnq4gpzm codigos=[ 5 202 25 409 ] ticketIds=5 codes=5 vagas_api=0 max=0.141496s p95=0.137889s parede_rajada=365ms painel_conf=5 painel_vagas=0 confirmados_em=4233ms_apos_fim sold_out='Ingressos esgotados' audit(rc=0)='AUDITORIA OK' load=1.91 2.59 3.44
+## variação 1: lotação 1, 30 compras, 5 eventos novos (último lugar)
+evento=evt_17rldykbal codigos=[ 1 202 29 409 ] ocupadas_sql=1
+evento=evt_nercrday8u codigos=[ 1 202 29 409 ] ocupadas_sql=1
+evento=evt_ktdzkh62er codigos=[ 1 202 29 409 ] ocupadas_sql=1
+evento=evt_bfy73fhsar codigos=[ 1 202 29 409 ] ocupadas_sql=1
+evento=evt_end3r20qdc codigos=[ 1 202 29 409 ] ocupadas_sql=1
+## variação 2: última vaga com canais misturados (10 participantes na vitrine + 20 de parceiro), lotação 2 com 1 já vendida, 4 eventos
+evento=evt_yc00v23trc resultados=[ 20 parceiro:409 1 vitrine:303: 9 vitrine:422:Ingressos_esgotados ] ocupadas_sql=2 (esperado 2; exatamente um sucesso entre os dois canais)
+evento=evt_lkyrwyvygc resultados=[ 20 parceiro:409 1 vitrine:303: 9 vitrine:422:Ingressos_esgotados ] ocupadas_sql=2 (esperado 2; exatamente um sucesso entre os dois canais)
+evento=evt_gwg6kh6nca resultados=[ 20 parceiro:409 1 vitrine:303: 9 vitrine:422:Ingressos_esgotados ] ocupadas_sql=2 (esperado 2; exatamente um sucesso entre os dois canais)
+evento=evt_53s1re4n8h resultados=[ 1 parceiro:202 19 parceiro:409 10 vitrine:422:Ingressos_esgotados ] ocupadas_sql=2 (esperado 2; exatamente um sucesso entre os dois canais)
+## variação 3: invariante amostrado durante 50 compras com cartão 0002 em lotação 5
+evento=evt_zwnwscc0wq codigos=[ 5 202 45 409 ] amostras=70 maior_amostra=5 final=0
+## ao fim
+./catraca audit (todos os eventos) rc=0
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao 
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+
+AUDITORIA OK
+logs desde a última subida: 40P01/deadlock=0 55P03/lock timeout=0 statusCode 5xx=0
+carga fim:  02:16:13 up 1 day,  5:52,  2 users,  load average: 1.99, 2.56, 3.42
+
+## ressalvas sobre este arquivo
+- Rodadas 1 a 5 estão em passo-15.txt; aqui, 6 a 20 (primeiro volume) e 21 a 23 (volume limpo).
+- No primeiro bloco de variações, a variação 2 não registrou o motivo dos 422 da vitrine (vale a repetição, com a mensagem) e a variação 3 colheu só 1 amostra, antes das compras: é inválida como prova e vale só a repetição (70 amostras).
+- Os scripts em scripts/ são a versão final (burst-extra.sh corrigido).

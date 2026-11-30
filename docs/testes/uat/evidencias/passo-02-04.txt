@@ -1,0 +1,34 @@
+### Passo 2
+criar E1 (2026-12-30T21:00): 303 -> http://localhost:18300/manage/events/evt_j1hqtw2iys
+E1=evt_j1hqtw2iys
+## 2026-11-30T04:49:26.282Z $ bash -c curl -s "$WEB/" | sed "s/<[^>]*>/ /g" | grep -c "E1 jazz"
+0
+
+## 2026-11-30T04:49:26.398Z $ bash -c apiev; echo
+[]
+
+## 2026-11-30T04:49:26.478Z $ bash -c get org-a /manage/events/$E1 | tid event-state
+rascunho
+
+### Passo 3
+data enviada: 2026-11-29T04:49
+## 2026-11-30T04:49:26.708Z $ bash -c postb org-a /manage/events/new --data-urlencode name=Passado --data-urlencode location=X --data-urlencode startsAt=2026-11-29T04:49 --data-urlencode capacity=2 --data-urlencode price=10,00 > last.txt; tail -1 last.txt; tid form-error < last.txt
+HTTP 422
+A data deve ser futura
+
+## 2026-11-30T04:49:26.860Z $ bash -c get org-a /manage | txt | grep -c Passado
+0
+
+### Passo 4
+## 2026-11-30T04:49:26.933Z $ post org-a /manage/events/evt_j1hqtw2iys/publish
+303 -> http://localhost:18300/manage/events/evt_j1hqtw2iys
+
+## 2026-11-30T04:49:27.011Z $ bash -c get org-a /manage/events/$E1 | tid event-state
+publicado
+
+## 2026-11-30T04:49:27.165Z $ bash -c apiev; echo
+[{"id":"evt_j1hqtw2iys","name":"E1 jazz","startsAt":"2026-12-30T21:00:00-03:00","priceCents":10000,"availableSeats":2}]
+
+## 2026-11-30T04:49:27.263Z $ bash -c curl -s "$WEB/" | txt | grep -o "E1 jazz"
+E1 jazz
+

@@ -1,0 +1,220 @@
+perfil padrão; início 2026-11-30T05:19:22.474Z; carga:  02:19:22 up 1 day,  5:55,  2 users,  load average: 1.30, 1.92, 3.00
+## 1. autorização: matriz de rotas de gestão (evento evt_rofek811r6 publicado e evt_0ptkf9ssr7 rascunho, ambos de A)
+cada linha: ator método rota -> status | corpo+cabeçalhos iguais ao de evento inexistente? | vazamentos
+org-b GET /manage/events/<evt_rofek811r6> -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_rofek811r6>/publish -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_rofek811r6>/cancel -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_rofek811r6>/checkin -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_rofek811r6>/checkin -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_rofek811r6>/eventedit -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_rofek811r6>/eventedit -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_rofek811r6>/dashboard -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_rofek811r6>/example -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_rofek811r6>/example -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_rofek811r6>/nao-existe -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_rofek811r6>/checkin/x -> 404 | IGUAL | vazamentos=0
+org-b HEAD /manage/events/<evt_rofek811r6> -> 404 | IGUAL | vazamentos=0
+org-b PUT /manage/events/<evt_rofek811r6>/eventedit -> 403 | IGUAL | vazamentos=0
+org-b DELETE /manage/events/<evt_rofek811r6> -> 403 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_rofek811r6> -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_rofek811r6>/publish -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_rofek811r6>/cancel -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_rofek811r6>/checkin -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_rofek811r6>/checkin -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_rofek811r6>/eventedit -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_rofek811r6>/eventedit -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_rofek811r6>/dashboard -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_rofek811r6>/example -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_rofek811r6>/example -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_rofek811r6>/nao-existe -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_rofek811r6>/checkin/x -> 404 | IGUAL | vazamentos=0
+part HEAD /manage/events/<evt_rofek811r6> -> 404 | IGUAL | vazamentos=0
+part PUT /manage/events/<evt_rofek811r6>/eventedit -> 403 | IGUAL | vazamentos=0
+part DELETE /manage/events/<evt_rofek811r6> -> 403 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_rofek811r6> -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_rofek811r6>/publish -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_rofek811r6>/cancel -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_rofek811r6>/checkin -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_rofek811r6>/checkin -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_rofek811r6>/eventedit -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_rofek811r6>/eventedit -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_rofek811r6>/dashboard -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_rofek811r6>/example -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_rofek811r6>/example -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_rofek811r6>/nao-existe -> 404 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_rofek811r6>/checkin/x -> 404 | IGUAL | vazamentos=0
+anon HEAD /manage/events/<evt_rofek811r6> -> 303 | IGUAL | vazamentos=0
+anon PUT /manage/events/<evt_rofek811r6>/eventedit -> 403 | IGUAL | vazamentos=0
+anon DELETE /manage/events/<evt_rofek811r6> -> 403 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_0ptkf9ssr7> -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_0ptkf9ssr7>/publish -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_0ptkf9ssr7>/cancel -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_0ptkf9ssr7>/checkin -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_0ptkf9ssr7>/checkin -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_0ptkf9ssr7>/eventedit -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_0ptkf9ssr7>/eventedit -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_0ptkf9ssr7>/dashboard -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_0ptkf9ssr7>/example -> 404 | IGUAL | vazamentos=0
+org-b POST /manage/events/<evt_0ptkf9ssr7>/example -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_0ptkf9ssr7>/nao-existe -> 404 | IGUAL | vazamentos=0
+org-b GET /manage/events/<evt_0ptkf9ssr7>/checkin/x -> 404 | IGUAL | vazamentos=0
+org-b HEAD /manage/events/<evt_0ptkf9ssr7> -> 404 | IGUAL | vazamentos=0
+org-b PUT /manage/events/<evt_0ptkf9ssr7>/eventedit -> 403 | IGUAL | vazamentos=0
+org-b DELETE /manage/events/<evt_0ptkf9ssr7> -> 403 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_0ptkf9ssr7> -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_0ptkf9ssr7>/publish -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_0ptkf9ssr7>/cancel -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_0ptkf9ssr7>/checkin -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_0ptkf9ssr7>/checkin -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_0ptkf9ssr7>/eventedit -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_0ptkf9ssr7>/eventedit -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_0ptkf9ssr7>/dashboard -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_0ptkf9ssr7>/example -> 404 | IGUAL | vazamentos=0
+part POST /manage/events/<evt_0ptkf9ssr7>/example -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_0ptkf9ssr7>/nao-existe -> 404 | IGUAL | vazamentos=0
+part GET /manage/events/<evt_0ptkf9ssr7>/checkin/x -> 404 | IGUAL | vazamentos=0
+part HEAD /manage/events/<evt_0ptkf9ssr7> -> 404 | IGUAL | vazamentos=0
+part PUT /manage/events/<evt_0ptkf9ssr7>/eventedit -> 403 | IGUAL | vazamentos=0
+part DELETE /manage/events/<evt_0ptkf9ssr7> -> 403 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_0ptkf9ssr7> -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_0ptkf9ssr7>/publish -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_0ptkf9ssr7>/cancel -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_0ptkf9ssr7>/checkin -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_0ptkf9ssr7>/checkin -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_0ptkf9ssr7>/eventedit -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_0ptkf9ssr7>/eventedit -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_0ptkf9ssr7>/dashboard -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_0ptkf9ssr7>/example -> 303 | IGUAL | vazamentos=0
+anon POST /manage/events/<evt_0ptkf9ssr7>/example -> 303 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_0ptkf9ssr7>/nao-existe -> 404 | IGUAL | vazamentos=0
+anon GET /manage/events/<evt_0ptkf9ssr7>/checkin/x -> 404 | IGUAL | vazamentos=0
+anon HEAD /manage/events/<evt_0ptkf9ssr7> -> 303 | IGUAL | vazamentos=0
+anon PUT /manage/events/<evt_0ptkf9ssr7>/eventedit -> 403 | IGUAL | vazamentos=0
+anon DELETE /manage/events/<evt_0ptkf9ssr7> -> 403 | IGUAL | vazamentos=0
+total=90 divergências_ou_vazamentos=0
+estado dos eventos e ingressos de A antes=7bbd31e8c05ed6927ca75bc18f190958 depois=7bbd31e8c05ed6927ca75bc18f190958
+dono (controle): GET /manage/events/evt_rofek811r6 -> 200; /manage por participante -> 404; /manage/events/new por participante -> 404; POST criar por participante -> 404 -> ; lista de B contém sentinela: 0
+variantes de caminho como B (status | contém sentinela):
+  /manage/events/evt_rofek811r6/ -> 404 | 0
+  /manage//events/evt_rofek811r6 -> 404 | 0
+  /Manage/events/evt_rofek811r6 -> 404 | 0
+  /%6Danage/events/evt_rofek811r6 -> 404 | 0
+  /manage/events/%65vt_rofek811r6 -> 404 | 0
+  /manage/events/evt_rofek811r6%2Fdashboard -> 404 | 0
+  /manage/events/evt_rofek811r6/dashboard%2F.. -> 404 | 0
+  /manage/events/evt_rofek811r6/..%2Fevt_rofek811r6 -> 404 | 0
+  /manage/events/evt_rofek811r6;x -> 404 | 0
+  /manage/events/evt_rofek811r6?actorId=x -> 404 | 0
+  /manage/events/evt_rofek811r6%00 -> 404 | 0
+  /manage/events/evt_rofek811r6/%00 -> 404 | 0
+  forma absoluta -> 404 | 0
+## 2. participantes
+pa compra: 303 -> http://localhost:18300/my-tickets
+pa vê próprio código: 1; pb vê código de pa: 0; pb?participantId: 0
+pb usa nonce de pa: Recarregue a página HTTP 422 
+organizador tenta comprar: 403 -> 
+mesmo nonce, 10 envios simultâneos:
+      1 303
+      9 422
+ingressos de pb: 1
+## 3. chave de parceiro
+X-Api-Key=[] GET events -> 401 {"error":"unauthorized"}
+X-Api-Key=[ ] GET events -> 401 {"error":"unauthorized"}
+X-Api-Key=[catraca-parceiro-demo-202] GET events -> 401 {"error":"unauthorized"}
+X-Api-Key=[catraca-parceiro-demo-2026x] GET events -> 401 {"error":"unauthorized"}
+X-Api-Key=[CATRACA-PARCEIRO-DEMO-2026] GET events -> 401 {"error":"unauthorized"}
+X-Api-Key=[catraca-parceiro-demo-2026, catraca-parceiro-demo-2026] GET events -> 401 {"error":"unauthorized"}
+chave na query -> 401 {"error":"unauthorized"}
+cabeçalho duplicado (errada+certa) -> 401 {"error":"unauthorized"}
+cookie de organizador sem chave -> 401 {"error":"unauthorized"}
+sem chave /api/%70artner/events -> 401 {"error":"unauthorized"}
+  com chave errada /api/%70artner/events -> 401 {"error":"unauthorized"}
+sem chave /%61pi/partner/events -> 401 {"error":"unauthorized"}
+  com chave errada /%61pi/partner/events -> 401 {"error":"unauthorized"}
+sem chave /api/partner%2Fevents -> 404 <!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" co
+  com chave errada /api/partner%2Fevents -> 404 <!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" co
+sem chave /api//partner/events -> 404 <!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" co
+  com chave errada /api//partner/events -> 404 <!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" co
+sem chave /API/partner/events -> 404 <!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" co
+  com chave errada /API/partner/events -> 404 <!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" co
+sem chave /api/partner/events/ -> 401 {"error":"unauthorized"}
+  com chave errada /api/partner/events/ -> 401 {"error":"unauthorized"}
+sem chave /api/partner/../partner/events -> 401 {"error":"unauthorized"}
+  com chave errada /api/partner/../partner/events -> 401 {"error":"unauthorized"}
+sem chave /api/partner/nada -> 401 {"error":"unauthorized"}
+  com chave errada /api/partner/nada -> 401 {"error":"unauthorized"}
+forma absoluta sem chave -> 401 {"error":"unauthorized"}
+sem chave + corpo JSON inválido -> 401 {"error":"unauthorized"}
+sem chave + evento de 300 chars -> 401 {"error":"unauthorized"}
+com chave: rascunho aparece na listagem? 0; compra em rascunho -> {"error":"event_not_available"} HTTP 404 time_total=0.007470s 
+## 4. superfície de teste no perfil padrão
+27 requisições a /internal/*; diferentes da 404 de rota desconhecida: 0
+POST sem Origin /internal/clock -> 404
+## 5. Origin, cookie e redirecionamento
+Origin=none POST cancel (cookie do dono, rascunho evt_0ptkf9ssr7) -> 403; POST publish no evento já publicado evt_rofek811r6 -> 403; POST /logout -> 403
+Origin=http://evil.example POST cancel (cookie do dono, rascunho evt_0ptkf9ssr7) -> 403; POST publish no evento já publicado evt_rofek811r6 -> 403; POST /logout -> 403
+Origin=null POST cancel (cookie do dono, rascunho evt_0ptkf9ssr7) -> 403; POST publish no evento já publicado evt_rofek811r6 -> 403; POST /logout -> 403
+Origin=http://localhost:18300.evil.example POST cancel (cookie do dono, rascunho evt_0ptkf9ssr7) -> 403; POST publish no evento já publicado evt_rofek811r6 -> 403; POST /logout -> 403
+Origin=http://localhost:1 POST cancel (cookie do dono, rascunho evt_0ptkf9ssr7) -> 403; POST publish no evento já publicado evt_rofek811r6 -> 403; POST /logout -> 403
+Origin=https://localhost:18300 POST cancel (cookie do dono, rascunho evt_0ptkf9ssr7) -> 422; POST publish no evento já publicado evt_rofek811r6 -> 422; POST /logout -> 303
+estado de evt_0ptkf9ssr7 após os envios: rascunho
+sem Origin, Referer alheio -> 403; sem Origin, Referer do site -> 303
+set-cookie: sid=<omitido>; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax
+next=[//evil.example] -> 303 location=/
+next=[https://evil.example] -> 303 location=/
+next=[/\evil.example] -> 303 location=/
+next=[/%2F%2Fevil.example] -> 303 location=/%2F%2Fevil.example
+next=[javascript:alert(1)] -> 303 location=/
+next=[/%09/evil.example] -> 303 location=/%09/evil.example
+next=[ //evil.example] -> 303 location=/
+next=[/my-tickets] -> 303 location=/my-tickets
+logout: 303 -> http://localhost:18300/; token antigo em /my-tickets -> 303
+cookie forjado -> 303
+login erro senha x e-mail inexistente (md5 do corpo sem o e-mail):
+14bec367b5837349de5ce47fa9b8ea19  -
+14bec367b5837349de5ce47fa9b8ea19  -
+cadastro com role=organizer: 303 -> http://localhost:18300/; /manage -> 404
+mesmo cadastro como JSON com role: 303; /manage -> 404
+cabeçalhos de segurança da vitrine: [fim]
+## 6. injeção e XSS
+anon /: cru=0 escapado=2
+anon /events/evt_db8mnkbjrn: cru=0 escapado=3
+org-a /manage: cru=0 escapado=2
+org-a /manage/events/evt_db8mnkbjrn: cru=0 escapado=5
+part /my-tickets: cru=0 escapado=1
+422 com valores maliciosos: cru=0
+422 cadastro: cru=0
+GET login?next malicioso: cru=0
+login SQLi [' OR 1=1--] -> 422 -> 
+  ticket SQLi -> {"error":"ticket_not_found"} HTTP 404 
+login SQLi [x@x.com' OR '1'='1] -> 422 -> 
+  ticket SQLi -> {"error":"ticket_not_found"} HTTP 404 
+login SQLi ['; DROP TABLE users;--] -> 422 -> 
+  ticket SQLi -> {"error":"ticket_not_found"} HTTP 404 
+check-in SQLi -> HTTP 200 Ingresso inválido para este evento
+tabela users intacta: 17
+carga fim:  02:19:38 up 1 day,  5:55,  2 users,  load average: 1.67, 1.97, 3.00
