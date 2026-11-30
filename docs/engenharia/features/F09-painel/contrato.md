@@ -211,7 +211,7 @@ O XC-F09-F02 é aprovado quando as partes abaixo passam; a criação, a edição
 | Outro organizador: nenhum número | V07 (B recebe o 404 de rota desconhecida); V12 (chamada direta a `getDashboard` devolve `not_found`, sem depender da guarda de F05) |
 
 ## 6. Escopo da branch
-`git diff --stat origin/main...HEAD`, para o que é da F09: `src/modules/dashboard/`, `tests/integration/f09-dashboard.test.ts`, `docs/engenharia/features/F09-painel/` e o registro `docs/governanca/registros/2026-11-29-f09-implementacao.md`. Sem mudança em `src/core/` nem em outro módulo.
+`git diff --stat a62de7d^1 a62de7d` (o que o merge do PR #12 trouxe, comparável de qualquer commit posterior), para o que é da F09, além do relatório de avaliação commitado na branch: `src/modules/dashboard/`, `tests/integration/f09-dashboard.test.ts`, `docs/engenharia/features/F09-painel/` e o registro `docs/governanca/registros/2026-11-29-f09-implementacao.md`. Sem mudança em `src/core/` nem em outro módulo.
 
 ## 7. Fora deste contrato
 Telas de login e vitrine (F06), a tela de check-in (F08; aqui a marcação vem de F03), a tela de edição (F10; aqui a edição vem de `/internal/events`), o fluxo completo na main e as regras de venda, cancelamento e guarda, que são de F02, F03 e F05 (aqui só o encontro com o painel).

@@ -17,3 +17,6 @@ O relatório `docs/testes/avaliacoes/F09/2026-11-30-avaliacao-1.md` fica como es
 
 ## Como desfazer
 Reverter o commit que criou este registro (`git revert`). Se já houver relatório de avaliação sobre o contrato atualizado, ele não é alterado.
+
+## Ajuste da sessão principal antes da nova avaliação
+A seção 6 do contrato comparava `origin/main...HEAD`, vazio na `main`. Passou a usar o intervalo fixo do merge do PR #12 (`a62de7d^1 a62de7d`). Nenhum item de produto mudou.
