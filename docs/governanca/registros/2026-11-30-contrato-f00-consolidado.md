@@ -32,7 +32,19 @@ Na spec da F00, a frase sobre a diferença entre os gates passou a apontar para 
 `docs/testes/estrategia.md` diz que as mutações ficam fora do gate rápido; no código, `f03-mutation` roda nos dois níveis. O contrato descreve o código.
 
 ## Conferência do engenheiro
-Ver a seção abaixo. **Não é avaliação.**
+**Não é avaliação** e não vale como veredito. Feita em clone limpo da branch (`dfaacad`, código igual ao de `0c47c6f`), projeto `catraca-docs`, porta 18400, em 2026-11-30.
+
+| Conferido | Resultado |
+|---|---|
+| V01 a V11, V14, V17, V18, V23 (Node 24.22.3), V25, V26, V28 | como o contrato descreve. V28: padrão, atraso gravado 3,455 s e aplicação 0,123 s depois; teste, 8,000 s e 0,245 s |
+| G1 a G4, G6, G6a, G7, D1, D2, T4a | como descrito (G6: 47 casos reprovam; G6a: 8; T4a: "pending" após 30000 ms) |
+| UAT-V1 a UAT-V8 e UAT-V10 | como descrito (V10: 4 casos reprovam) |
+| Intervalos fixos de G7, D2, UAT-V8, V11 e V12 | listam o que os contratos dizem |
+| V12, V13, V15, V16, G5, V19, G8 e UAT-V9 (rápido) | gate rápido: ver abaixo |
+| V20, G9, UAT-V9 (completo) e V21 | **não executados** (esta tarefa permitia só um gate rápido); V20 e V21 conferidos por leitura de `catraca`, dos testes e dos scripts |
+| V22, V24, passo 18 e leitura de testes (G5, V15, T1 a T7, C1, C2, UAT-V11 e V12) | cobertos só em parte (caminhos, `CLAUDE.md`, contagens e diffs); a leitura é do avaliador |
+
+O produto atendeu todos os itens executados.
 
 ## Definition of Done
 - [x] Contrato completo, com mapeamento de F00-A01 a A10 e dos quatro XC
