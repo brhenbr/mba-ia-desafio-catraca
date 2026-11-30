@@ -1,6 +1,6 @@
 # F09: Painel: contrato de verificação
 
-Dono: engenheiro (escreve); avaliador (executa). Autossuficiente: usa só o [PRD](../../../produto/prd.md) (seção 7, F09-A01 a A08; seção 8, XC-F09-F03 e XC-F09-F05), o [contratos.md](../../../arquitetura/software/contratos.md) (§4, §5, §9, §12 e §14), o [README](../../../../README.md), o `AGENTS.md` e o código do commit.
+Dono: engenheiro (escreve); avaliador (executa). Autossuficiente: usa só o [PRD](../../../produto/prd.md) (seção 7, F09-A01 a A08; seção 8, XC-F09-F02, XC-F09-F03 e XC-F09-F05), o [contratos.md](../../../arquitetura/software/contratos.md) (§4, §5, §9, §12 e §14), o [README](../../../../README.md), o `AGENTS.md` e o código do commit.
 
 ## 0. Comportamento sob avaliação
 Além do que está em contratos.md §9 (operação `getDashboard`, mapeamento dos seis números, seção `dashboard`) e §14 (os seis marcadores `dashboard-*`):
@@ -73,7 +73,7 @@ Esperado: `A B P ORG PUID`.
 ## 3. Itens verificáveis por comando
 Nas saídas de `panel`, a ordem é Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados. Abaixo os valores aparecem abreviados como `c/p/ci/v/receita/e`.
 
-### V01: cenário do passo 9, seção na página (A01, XC-F09-F05, B1, B2)
+### V01: cenário do passo 9, seção na página (A01, XC-F09-F02, XC-F09-F05, B1, B2)
 ```sh
 E1=$(mkev 3); panel $E1
 api $E1 0001 confirmed; T1=$TID; api $E1 0001 confirmed; T2=$TID
@@ -106,7 +106,7 @@ int $WEB/internal/audit/event/$E2; echo; int "$WEB/internal/tickets/summary?even
 ```
 Esperado: `200` com `2/1/1/3/R$ 250,00/0`; ingresso a ingresso `confirmed false 10000 partner`, `confirmed true 15000 storefront`, `pending false 99999 partner`, `declined false 99999 partner`; o SQL, a auditoria e o `summary` concordam (2 confirmados, 1 pendente, 1 recusado, 1 check-in, 25000 pagos, 3 ocupadas; lotação 6, logo 3 vagas).
 
-### V04: recarregar reflete a mudança (A07, A03)
+### V04: recarregar reflete a mudança (A07, A03, XC-F09-F02)
 ```sh
 web $E2 0003 pending; U5=$TID; keep $U5; panel $E2
 api $E2 0002 declined; panel $E2
@@ -114,7 +114,7 @@ edit $E2 '"capacity":10'; panel $E2
 ```
 Esperado: `200` com `2/2/1/2/R$ 250,00/0`; o mesmo depois do recusado (a vaga é liberada); `editar: 200` e `200` com `2/2/1/6/R$ 250,00/0`.
 
-### V05: evento cancelado (A03, A04, A05)
+### V05: evento cancelado (A03, A04, A05, XC-F09-F02)
 ```sh
 E3=$(mkev 5); api $E3 0001 confirmed; V1=$TID; panel $E3; cancel $E3; panel $E3
 E4=$(mkev 5); api $E4 0001 confirmed; V2=$TID; door $E4 $V2; panel $E4; cancel $E4; panel $E4
@@ -124,13 +124,13 @@ sql "SELECT status, count(*) FROM tickets WHERE event_id='$E2' GROUP BY 1 ORDER 
 ```
 Esperado: `1/0/0/4/R$ 100,00/0`; `cancelar: 200`; `0/0/0/0/R$ 0,00/1`. Em E4: `check-in: 200`, `1/0/1/4/R$ 100,00/0`, `cancelar: 200`, `0/0/0/0/R$ 0,00/1`, `refunded|t`. Em E2: `cancelar: 200`, `0/0/0/0/R$ 0,00/2`, com `dashboard` nas seções; `cancelled|2`, `declined|2`, `refunded|2`.
 
-### V06: rascunho (B1)
+### V06: rascunho (B1, XC-F09-F02)
 ```sh
 D=$(draft 7); panel $D; secs < $OUT; echo; edit $D '"capacity":9'; panel $D
 ```
 Esperado: `0/0/0/7/R$ 0,00/0`, seções começando por `dashboard`; `editar: 200`; `0/0/0/9/R$ 0,00/0`.
 
-### V07: guarda (A08, XC-F09-F05, R13)
+### V07: guarda (A08, XC-F09-F02, XC-F09-F05, R13)
 ```sh
 NAME=$(int $WEB/internal/events/$E1 | field name)
 full() { curl -s -i -H "Cookie: $1" "$WEB$2" | tr -d '\r' | grep -vi '^date:'; }
@@ -182,7 +182,7 @@ Rode `./catraca gates` e `./catraca gates --full` (V11) e procure os arquivos na
 | Item | Arquivo | O que prova | Critérios |
 |---|---|---|---|
 | V11 | os dois comandos | código 0, total de testes maior que 0, tetos de 5 e 25 min | F00-A06 |
-| V12 | `tests/integration/f09-dashboard.test.ts` | aplicação inteira, banco próprio: passo 9; check-in; todos os status e os dois canais antes e depois do cancelamento, contra SQL direto e ingresso a ingresso; rascunho; guarda e chamada direta a `getDashboard`; cancelamento comitado entre as duas leituras, por barreira | A01 a A08, os dois XC, B1, B3, B4 |
+| V12 | `tests/integration/f09-dashboard.test.ts` | aplicação inteira, banco próprio: passo 9; check-in; todos os status e os dois canais antes e depois do cancelamento, contra SQL direto e ingresso a ingresso; rascunho; guarda e chamada direta a `getDashboard`; cancelamento comitado entre as duas leituras, por barreira | A01 a A08, XC-F09-F03, XC-F09-F05, XC-F09-F02 (menos a alteração de lotação, ver seção 5), B1, B3, B4 |
 | V13 | `src/modules/dashboard/dashboard.test.ts` | mapeamento com valores distintos, uma só chamada de `summary` depois do dono, vagas pela fórmula de F03, marcadores e formato da receita | A01, A04, A07, A08, B2 |
 
 ## 5. Cobertura
@@ -196,8 +196,19 @@ Rode `./catraca gates` e `./catraca gates --full` (V11) e procure os arquivos na
 | F09-A06 | V03, V12 |
 | F09-A07 | V03, V04, V08, V12, V13 |
 | F09-A08 | V07, V12, V13 |
+| XC-F09-F02 | V01, V04, V05, V06, V07, V12 |
 | XC-F09-F03 | V03, V05, V09, V12 |
 | XC-F09-F05 | V01, V07, V12 |
+
+O XC-F09-F02 é aprovado quando as partes abaixo passam; a criação, a edição, a publicação e o cancelamento são sempre os de F02, por `/internal/events` (funções `draft`, `mkev`, `edit` e `cancel` da seção 2).
+
+| Parte do XC-F09-F02 | Onde se observa |
+|---|---|
+| Rascunho: lotação de F02, antes e depois de alterada | V06 (7, depois 9 vagas) |
+| Publicado: lotação menos ocupadas | V01 (primeiro `panel`: 3 vagas, sem ocupadas); V12 (passo 9 e todos os status) |
+| Publicado: alteração de lotação vale na carga seguinte | V04 (de 6 para 10 com 4 ocupadas: de 2 para 6 vagas). O V12 não altera a lotação |
+| Cancelado: 0 vagas com lotação maior que as ocupadas | V05 (E3: de 4 vagas para 0, sem ocupadas e com lotação 5); V12 |
+| Outro organizador: nenhum número | V07 (B recebe o 404 de rota desconhecida); V12 (chamada direta a `getDashboard` devolve `not_found`, sem depender da guarda de F05) |
 
 ## 6. Escopo da branch
 `git diff --stat origin/main...HEAD`, para o que é da F09: `src/modules/dashboard/`, `tests/integration/f09-dashboard.test.ts`, `docs/engenharia/features/F09-painel/` e o registro `docs/governanca/registros/2026-11-29-f09-implementacao.md`. Sem mudança em `src/core/` nem em outro módulo.

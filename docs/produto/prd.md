@@ -35,7 +35,7 @@ Critério da pessoa responsável: coesão alta dentro de cada feature, acoplamen
 | F06 | Vitrine e Meus ingressos | R02, R06, R07, R08, R09 | vitrine pública; compra do participante; "Ingressos esgotados"; "Meus ingressos" | F01: sessão; F02: eventos à venda; F03: compra, vagas disponíveis, ingressos do participante |
 | F07 | API de parceiros | R02, R06, R07 | as 3 rotas do contrato fixo; autenticação por chave | F00: chave; F02: eventos à venda; F03: compra, vagas disponíveis em lote, consulta |
 | F08 | Check-in | R10 | seção de check-in na gestão com as 5 mensagens na ordem de R10 | F03: ingresso por código no evento e marcação de uso; F05: página e guarda; F02: estado do evento |
-| F09 | Painel | R12 | seção de painel na gestão com os 6 números | F03: contagens e valor pago; F05: página e guarda |
+| F09 | Painel | R12 | seção de painel na gestão com os 6 números | F02: dono, lotação e estado do evento; F03: contagens, valor pago e vagas disponíveis; F05: página e guarda |
 | F10 | Edição de evento (interface) | R01, R03 | seção de edição na gestão; **não contém regra própria**: usa as regras de F02 e o cruzamento R03 com F03 (lotação não inferior às ocupadas) | F02: edição; F03: vagas ocupadas; F05: página e guarda |
 
 ### Estados de referência
@@ -92,6 +92,7 @@ graph LR
   F02 --> F08
   F03 --> F09
   F05 --> F09
+  F02 --> F09
   F02 --> F10
   F03 --> F10
   F05 --> F10
@@ -284,6 +285,7 @@ Um ou mais por dependência do grafo (as arestas de F00 são agrupadas por consu
 | XC-F08-F03 | F03 -> F08 | Dados C1 confirmado, C2 pendente e `ZZZZZZZZ`, quando faço check-in, então "Entrada liberada", "Ingresso não confirmado" e "Ingresso inválido para este evento"; depois, `checkedIn` é verdadeiro na consulta do ingresso em F03 (passo 10). |
 | XC-F08-F05 | F05 -> F08 | Dado o endereço de gestão de E1, quando A abre, então a seção de check-in está presente; para B, ausente; a guarda é a de F05 (R04, R13). |
 | XC-F08-F02 | F02 -> F08 | Dado E3 cancelado, quando A informa C6 (estornado), então "Evento cancelado" ou o campo de check-in não aparece e a mensagem está no lugar (R10, R11). |
+| XC-F09-F02 | F02 -> F09 | Dado um evento de A criado em F02, quando A abre ou recarrega o painel em rascunho, depois de publicar, depois de alterar a lotação em F02 e depois de cancelar em F02, então Vagas disponíveis segue a lotação e o estado atuais de F02: em rascunho ou publicado, a lotação vigente menos as ocupadas; em cancelado, 0, mesmo que a lotação seja maior que as ocupadas; para outro organizador, que não é o dono registrado em F02, não há número nenhum do evento (R05, R11, R13). |
 | XC-F09-F03 | F03 -> F09 | Dados ingressos em vários status criados por F03, quando recarrego o painel, então cada número bate com as contagens de F03 e a receita soma o valor pago, não o preço atual (passos 9, 14). |
 | XC-F09-F05 | F05 -> F09 | Dado o endereço de gestão do evento de A, quando o abro, então o painel está na página; para B, não há números do evento (R12, R13). |
 | XC-F10-F02 | F02 -> F10 | Dada a edição pela tela, quando A altera o preço para R$ 150,00, então F02 reflete o valor; em evento cancelado, a edição é rejeitada (R03, R11). |
