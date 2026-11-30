@@ -48,3 +48,18 @@ Todas as execuções desta correção, com `flock`, no projeto `catraca-f00-gate
 Os 7 testes a mais que os 799 do UAT são os novos; o caso real no processo (o mais caro) leva cerca de 6 s, em paralelo com os outros arquivos. Os commits posteriores a `08504a9` só mudam este registro.
 
 Também rodei, no modo padrão e no de teste, os blocos V1 a V8 do contrato como escritos (V1 com a trava real). A primeira passada acusou `vaza=1` em duas páginas por um filtro do próprio contrato, que casava com o link `/my-tickets`; corrigido o filtro, a segunda passada deu o esperado. Isso não substitui a avaliação.
+
+## Nota: reprovação do V9 na avaliação 6
+A [avaliação 6](../../testes/avaliacoes/F00/2026-11-30-avaliacao-6.md) reprovou o V9: `src/core/errors.test.ts` era intermitente (4 de 30), porque `400000000000` casava com os decimais de `responseTime`. Defeito do teste, não do produto; a frase "nenhuma falhou" da seção Gates valia só para as minhas duas execuções.
+
+- **Correção (`4096932`):** as buscas no log passam por `withoutTimings` (`tests/support/log-timings.ts`, sem mudança), que zera só o número de `responseTime`. Mesmo padrão corrigido em `f00-errors.test.ts` (cartão inteiro) e `f04-network-privacy.test.ts` (prefixo); `f03-privacy-static` e `f07-privacy` já usavam; `logger.test.ts` não tem esse campo. Contrato: só o V12 mudou, porque agora um segundo teste antigo difere de `8cf61fa`.
+- **Quebra temporária** (cópias descartáveis, `errors.test.ts`): sem a máscara de dígitos, os 2 casos de 5xx reprovam acusando `4000000000000001`; sem a de e-mail, reprovam acusando `segredo@example.com`.
+- **Repetições:** 100 execuções isoladas (um processo `vitest` cada), 0 falhas; `tsc` com código 0.
+
+| Execução sobre `4096932` | Testes | Duração e teto | Carga de 1 min, antes e depois |
+|---|---|---|---|
+| rápido 1 | 806 executados, 800 passaram, 0 falhas (6 pulados) | 228 s de 300 s | 1,7 e 5,4 |
+| rápido 2 | idem | 218 s de 300 s | 4,6 e 6,4 |
+| completo | 806 de 806 | 448 s de 1500 s | 5,5 e 7,3 |
+
+**Para quê:** nova avaliação, por instância nova, pelo mesmo contrato. As observações O1 a O3 da avaliação 6 não reprovam e não foram tratadas.
