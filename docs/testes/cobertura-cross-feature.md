@@ -19,7 +19,7 @@ Dono: testador. Os relatórios mais recentes de F01 a F05 e de F07 deixaram part
 | UAT p05-08, p09-11, p12-14 | [passo-05-08](uat/evidencias/passo-05-08.txt), [passo-09-11](uat/evidencias/passo-09-11.txt), [passo-12-14](uat/evidencias/passo-12-14.txt) |
 
 ## Resultado
-Quase tudo foi verificado depois. **Duas partes têm verificação incompleta** (marcadas com **parcial**): a rejeição de cadastro repetido pela tela (F01-A02) e a tela do F07-A10 com uma compra feita pela rota pública.
+Quase tudo foi verificado depois. **Duas partes têm verificação incompleta** (marcadas com **parcial**): a rejeição de cadastro repetido pela tela (F01-A02) e a tela do F07-A10 com uma compra feita pela rota pública. **Atualização:** as duas foram verificadas depois, sem falha, no [teste final](uat/resultado-final.md); as marcas **parcial** abaixo descrevem a situação dos relatórios de avaliação.
 
 ## F01 (linhas 306 a 310 e 325 a 327 do relatório)
 | Parte bloqueada | Onde foi verificada |

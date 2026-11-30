@@ -22,9 +22,8 @@
 ## Revisão da pessoa responsável
 Em 2026-11-30 a pessoa responsável informou que já validou os documentos de testes e as decisões ("Os demais documentos de testes e decisoes, eu ja validei"). Isso não é a validação do produto em UAT nem o aceite final. Informou também que não há como testar em Linux nativo: a máquina disponível só tem Docker.
 
-## Pendente da pessoa responsável
-- Validar o [relatório de UAT](../testes/uat/relatorio-uat.md) e o [adendo](../testes/uat/adendo-final.md).
-- Aceite final.
+## UAT e aceite
+Validação do produto e aceite registrados em 2026-11-30: [registro](registros/2026-11-30-uat-aceite.md). Não há decisão pendente da pessoa responsável; o envio ao curso é dela.
 
 ## Observações da avaliação 13, sem efeito no veredito
-Há comentários desatualizados em `scripts/gates-lifecycle.sh` e `src/modules/partner/routes.ts`; segundo o avaliador, no script uma falha do `audit` não reprovaria o ciclo de vida. Não corrigido: mudar o script pede nova avaliação da F00. Detalhe: relatório 13, observações O1 a O4.
+Há comentários desatualizados em `scripts/gates-lifecycle.sh` e `src/modules/partner/routes.ts`; segundo o avaliador, no script uma falha do `audit` não reprovaria o ciclo de vida. Não corrigido: mudar o script pede nova avaliação da F00. Detalhe: relatório 13, observações O1 a O4. O teste final confirmou a falha do `audit` no script ([resultado final](../testes/uat/resultado-final.md)); decisão: entregar sem correção, documentado no [manual](../produto/manual.md).
