@@ -64,7 +64,7 @@ Status por feature e relatório mais recente: [estado.json](estado.json).
 - **Fases 0 a 4 fechadas:** fundação, produto (PRD revisado pelos três arquitetos), arquitetura e construção. F00 a F10 integradas à `main` por PRs. Entrega inicial da F00: registro `registros/2026-11-28-f00-implementacao.md`. Correções posteriores da F00: guardas e testes (PR #11, `registros/2026-11-30-guardas-integrada.md`) e UAT (PR #13, `registros/2026-11-30-correcao-uat.md` e `2026-11-30-uat-correcoes-integradas.md`).
 - **Fase 5:** relatório em `docs/testes/uat/relatorio-uat.md` (anterior às correções) e fluxo repetido na `main` (`docs/testes/uat/adendo-final.md`): passos 1 a 17 aprovados.
 - **Fase 6:** README, manual e cobertura entre features integrados (PR #14); F02 → F09 declarada no PRD e F09 reavaliada e aprovada.
-- **Avaliação final da F00:** a 8 reprovou por um item não verificado; a pessoa responsável autorizou nova avaliação (2026-11-30). A 9 executou essa autorização e reprovou só na verificação documental (três incoerências de documentos), corrigidas em seguida. Nova avaliação em andamento.
+- **Avaliação final da F00:** a 8 reprovou por um item não verificado; a pessoa responsável autorizou nova avaliação (2026-11-30). A 9 executou essa autorização e reprovou só na verificação documental (três incoerências de documentos), corrigidas em seguida. A 10 reprovou: um gate rápido falhou no limite de 1 s por compra (F03-A01) e há duas incoerências de documentos (`registros/2026-11-30-avaliacao-f00-10.md`); em correção, seguida de nova avaliação.
 - **Pendente da pessoa responsável:** validar o UAT (teste de aceitação, ainda não realizado), revisar `decisoes-na-ausencia.md` e dar o aceite final.
 
 ## 7. Prioridade e eficiência
