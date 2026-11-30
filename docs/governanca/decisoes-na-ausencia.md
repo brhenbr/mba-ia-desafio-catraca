@@ -12,6 +12,7 @@
 | Correção dos guardas | a sessão principal corrigiu a base de comparação do contrato; um ataque extra negado não foi repetido | [integrada](registros/2026-11-30-guardas-integrada.md) |
 | Correções do UAT | seção de exemplo só no perfil de teste; um avaliador contornou o bloqueio de `sleep` numa espera | [integradas](registros/2026-11-30-uat-correcoes-integradas.md) |
 | PRD | dependência F02 → F09 declarada depois da construção; F09 reavaliada | [dependência](registros/2026-11-30-dependencia-f09-f02.md) |
+| Latência da compra | pool de 8 conexões; com disco lento o limite de 1 s ainda pode ser excedido: aceito e documentado. Alternativa mais robusta: agrupar compras do mesmo evento (redesenho da F03) | [latência](registros/2026-11-30-latencia-gate.md) |
 | Contrato da F00 | atualizado e composto com os dois contratos de correção | [consolidado](registros/2026-11-30-contrato-f00-consolidado.md) |
 
 ## Desvios sem registro próprio

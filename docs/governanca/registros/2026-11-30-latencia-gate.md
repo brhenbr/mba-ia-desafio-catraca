@@ -114,3 +114,6 @@ Todas as execuções oficiais desta correção, seguidas, sobre o commit `7cc294
 - [x] Gates aprovados (seção 6), com a ressalva do limite da comprovação
 - [x] Artefatos no lugar certo; documentação e testes atualizados
 - [ ] Estado atual do acordo: não alterado (Governança)
+
+## Decisão da sessão principal
+Opção 1 (aceitar e documentar o limite com disco lento). As opções 3 e 4 trocam durabilidade ou verificação por tempo; a 2 exige redesenhar a F03 e reavaliá-la. Para mudar: abrir a opção 2 como nova correção. A branch passa por avaliação da F00 por instância nova antes do merge.
