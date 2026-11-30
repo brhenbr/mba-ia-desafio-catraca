@@ -40,11 +40,14 @@ Na spec da F00, a frase sobre a diferença entre os gates passou a apontar para 
 | G1 a G4, G6, G6a, G7, D1, D2, T4a | como descrito (G6: 47 casos reprovam; G6a: 8; T4a: "pending" após 30000 ms) |
 | UAT-V1 a UAT-V8 e UAT-V10 | como descrito (V10: 4 casos reprovam) |
 | Intervalos fixos de G7, D2, UAT-V8, V11 e V12 | listam o que os contratos dizem |
-| V12, V13, V15, V16, G5, V19, G8 e UAT-V9 (rápido) | gate rápido: ver abaixo |
+| V12, V13, V15, V16 e G5 (casos no log) | casos citados aprovados no único gate rápido |
+| V19, G8 e UAT-V9 (rápido) | **não aprovados nesta conferência**: ver abaixo |
 | V20, G9, UAT-V9 (completo) e V21 | **não executados** (esta tarefa permitia só um gate rápido); V20 e V21 conferidos por leitura de `catraca`, dos testes e dos scripts |
 | V22, V24, passo 18 e leitura de testes (G5, V15, T1 a T7, C1, C2, UAT-V11 e V12) | cobertos só em parte (caminhos, `CLAUDE.md`, contagens e diffs); a leitura é do avaliador |
 
-O produto atendeu todos os itens executados.
+Nos itens executados, fora o gate, o produto se comportou como o contrato descreve.
+
+**Gate rápido (uma execução, sobre `efeccd2`, com `flock`, 08:38:39Z a 08:41:04Z, carga de 1 min 3,6 antes e 5,3 depois): REPROVADO.** 806 testes: 799 passaram, 1 falhou, 6 pulados; 68 arquivos de teste, igual a `git ls-files`. A falha foi `f00-docs` (F00-A09), causada por esta branch: o README repetia a chave de parceiro no exemplo de `curl`, fora do bloco gerado. Corrigido o README (o teste não mudou). O ciclo de vida não chegou a rodar. A tarefa permitia um gate, então **ele não foi repetido**; depois da correção rodei só `f00-docs` e `f00-credentials-script`, no contêiner de testes. **Pendência:** gate rápido completo, com o ciclo de vida, antes do merge.
 
 ## Definition of Done
 - [x] Contrato completo, com mapeamento de F00-A01 a A10 e dos quatro XC

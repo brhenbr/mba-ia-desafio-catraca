@@ -51,7 +51,7 @@ Toda rota exige o cabeçalho `X-Api-Key`. Os ids vêm das respostas (`evt_...`, 
 
 ```sh
 API=http://localhost:18080
-KEY=catraca-parceiro-demo-2026
+KEY=$(grep partnerApiKey config/demo-credentials.json | cut -d'"' -f4)   # a chave da seção Credenciais
 
 curl -s -H "X-Api-Key: $KEY" "$API/api/partner/events"
 
