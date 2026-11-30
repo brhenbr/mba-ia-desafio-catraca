@@ -118,4 +118,4 @@ Todas as execuções oficiais desta correção, seguidas, sobre o commit `7cc294
 ## Decisão da sessão principal
 Opção 1 (aceitar e documentar o limite com disco lento). As opções 3 e 4 trocam durabilidade ou verificação por tempo; a 2 exige redesenhar a F03 e reavaliá-la. Para mudar: abrir a opção 2 como nova correção. A branch passa por avaliação da F00 por instância nova antes do merge.
 
-Nota (2026-11-30): depois da entrega do engenheiro, a sessão principal alterou a seção "Estado atual" do acordo; a menção de que o acordo não foi alterado se refere à entrega do engenheiro. A avaliação 11 apontou o erro das rodadas de seed neste registro e no de 28/11, corrigido em seguida.
+Nota (2026-11-30): depois da entrega do engenheiro, a sessão principal alterou a seção "Estado atual" do acordo; as frases deste registro sobre o acordo e o `estado.json` (inclusive a de que ele aponta o relatório 10 e a caixa da Definition of Done sobre o "Estado atual") descrevem o momento da entrega do engenheiro. O estado vigente está no `estado.json` e no acordo. A avaliação 11 apontou o erro das rodadas de seed neste registro e no de 28/11, corrigido em seguida.
