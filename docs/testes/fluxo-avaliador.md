@@ -30,7 +30,7 @@ get()   { curl -s -b "$1.jar" "$WEB$2"; }
 post()  { j="$1"; p="$2"; shift 2; curl -s -b "$j.jar" -c "$j.jar" -o /dev/null -w '%{http_code} -> %{redirect_url}\n' -X POST "$WEB$p" -H "Origin: $WEB" "$@"; }   # só status e destino (sucesso = 303)
 postb() { j="$1"; p="$2"; shift 2; curl -s -b "$j.jar" -c "$j.jar" -w '\nHTTP %{http_code}\n' -X POST "$WEB$p" -H "Origin: $WEB" "$@"; }   # corpo + status (422 e check-in, que responde 200 com a página)
 newevent() { post "$1" /manage/events/new --data-urlencode "name=$2" --data-urlencode "location=$3" --data-urlencode "startsAt=$4" --data-urlencode "capacity=$5" --data-urlencode "price=$6"; }   # imprime "303 -> .../manage/events/<id>"
-card()  { echo "4000000000000$1"; }                 # card 001 -> 4000000000000001
+card()  { echo "400000000000$1"; }                  # card 0001 -> 4000000000000001 (16 dígitos)
 apibuy(){ curl -s -w '\nHTTP %{http_code}\n' -X POST "$API/api/partner/events/$1/purchases" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d "{\"buyerEmail\":\"$2\",\"cardNumber\":\"$3\"}"; }
 apiev() { curl -s -H "X-Api-Key: $KEY" "$API/api/partner/events"; }
 apitk() { curl -s -w '\nHTTP %{http_code}\n' -H "X-Api-Key: $KEY" "$API/api/partner/tickets/$1"; }

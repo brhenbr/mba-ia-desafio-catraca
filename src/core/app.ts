@@ -4,6 +4,7 @@ import { OffsetClock, systemClock } from './clock.ts';
 import { randomCodeGenerator } from './codes.ts';
 import { loadConfig, type Config, type Env } from './config.ts';
 import { createDb } from './db.ts';
+import { errorHandler } from './errors.ts';
 import { partnerKeyGuard, testTokenGuard } from './guards.ts';
 import { html } from './html.ts';
 import { registerCoreInternal } from './internal.ts';
@@ -70,6 +71,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<BuiltApp> {
     instance.setNotFoundHandler(async (_req, reply) => {
       return reply.code(404).type('text/html; charset=utf-8').send(notFoundPage);
     });
+    // Antes de qualquer rota: os escopos dos módulos herdam este tratador.
+    instance.setErrorHandler(errorHandler(testProfile));
 
     if (testProfile && config.testToken) {
       instance.addHook('onRequest', testTokenGuard(config.testToken));

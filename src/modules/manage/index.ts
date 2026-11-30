@@ -57,7 +57,8 @@ const manage: Module = {
     mountGuarded(ctx, EVENT_PREFIX, eventRoutes(pages));
     ctx.app.addHook('onReady', async () => registry.seal());
 
-    api.addSection(exampleSection(api));
+    // Modelo do ponto de extensão: fora do perfil de teste não há seção nem rota de exemplo.
+    if (ctx.config.profile === 'test') api.addSection(exampleSection(api));
   },
 };
 
