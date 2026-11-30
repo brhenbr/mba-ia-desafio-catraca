@@ -1,0 +1,106 @@
+browser: chromium 159.0.8154.6 | base: http://localhost:8080 | run: mx3nvqux
+
+== J1 organizador A cria, rascunho fora da vitrine, publica
+OK    login do organizador leva a Meus eventos | http://localhost:8080/manage
+OK    campo data/hora aceita digitação por teclado (Show Navegador mx3nvqux) | value=2027-12-15T20:30
+OK    rascunho criado (Show Navegador mx3nvqux) | url=/manage/events/evt_3mcmko8wd7
+OK    rascunho não aparece na vitrine
+OK    endereço direto do rascunho não o expõe | 404 Página não encontrada O endereço procurado não existe.
+OK    publicado
+OK    publicado aparece na vitrine com preço | Show Navegador mx3nvqux 15/12/2027 20:30 Teatro Central R$ 100,00
+
+== J2 participante cria conta, compra duas vezes com 0001, esgotado
+OK    visitante que tenta comprar é levado a entrar/criar conta | /login?next=%2Fevents%2Fevt_3mcmko8wd7
+info  links "Criar conta" na página de login: /signup , /signup?next=%2Fevents%2Fevt_3mcmko8wd7
+OK    após o cadastro volta ao evento (ou segue autenticado) | /events/evt_3mcmko8wd7
+OK    compra 1: aparece pendente | pendente
+OK    compra 1: confirmada | confirmado em 3.8s (resolução da sondagem 0,5s)
+OK    compra 2: aparece pendente | pendente,confirmado
+OK    compra 2: confirmada | confirmado,confirmado em 3.3s (resolução da sondagem 0,5s)
+OK    página do evento mostra esgotado e sem formulário | Ingressos esgotados
+OK    vitrine marca esgotado | Show Navegador mx3nvqux 15/12/2027 20:30 Teatro Central R$ 100,00 Ingressos esgotados
+
+== J3 compra recusada com 0002 em outro evento
+OK    campo data/hora aceita digitação por teclado (Recusa Navegador mx3nvqux) | value=2027-12-15T20:30
+OK    rascunho criado (Recusa Navegador mx3nvqux) | url=/manage/events/evt_uw0y1s9dtk
+OK    cartão curto: mensagem visível | Cartão inválido: informe 16 dígitos
+OK    0002: aparece pendente | pendente
+OK    0002: recusado | recusado em 4.1s
+OK    recusa libera a vaga (formulário disponível)
+
+== J4 organizador A: lotação abaixo do ocupado, preço, painel, check-in duplo
+OK    redução abaixo do ocupado é recusada com mensagem | A lotação não pode ser menor que as vagas ocupadas (2)
+OK    lotação permanece 2 | 2
+OK    formulário de edição reapresenta a data digitada | 2027-12-15T20:30
+OK    preço editado para 150,00 | R$ 150,00 | pathname=/manage/events/evt_3mcmko8wd7
+OK    sem erro após editar preço
+OK    painel antes do check-in | {"confirmed":"2","pending":"0","checkins":"0","seats":"0","revenue":"R$ 200,00","refunded":"0"}
+OK    1o check-in: Entrada liberada | Entrada liberada
+OK    2o check-in: Ingresso já utilizado | Ingresso já utilizado
+OK    painel após check-in | {"confirmed":"2","pending":"0","checkins":"1","seats":"0","revenue":"R$ 200,00","refunded":"0"}
+OK    participante vê o preço novo na página do evento
+OK    valor pago das compras antigas não muda
+
+== J5 organizador B e participante sem acesso à gestão
+OK    lista do B não traz eventos do A
+OK    B no endereço da gestão do A: não encontrada | 404 Página não encontrada O endereço procurado não existe.
+OK    participante não vê a gestão do evento | 404 Página não encontrada O endereço procurado não existe.
+OK    participante não vê Meus eventos | 404 /manage Página não encontrada O endereço procurado não existe.
+
+== J6 cancelamento, estorno, vitrine e check-in
+OK    estado cancelado | diálogos de confirmação: 0
+OK    painel após cancelar | {"confirmed":"0","pending":"0","checkins":"0","seats":"0","revenue":"R$ 0,00","refunded":"2"}
+OK    check-in avisa Evento cancelado e não oferece o campo | Evento cancelado
+OK    sem formulário de edição
+OK    participante vê os dois estornados | estornado,estornado
+OK    evento sai da vitrine
+OK    endereço direto do cancelado não vende | 404 Página não encontrada O endereço procurado não existe.
+
+== J7 largura de celular (360x740, toque)
+OK    celular sem rolagem horizontal: vitrine | {"scroll":360,"layout":360,"scale":1,"wide":[],"minTarget":17}
+OK    celular sem rolagem horizontal: login | {"scroll":360,"layout":360,"scale":1,"wide":[],"minTarget":17}
+OK    senha errada: mensagem visível | E-mail ou senha incorretos
+OK    celular sem rolagem horizontal: login-erro | {"scroll":360,"layout":360,"scale":1,"wide":[],"minTarget":17}
+OK    celular sem rolagem horizontal: evento | {"scroll":360,"layout":360,"scale":1,"wide":[],"minTarget":17}
+OK    celular sem rolagem horizontal: meus-ingressos | {"scroll":360,"layout":360,"scale":1,"wide":[],"minTarget":17}
+OK    celular sem rolagem horizontal: meus-eventos | {"scroll":360,"layout":360,"scale":1,"wide":[],"minTarget":17}
+OK    celular sem rolagem horizontal: criar-evento | {"scroll":360,"layout":360,"scale":1,"wide":[],"minTarget":17}
+OK    celular: campo de data/hora dentro da tela | {"x":49.328125,"y":200.875,"width":169.328125,"height":24}
+OK    celular sem rolagem horizontal: gestao-publicado | {"scroll":360,"layout":360,"scale":1,"wide":[],"minTarget":17}
+OK    celular sem rolagem horizontal: gestao-cancelado | {"scroll":360,"layout":360,"scale":1,"wide":[],"minTarget":17}
+
+== J8 seletor de data/hora com o mouse e envio sem data
+OK    sem data: mensagem visível | A data deve ser futura
+OK    sem data: campos digitados são mantidos
+info  largura do campo de data/hora: 159px; captura seletor-data-aberto.png
+
+== requisições por host (vistas pelo Playwright nas páginas)
+localhost:8080: 112
+OK    nenhuma requisição das páginas para outro host | localhost:8080
+
+== respostas HTTP >= 400
+participante 404 GET /events/evt_3mcmko8wd7
+participante 422 POST /events/evt_uw0y1s9dtk/purchase
+orgA 422 POST /manage/events/evt_3mcmko8wd7/eventedit
+orgB 404 GET /manage/events/evt_3mcmko8wd7
+participante 404 GET /manage/events/evt_3mcmko8wd7
+participante 404 GET /manage
+participante 404 GET /events/evt_3mcmko8wd7
+celular 422 POST /login
+orgA 422 POST /manage/events/new
+
+== requisições com falha
+(nenhuma)
+
+== console (9)
+participante [error] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8080/events/evt_3mcmko8wd7
+participante [error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity) @ http://localhost:8080/events/evt_uw0y1s9dtk/purchase
+orgA [error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity) @ http://localhost:8080/manage/events/evt_3mcmko8wd7/eventedit
+orgB [error] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8080/manage/events/evt_3mcmko8wd7
+participante [error] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8080/manage/events/evt_3mcmko8wd7
+participante [error] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8080/manage
+participante [error] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8080/events/evt_3mcmko8wd7
+celular [error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity) @ http://localhost:8080/login
+orgA [error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity) @ http://localhost:8080/manage/events/new
+
+falhas de verificação: 0; capturas numeradas: 31

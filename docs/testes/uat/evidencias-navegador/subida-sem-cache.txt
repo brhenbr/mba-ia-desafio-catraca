@@ -1,0 +1,51 @@
+# Trecho do log de: docker compose -p catraca-nav build --no-cache --pull --progress=plain app
+# Medido por date +%s: build 92 s (rc=0); ./catraca up em seguida 24 s (rc=0); total 116 s.
+#1 [internal] load local bake definitions
+#1 DONE 0.0s
+#2 [internal] load build definition from Dockerfile
+#2 DONE 0.2s
+#3 [internal] load metadata for docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+#4 [auth] library/node:pull token for registry-1.docker.io
+#4 DONE 0.0s
+#3 [internal] load metadata for docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+#3 DONE 1.7s
+#5 [internal] load .dockerignore
+#5 DONE 0.8s
+#6 [internal] load build context
+#6 DONE 0.0s
+#7 [1/7] FROM docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+#7 CACHED
+#6 [internal] load build context
+#6 DONE 0.7s
+#8 [2/7] RUN apt-get update  && apt-get install -y --no-install-recommends git ca-certificates  && rm -rf /var/lib/apt/lists/*
+#8 10.50 0 upgraded, 26 newly installed, 0 to remove and 6 not upgraded.
+#8 DONE 37.0s
+#9 [3/7] WORKDIR /app
+#9 DONE 0.1s
+#10 [4/7] COPY package.json package-lock.json ./
+#10 DONE 0.1s
+#11 [5/7] RUN npm ci --no-audit --no-fund
+#11 23.82 added 102 packages in 22s
+#11 DONE 25.2s
+#12 [6/7] COPY . .
+#12 DONE 0.4s
+#13 [7/7] RUN chmod +x scripts/*.sh
+#13 DONE 0.5s
+#14 DONE 24.2s
+#15 DONE 0.1s
+
+# Saida de ./catraca up (primeira subida), linhas finais
+ Container catraca-nav-db-1 Waiting 
+ Container catraca-nav-db-1 Healthy 
+ Container catraca-nav-app-1 Healthy 
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+sondagem aprovada (perfil default)
+Catraca no ar (perfil default):
+  WEB e API: http://localhost:18500
+  Credenciais e chave de parceiro: README.md

@@ -1,0 +1,7 @@
+browser: chromium 159.0.8154.6
+desktop-1280x800 resposta do check-in: topo=728px base=746px tela=800px scrollY=0 => na primeira tela | "Ingresso inválido para este evento"
+desktop-1280x800 recusa de edição: topo=815px base=833px tela=800px scrollY=0 => FORA da tela | "Lotação deve ser um inteiro de 1 ou mais"
+celular-360x740 resposta do check-in: topo=765px base=783px tela=740px scrollY=0 => FORA da tela | "Ingresso inválido para este evento"
+celular-360x740 recusa de edição: topo=873px base=891px tela=740px scrollY=0 => FORA da tela | "Lotação deve ser um inteiro de 1 ou mais"
+cadastro pelo link do cabeçalho: evento de origem=/events/evt_uw0y1s9dtk destino=/
+formulário de criação menciona fuso: false

@@ -1,0 +1,9 @@
+# Navegador: container descartavel, sem --privileged, sem socket do Docker, sem override do compose.
+# Imagem (ja presente na maquina):
+mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+
+# Dependencia, instalada fora do repositorio:
+docker run --rm --user <uid>:<gid> -e HOME=/tmp -v <fora-do-repo>/pw:/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npm install --no-audit --no-fund --save-exact playwright@1.65.1
+
+# Execucao (trocar journeys.mjs por probe.mjs para a sonda):
+docker run --rm --init --name catraca-nav-browser --network container:catraca-nav-app-1 --user <uid>:<gid> -e HOME=/tmp -e BASE_URL=http://localhost:8080 -v <fora-do-repo>/pw:/work -v <fora-do-repo>/nav-capturas:/shots -w /work mcr.microsoft.com/playwright:v1.65.1-noble node journeys.mjs
