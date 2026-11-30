@@ -9,7 +9,7 @@ O PRD fixa prazos medidos do instante em que o cliente recebe a resposta: 5 s, 3
 | Prazo | Orçamento |
 |---|---|
 | Compra confirmada em até 5 s (cartão 0001) | Atraso do gateway <= 4,0 s (ADR 0004) + laço <= 0,25 s + commit e resposta HTTP < 0,25 s = cerca de 4,5 s, com 0,5 s de folga |
-| Compra respondida em menos de 1 s | Sem espera do gateway; uma transação curta; 30 compras no mesmo evento serializam em ms; pool de 20 conexões |
+| Compra respondida em menos de 1 s | Sem espera do gateway; uma transação curta; 30 compras no mesmo evento serializam, cada uma esperando a gravação em disco das anteriores; pool de 8 conexões (ADR 0002) |
 | Ainda `pending` aos 30 s (0003 e 0004) | Atraso >= 32 s |
 | Resolvido até 45 s | Atraso <= 38 s + 0,25 s + folga de reinício |
 | Cancelamento em até 10 s | A resposta de cancelar só sai depois do commit que já estornou e cancelou os ingressos (ADR 0003). Efeito em milissegundos; **10 s é teto, não meta** |

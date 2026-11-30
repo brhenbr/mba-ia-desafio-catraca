@@ -150,7 +150,7 @@ Consequências verificadas:
 - O `INSERT` em `tickets` toma `FOR KEY SHARE` na linha do evento (por causa da FK). A compra já a tem em `FOR UPDATE`, então não conflita consigo mesma; `UPDATE` de status em `tickets` não altera colunas de chave e não toca a linha do evento.
 - `ON CONFLICT (code)` espera a transação concorrente que inseriu o mesmo código; essa transação só trava o **seu** evento e nunca espera pelo evento de quem espera, logo não há ciclo (ver integridade-concorrencia.md, C9).
 - Erros esperados do banco, que a aplicação trata sem repetir em silêncio: `55P03` (`lock_timeout`) e `57014` (`statement_timeout`) viram falha controlada (resposta 503 ou mensagem genérica); `40P01` (deadlock) **nunca deve ocorrer** e é contado como falha de teste.
-- Pools: o pool principal (HTTP) tem 20 conexões (ADR 0002); os laços de fundo usam pool próprio de 2, para que uma rajada de compras esperando a trava não deixe o laço de resolução sem conexão (F04, janela de 0,5 s do ADR 0012).
+- Pools: o pool principal (HTTP) tem 8 conexões (ADR 0002); os laços de fundo usam pool próprio de 2, para que uma rajada de compras esperando a trava não deixe o laço de resolução sem conexão (F04, janela de 0,5 s do ADR 0012).
 
 ## 4. Operações de referência (SQL por caso)
 Os parâmetros `$n` vêm do contrato; a ordem dos passos é obrigatória.

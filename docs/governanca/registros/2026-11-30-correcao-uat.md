@@ -35,7 +35,7 @@ Só um caso de teste (`f05-sections`, "um buildApp sem o módulo novo..."), que 
 - [x] Testes novos falham em `8cf61fa` (4 casos) e passam com a correção
 - [x] Gates rápido e completo aprovados (resultado abaixo)
 - [x] Contratos atualizados no mesmo ramo
-- [ ] Estado atual do acordo: a atualizar na integração
+- [ ] Estado atual do acordo: a atualizar na integração (feito depois: ver o [registro da integração](2026-11-30-uat-correcoes-integradas.md) e o acordo)
 
 ## Gates
 Todas as execuções desta correção, com `flock`, no projeto `catraca-f00-gate` (porta 18110); nenhuma falhou nem foi repetida.
@@ -45,7 +45,7 @@ Todas as execuções desta correção, com `flock`, no projeto `catraca-f00-gate
 | rápido | código de `e92bc60`, com `contratos.md` ainda sem commit | 806 executados, 800 passaram, 0 falhas (6 pulados) | 226 s de 300 s | 2,7 e 6,6 |
 | completo | `08504a9` | 806 de 806 | 430 s de 1500 s | 3,5 e 6,7 |
 
-Os 7 testes a mais que os 799 do UAT são os novos; o caso real no processo (o mais caro) leva cerca de 6 s, em paralelo com os outros arquivos. Os commits posteriores a `08504a9` só mudam este registro.
+Os 7 testes a mais que os 799 do UAT são os novos; o caso real no processo (o mais caro) leva cerca de 6 s, em paralelo com os outros arquivos. Quando esta tabela foi escrita, os commits posteriores a `08504a9` só mudavam este registro; depois veio `4096932` (nota ao fim).
 
 Também rodei, no modo padrão e no de teste, os blocos V1 a V8 do contrato como escritos (V1 com a trava real). A primeira passada acusou `vaza=1` em duas páginas por um filtro do próprio contrato, que casava com o link `/my-tickets`; corrigido o filtro, a segunda passada deu o esperado. Isso não substitui a avaliação.
 

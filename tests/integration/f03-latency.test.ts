@@ -25,6 +25,8 @@ describe('R06: resposta da compra', () => {
       expect(rejected(results)).toEqual([]);
       const timed = fulfilled(results);
       expect(timed).toHaveLength(30);
+      // Antes das asserções, para o máximo aparecer também quando o limite estoura.
+      console.log(`F03-A01: máximo ${Math.round(Math.max(...timed.map((t) => t.ms)))} ms em 30 compras`);
       for (const { ms, result } of timed) {
         expect(ms).toBeLessThan(1_000);
         expect(result).toMatchObject({ ok: true, value: { status: 'pending' } });
@@ -32,7 +34,6 @@ describe('R06: resposta da compra', () => {
       expect(await directOccupied(app.db, event.id)).toBe(30);
       expect(await auditViolations(app.db)).toEqual({});
       expect(await databaseDeadlocks(app.db), 'nenhum 40P01 no banco do teste').toBe(0);
-      console.log(`F03-A01: máximo ${Math.round(Math.max(...timed.map((t) => t.ms)))} ms em 30 compras`);
     } finally {
       await app.close();
     }
