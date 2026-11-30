@@ -88,15 +88,29 @@ A correção tira a parte de produto (cerca de metade do tempo com disco normal)
 **Conferido sem erro:** links relativos, âncoras e caminhos citados nos documentos da seção 4, no `contratos.md`, no `AGENTS.md`, no README e no acordo (script, 0 problemas); os commits citados nos três contratos e nos registros existem e são ancestrais do `HEAD`; os diffs de `da6082e bd514ad` (cinco arquivos em `src`; em `catraca`, só a conferência do daemon) e de `8cf61fa 4413319` (arquivos de `src`, testes antigos alterados e uma linha do roteiro) batem com G7, D2, V8, V11 e V12; `estado.json` aponta o relatório 10, que avaliou `13c1f81`. Não reexecutei os comandos de comportamento dos contratos: isso é do avaliador.
 
 ## 6. Gates
-A preencher.
+Todas as execuções oficiais desta correção, seguidas, sobre o commit `7cc2949` com a árvore limpa, sob `flock /tmp/catraca-gates.lock`, projeto `catraca-f00-gate` (porta 18110), sem outra carga minha. Nenhuma falhou nem foi repetida. Saídas: `/home/bruno/avaliacao/gate-dev-tools/gate-<execução>.log`.
+
+| Execução | Testes | Duração e teto | Carga de 1 min, início e fim | Maior compra (F03-A01) | C14, maior espera por trava |
+|---|---|---|---|---|---|
+| rápido 1 | 807: 801 passaram, 6 pulados | 250 s de 300 s | 1,43 e 5,87 | 371 ms | 186 ms |
+| rápido 2 | idem | 231 s de 300 s | 5,87 e 7,54 | 291 ms | 101 ms |
+| rápido 3 | idem | 244 s de 300 s | 7,54 e 5,70 | 323 ms | 94 ms |
+| rápido 4 | idem | 236 s de 300 s | 5,70 e 5,51 | 396 ms | 93 ms |
+| rápido 5 | idem | 233 s de 300 s | 5,51 e 6,04 | 392 ms | 56 ms |
+| completo | 807 de 807 | 461 s de 1500 s | 6,04 e 6,34 | 402 ms | 195 ms |
+
+**Limite desta comprovação:** o C14 mostra esperas de 56 a 195 ms, contra 111 a 2881 ms vistas antes: o disco esteve bem nas seis execuções. Elas mostram a folga com disco normal (máximo de 291 a 402 ms; antes, quando passava, cerca de 450 a 900 ms) e **não** mostram o comportamento com disco lento (seção 4).
+
+**Outras execuções, de diagnóstico** (não são o gate): as da seção 2; mais uma suíte parcial com a correção (`tsc`, `f00-pool`, `f03-latency`, `f03-concurrency`, `f03-mutation` e `f03-timing`: aprovada, F03-A01 em 390 ms). Na suíte completa de diagnóstico 3, com o produto sem alteração e o disco lento, além do F03-A01 reprovou um caso de `f06-realtime` (recusado em até 5 s: ainda "pendente"). Não o investiguei; está nas pendências.
 
 ## Pendências
 - Avaliação independente da F00 por instância nova.
 - Decidir a seção 4.
+- `f06-realtime`: uma reprovação no diagnóstico com disco lento (seção 6), sem causa investigada.
 - Acordo ("Estado atual") e `estado.json`: não alterados.
 - Comentários de código desatualizados, apontados pela avaliação 10 e não alterados: passo 8 de `scripts/gates-lifecycle.sh` (auditoria "pendente até F03") e `src/modules/partner/routes.ts` ("o guarda do núcleo olha a URL crua").
 
 ## Definition of Done
-- [ ] Gates aprovados (seção 6)
+- [x] Gates aprovados (seção 6), com a ressalva do limite da comprovação
 - [x] Artefatos no lugar certo; documentação e testes atualizados
 - [ ] Estado atual do acordo: não alterado (Governança)
