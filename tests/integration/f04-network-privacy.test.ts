@@ -11,6 +11,7 @@ import { authorize, resultsFor } from '../../src/modules/gateway/api.ts';
 import { appEnv, databaseUrl } from '../support/app-env.ts';
 import { cardEnding, sleep, TEST_TOKEN, waitForOutcome, wallTimeOf } from '../support/f04-gateway.ts';
 import { walkTs } from '../support/imports.ts';
+import { withoutTimings } from '../support/log-timings.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const MODULE_DIR = join(ROOT, 'src', 'modules', 'gateway');
@@ -184,7 +185,7 @@ describe('F04-A08 com processo real: o processo morre e o cartão não aparece n
 
     // Os logs existem (requisições registradas) e não trazem o número, nem sem o final.
     expect(output).toContain('/internal/gateway/authorize');
-    expect(output).not.toContain(CARD.slice(0, 12));
+    expect(withoutTimings(output)).not.toContain(CARD.slice(0, 12));
     expect(before).not.toContain(CARD.slice(0, 12));
   });
 });

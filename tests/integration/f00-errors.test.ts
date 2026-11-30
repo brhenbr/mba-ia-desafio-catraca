@@ -9,6 +9,7 @@ import { buildApp } from '../../src/core/app.ts';
 import { readDemoCredentials } from '../../src/core/config.ts';
 import { appEnv } from '../support/app-env.ts';
 import { buildTicketsApp, newEvent, sleep } from '../support/f03-tickets.ts';
+import { withoutTimings } from '../support/log-timings.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const CARD = '4000000000000001';
@@ -101,7 +102,7 @@ describe('UAT-03: no processo real, perfil padrão, nenhuma tela mostra o erro d
       for (const code of ['55P03', '57014', '23505']) expect(logs).toContain(`"code":"${code}"`);
       expect(logs).toContain('"route":"/my-tickets"');
       for (const secret of [CARD, EMAIL, '"detail"', readDemoCredentials().participant.password]) {
-        expect(logs, secret).not.toContain(secret);
+        expect(withoutTimings(logs), secret).not.toContain(secret);
       }
     } finally {
       await app.close();

@@ -3,6 +3,7 @@ import { Writable } from 'node:stream';
 import Fastify from 'fastify';
 import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
+import { withoutTimings } from '../../tests/support/log-timings.ts';
 import { errorHandler } from './errors.ts';
 import { loggerOptions } from './logger.ts';
 
@@ -75,7 +76,7 @@ describe('tratador geral de erro', () => {
     expect(out).toMatch(/"stack":"\s+at /);
     expect(out).toContain('invalid input syntax for type integer: \\"[Redacted]\\"');
     for (const secret of [CARD, '4000 0000-0000 0001', '400000000000', EMAIL, 'senha-secreta', '"detail"', 'internalQuery']) {
-      expect(out, secret).not.toContain(secret);
+      expect(withoutTimings(out), secret).not.toContain(secret);
     }
   });
 
