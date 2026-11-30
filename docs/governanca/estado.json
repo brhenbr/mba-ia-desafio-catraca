@@ -86,18 +86,18 @@
       "nome": "Check-in",
       "wave": 3,
       "dependencias": ["F02", "F03", "F05"],
-      "status": "pendente",
-      "branch": null,
-      "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "status": "concluida",
+      "branch": "feat/f08-checkin",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F08/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "b9eb8f7"
     },
     {
       "id": "F09",
       "nome": "Painel",
       "wave": 3,
       "dependencias": ["F03", "F05"],
-      "status": "pendente",
-      "branch": null,
+      "status": "em_implementacao",
+      "branch": "feat/f09-painel",
       "relatorio_avaliacao": null,
       "commit_avaliado": null
     },
@@ -106,10 +106,10 @@
       "nome": "Edição de evento (interface)",
       "wave": 3,
       "dependencias": ["F02", "F03", "F05"],
-      "status": "pendente",
-      "branch": null,
-      "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "status": "concluida",
+      "branch": "feat/f10-edicao",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F10/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "41ff230"
     }
   ]
 }
