@@ -322,6 +322,10 @@ F02: `updateEvent`, `getOwnedEvent`; F03: `seatsFor` (só para exibir ocupadas);
 ## 12. Superfície de teste do núcleo (perfil `test`, ADR 0005 itens 7 a 11)
 Todas as rotas `/internal/*` exigem `X-Test-Token` (ausente ou inválido: 401). No modo padrão não existem: respondem a **mesma** página `core/not-found` de qualquer rota desconhecida (status e corpo idênticos; o gate compara).
 
+A igualdade vale para a requisição que passa pela checagem de Origin (§1): GET, HEAD ou método que altera estado com o `Origin` do produto. Essa checagem vem antes da 404 e isenta o prefixo `/internal`. Por isso, **sem** `Origin`, um POST, PUT, PATCH ou DELETE recebe a 404 acima em qualquer caminho de `/internal/*` (o mesmo, quer a rota exista ou não no perfil de teste) e **403** em outra rota desconhecida.
+
+Limite conhecido: no perfil de teste, parâmetro de caminho com mais de 100 caracteres numa rota paramétrica (ex.: `/internal/events/<id longo>`) recebe `414` do roteador **antes** das guardas, mesmo sem token; nenhum manipulador roda.
+
 | Rota | Dono | Corpo / resposta |
 |---|---|---|
 | `GET /internal/clock` | core | `{ offsetMs, now }` (`now` = hora da porta `Clock`) |

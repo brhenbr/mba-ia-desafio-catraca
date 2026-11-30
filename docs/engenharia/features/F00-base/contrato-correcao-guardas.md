@@ -14,7 +14,7 @@ A base de comparação é o commit `abf78d0` da `main` (já incluído na branch,
 
 **Regra de segurança:** nenhuma forma de escrever a URL que o roteador aceite alcança rota de `/api/partner` sem chave nem de `/internal` sem `X-Test-Token`. As rotas de parceiro recusam o prefixo não canônico mesmo com a chave.
 
-**Regra para B, C e D:** nenhum limite do PRD nem verificação foi retirado ou afrouxado, salvo as duas folgas de espera declaradas em T4 e T3.
+**Regra para B, C e D:** nenhum limite do PRD foi afrouxado. Nos testes antigos, as verificações mudaram **somente** como declarado em "Mudanças de verificação nos testes antigos"; outra mudança que o diff mostrar é falha.
 
 ## Pré-requisitos
 Docker (Compose v2), Git e `curl`; raiz do repositório no commit informado. `WEB=http://localhost:18080` (ou a porta de `CATRACA_PORT`); `KEY=catraca-parceiro-demo-2026` (README); token do perfil de teste: `catraca-test-token`. `CATRACA_PROJECT`, `CATRACA_GATE_PROJECT` e `CATRACA_GATE_PORT` isolam execuções paralelas. O `curl` precisa mandar o alvo como escrito: `--request-target` para a forma absoluta, `--path-as-is` nas demais. Código de status: `curl -s -o /dev/null -w '%{http_code}\n' ...`. Medições de tempo (G8, T1, T2) pedem a máquina sem outra carga; informe a carga de cada execução.
@@ -26,10 +26,11 @@ Docker (Compose v2), Git e `curl`; raiz do repositório no commit informado. `WE
 | G1a | **com a chave certa**: os três alvos do G1 com `-H "X-Api-Key: $KEY"`; e `curl -X POST --path-as-is -H "X-Api-Key: $KEY" -H "Origin: $WEB" -H 'Content-Type: application/json' -d '{"buyerEmail":"a@example.com","cardNumber":"4000000000000001"}' $WEB/api/%70artner/events/evt_naoexiste0/purchases`, repetido sem o `Origin` | `401` `{"error":"unauthorized"}` em todos |
 | G1b | forma canônica com a chave certa: `$WEB/api/partner/events` e `$WEB/api/partner/tickets/tkt_naoexiste0`; sem chave, as mesmas | com chave: `200` e `404` `ticket_not_found`; sem chave: `401` |
 | G2 | com `./catraca up --test`, sem token: `$WEB/%69nternal/clock`, `--request-target http://x/internal/clock` e `$WEB/%69nternal/accounts/counts` | `401` nos três; com `-H 'X-Test-Token: catraca-test-token'`: `200`; com token errado: `401` |
-| G3 | com `./catraca up`: `curl -i --path-as-is $WEB/%69nternal/clock`, a forma absoluta e `$WEB/rota-inexistente`, em GET e em `-X POST` sem `Origin` | todos `404` com corpo idêntico ao da rota inexistente |
+| G3 | com `./catraca up`. Alvos de `/internal`: `curl -i --path-as-is $WEB/%69nternal/clock`, o mesmo com `$WEB/internal/clock` e `$WEB/internal/nao-existe`, e `curl -i --request-target http://x/internal/clock $WEB/`. Alvos comuns: `$WEB/rota-inexistente` e `$WEB/outra/rota`. Cada um em GET, em `-X POST -H "Origin: $WEB"` e em `-X POST` sem `Origin`. Referência: o corpo do GET de `/rota-inexistente` | contratos §12 e §1. Em GET e em POST com `Origin`, **todos** os alvos: `404` com o corpo de referência. Em POST sem `Origin`: os alvos de `/internal`, `404` com o mesmo corpo (`clock`, que existe no perfil de teste, igual a `nao-existe`); os alvos comuns, `403` com a página "Origem não permitida" (a checagem de Origin vem antes da 404 e só isenta `/api/partner` e `/internal`; a base já era assim) |
 | G4 | com `./catraca up`, sem cookie: `curl -si --request-target http://outro.example/manage $WEB/` e `curl -si --path-as-is $WEB/%6Danage` | `303` para `/login?next=%2Fmanage` |
 | G5 | `./catraca gates` e procurar `f00-guards-bypass` e `f07-` na saída | todos aprovados. Leia `f00-guards-bypass.test.ts`: HTTP real; rota de parceiro de exemplo (sem o hook da F07) por formas alternativas negada sem chave; formas parecidas que não alcançam a rota; caminho sem rota; rota curinga `/*`; isenção de sessão só pela rota casada; união com as rotas reais; `isPartnerPath` usado só para recusar |
 | G6 | prova de que o teste detecta a falha: em um clone descartável, `git checkout ec0eb3d -- src/core/guards.ts src/core/app.ts src/modules/accounts/session-plugin.ts src/modules/manage/guard.ts` e rodar `docker compose -p <projeto> --profile tests run --rm --build tests sh -c 'npx vitest run tests/integration/f00-guards-bypass.test.ts'`; depois descartar o clone e rodar `docker compose -p <projeto> --profile tests down` | o arquivo reprova (dezenas de casos, entre eles `/api/%70artner/events`, `/%61pi/partner/events`, `http://x/api/partner/events` e `/%69nternal/clock`) |
+| G6a | o teste distingue "só a rota casada" de "rota ou caminho": em um clone descartável do commit avaliado, fazer `isExempt` (`src/core/request-scope.ts`) devolver verdadeiro se a rota casada **ou** `requestPath` estiver sob o prefixo, e rodar o arquivo como no G6 | reprovam os 8 casos `POST ... sem Origin: 403, e a rota não executa` do bloco "caminho sob o prefixo não isenta rota casada fora dele" (rotas `/*` e `/:area/:segundo/livre`) |
 | G7 | `git grep -nE "raw\.url\|req\.url\|request\.url" -- src`; `git grep -n isPartnerPath -- src`; `git diff --name-only abf78d0 HEAD -- src` | URL crua lida só em `src/core/request-scope.ts` e em `isPartnerPath` (`src/core/guards.ts`; a outra ocorrência é comentário); `isPartnerPath` usado só em `src/modules/partner/routes.ts`, na recusa com `401`; o diff lista só `core/app.ts`, `core/guards.ts`, `core/request-scope.ts`, `accounts/session-plugin.ts` e `manage/guard.ts` |
 
 ## B. Testes sensíveis à carga
@@ -38,14 +39,33 @@ Revise `git diff abf78d0 HEAD -- tests vitest.config.ts` e confira, nos testes e
 | Item | Onde | O que tem de continuar verificado |
 |---|---|---|
 | T1 | `vitest.config.ts` | grupo `isolado` (`f03-latency`, `f03-soak`) roda um por vez, depois do grupo `suite`, nos dois níveis. Nenhum arquivo fica de fora: `Test Files` (aprovados mais pulados) é igual a `git ls-files 'src/*.test.ts' 'tests/*.test.ts' \| wc -l` |
-| T2 | `f03-latency.test.ts` (veio de `f03-concurrency`) | F03-A01 do PRD: rajada de 30 com cartão 0003, **cada** resposta em menos de 1000 ms e `pending`; 30 ocupadas por contagem direta; auditorias limpas. A saída imprime o máximo observado |
-| T3 | `f03-concurrency.test.ts` (F03-A08, C12) e `tests/support/f03-ledger.ts` | fase 1: 50 compras sem recusa possível, exatamente 5 aceitas e 45 `sold_out`. Fase 2: as 5 passam a recusar em 600 ms (rápido) ou 2000 ms (completo) e as compras seguem até passar 3 vezes esse tempo **e** haver revenda. Amostra a cada 100 ms, leitura única e conexão própria, máximo 5 e densidade mínima; razão por gatilho: em toda inserção ocupadas <= 5, nenhuma vaga reaberta antes do `due_at`, toda venda além da 5ª precedida de recusas; contagem final igual. Folgas, fora de critério do PRD: espera pelo `declined` de 5,6 s para 30 s e teto do caso em 90 s |
-| T4 | `f03-domain.test.ts`, "erro em um lote" | uma única passada com o app desligado resolve os lotes seguintes e relança o erro; religado, o laço de fundo falha e volta a tentar (3 falhas contadas por sequência); sem o gatilho, recupera. Folga, fora de critério do PRD: espera da recuperação de 3 s para 30 s |
+| T2 | `f03-latency.test.ts` (veio de `f03-concurrency`) | F03-A01 do PRD: rajada de 30 com cartão 0003, nenhuma chamada rejeitada, **cada** resposta em menos de 1000 ms e `pending`; 30 ocupadas por contagem direta; auditorias limpas; zero deadlock no banco do teste. A saída imprime o máximo observado |
+| T3 | `f03-concurrency.test.ts` (F03-A08, C12) e `tests/support/f03-ledger.ts` | fase 1: 50 compras sem recusa possível, exatamente 5 aceitas e 45 `sold_out`. Fase 2: as 5 passam a recusar em 600 ms (rápido) ou 2000 ms (completo) e as compras seguem até passar 3 vezes esse tempo **e** haver revenda. Amostra a cada 100 ms, leitura única e conexão própria, máximo 5 e densidade mínima; razão por gatilho: em toda inserção ocupadas <= 5, nenhuma vaga reaberta antes do `due_at`, toda venda além da 5ª precedida de recusas; contagem final igual |
+| T4 | `f03-domain.test.ts`, "erro em um lote" | uma única passada com o app desligado resolve os lotes seguintes e relança o erro; religado, o laço de fundo falha e volta a tentar (3 falhas contadas por sequência); o gatilho é removido e **o mesmo laço**, no ar durante as falhas, resolve o ingresso: entre as falhas e a conferência não há `restart` nem chamada a `resolvePending`. O `finally` só limpa |
+| T4a | o teste detecta laço que não se recupera: em um clone descartável do commit avaliado, em `src/core/background.ts`, contar em cada tarefa as falhas (no `.catch`) e não executar mais depois da 2ª (condição `failures >= 2` junto de `running \|\| this.stopped`); rodar `docker compose -p <projeto> --profile tests run --rm --build tests sh -c "npx vitest run tests/integration/f03-domain.test.ts -t 'erro em um lote'"`; descartar o clone | reprova na recuperação: ingresso `"pending" após 30000 ms, esperado "confirmed"` |
 | T5 | `f03-mutation.test.ts`, C4 e C2 | em vez de atraso, barreira: a leitura mutante (sem `FOR UPDATE`) avisa que leu e só segue quando liberada. Mesmas asserções: 5 ocupadas em lotação 4 (A1); pendente em evento cancelado (A2) |
-| T6 | `f04-default-profile` (F04-A06), `f04-gateway` ("ADR 0004") e `tests/support/f04-due.ts` | "não entrega antes do `due_at`": só conta a rodada em que, **depois** da consulta, o relógio do banco ainda está antes do prazo, e então o resultado tem de ser vazio. F04-A06 exige 5 (rápido) ou 20 (completo) rodadas conclusivas por final, em no máximo 3 vezes isso, com as mesmas faixas de atraso. ADR 0004: `due_at - now() >= 600 + atraso - 10`, vazio antes e `approved` depois, na mesma transação, até 10 tentativas |
+| T6 | `f04-default-profile` (F04-A06), `f04-gateway` ("ADR 0004") e `tests/support/f04-due.ts` | "não entrega antes do `due_at`": só conta a rodada em que, **depois** da consulta, o relógio do banco ainda está antes do prazo, e então o resultado tem de ser vazio. F04-A06 exige 5 (rápido) ou 20 (completo) rodadas conclusivas por final, em no máximo 3 vezes isso, com as mesmas faixas de atraso. ADR 0004: final 0003 (300 ms), `due_at - now() >= 600 + atraso - 10`, vazio antes e `approved` depois, na mesma transação, até 10 tentativas |
 | T7 | `f03-soak.test.ts` (C14) | mesmas asserções e durações (30 s e 120 s): zero erro (inclusive `55P03`), zero deadlock, auditorias a cada segundo. O acréscimo é só diagnóstico impresso |
 
 O grupo isolado separa o teste dos outros arquivos, não do resto do host.
+
+### Mudanças de verificação nos testes antigos
+Em relação a `abf78d0`. Nenhum arquivo de teste foi apagado; um caso (F03-A01) mudou de arquivo.
+
+| Teste | Antes | Agora |
+|---|---|---|
+| F03-A01 e C14 | rodavam ao mesmo tempo que outros arquivos | rodam isolados, com menos disputa |
+| F03-A01 | app compartilhada do arquivo; repetia chamada com estouro de prazo "impossível" (salto de relógio); auditorias após o caso e zero deadlock ao fim do arquivo | app e banco próprios; sem essa repetição (mais rígido); auditorias e zero deadlock mantidos; acrescenta contagem direta |
+| F03-A08 e C12 | recusas já podiam ocorrer durante a rajada inicial de 50 | a rajada inicial não tem recusa possível (vencimento em 60 s); compra x liberação acontece só na fase 2, que é exigida. Acrescenta os 45 `sold_out` e o razão por gatilho |
+| F03-A08 e C12, **folgas** (fora de critério do PRD) | espera de cada `declined`: atraso + 5 s (5,6 s no rápido, 7 s no completo); teto do caso 60 s | 30 s; teto 90 s. Limite novo de 45 s no laço da fase 2 |
+| "erro em um lote" | passadas repetidas, por até 5 s, concorrendo com o laço de fundo; conferia a mensagem do primeiro erro | uma só passada com o app desligado, que tem de relançar o erro. A passada manual concorrente com o laço deixou de ser exercitada |
+| "erro em um lote", **folga** (fora de critério do PRD) | espera da recuperação: 3 s | 30 s |
+| `f03-mutation` C4 e C2 | janela aberta por atraso | barreira; mesmas asserções |
+| F04-A06 | toda rodada exigia resultado vazio, consultado depois das outras conferências | consulta logo após autorizar; só rodada conclusiva conta, no mesmo número (T6) |
+| "ADR 0004" | final 0001 (100 ms): limite 690 ms, espera de 200 ms, uma tentativa | final 0003 (300 ms): limite 890 ms (mesma fórmula), espera de 400 ms, consulta antecipada conclusiva em até 10 tentativas |
+| XC-F08-F05 | lista exata de seções | C1; deixa de verificar que não há outra seção |
+| F03-A22 e F07, cartão nos logs | busca no log bruto | C2; a busca do e-mail continua no log bruto |
+| C14 | sem diagnóstico | só diagnóstico a mais (T7) |
 
 ## C. Testes que falhavam sem defeito de produto
 | Item | Onde | Resultado esperado |
@@ -60,6 +80,9 @@ O grupo isolado separa o teste dos outros arquivos, não do resto do host.
 | D2 | `git diff abf78d0 HEAD -- catraca scripts compose.yaml Dockerfile package.json` | a única mudança é essa conferência do daemon em `catraca`; etapas do gate e tetos (300 s e 1500 s) iguais |
 | G8 | `./catraca gates; echo $?` | código `0`, `TESTES EXECUTADOS: N` maior que zero, `CICLO DE VIDA: OK` e duração dentro de 300 s |
 | G9 | `./catraca gates --full; echo $?` | código `0`, mesmas linhas, dentro de 1500 s |
+
+## Limite conhecido
+No perfil de teste, um parâmetro de caminho com mais de 100 caracteres numa rota paramétrica de `/internal` recebe `414` (`FST_ERR_MAX_PARAM_LENGTH`) sem token, e não `401`: o roteador responde antes de qualquer hook. Nenhum manipulador roda; no perfil padrão a resposta é `404`. Registrado em contratos §12; não corrigido.
 
 ## Fora deste contrato
 Demais comportamento de F00 a F08, já avaliado; tela de login e validação de `next`; folga futura do teto com features ainda não integradas.

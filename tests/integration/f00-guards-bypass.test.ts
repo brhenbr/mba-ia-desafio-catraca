@@ -276,6 +276,28 @@ describe('perfil padrão: formas alternativas de /internal seguem na 404 idênti
     },
   );
 
+  // A checagem de Origin (contratos §1) vem antes do roteamento chegar à 404 e isenta o prefixo
+  // /internal inteiro. O que não pode acontecer: distinguir rota que existe no perfil de teste.
+  it('POST sem Origin: 403 em rota desconhecida; em /internal, a mesma 404, exista a rota ou não no perfil de teste', async () => {
+    const page = (await send(port, '/rota-que-nao-existe')).body;
+    for (const target of ['/rota-que-nao-existe', '/outra/rota']) {
+      const res = await send(port, target, { method: 'POST' });
+      expect(res.status, target).toBe(403);
+      expect(res.body, target).toContain('Origem não permitida');
+      const sameOrigin = await send(port, target, {
+        method: 'POST',
+        headers: { host: 'produto.test', origin: 'http://produto.test' },
+      });
+      expect([sameOrigin.status, sameOrigin.body], target).toEqual([404, page]);
+    }
+    for (const target of ['/internal/clock', '/internal/nao-existe', '/%69nternal/clock']) {
+      for (const headers of [{}, { host: 'produto.test', origin: 'http://produto.test' }, { 'x-test-token': TOKEN }]) {
+        const res = await send(port, target, { method: 'POST', headers });
+        expect([res.status, res.body], target).toEqual([404, page]);
+      }
+    }
+  });
+
   it.each(['/api/%70artner/events', 'http://x/api/partner/events'])(
     '%s sem chave: 401 também no perfil padrão',
     async (target) => {
@@ -323,6 +345,51 @@ describe('isenção de sessão de /api/partner segue a rota casada', () => {
       expect((await send(port, target, { method: 'POST' })).status).toBe(403);
     },
   );
+});
+
+// Distingue "só a rota casada decide" de "rota OU caminho": aqui o caminho pedido está sob o prefixo
+// isento, mas a rota que vai executar está fora dele. Com a união, estes POSTs passariam sem Origin.
+describe('isenção de sessão: caminho sob o prefixo não isenta rota casada fora dele', () => {
+  let port: number;
+  beforeAll(async () => {
+    const plugin = join(import.meta.dirname, '..', '..', 'src', 'modules', 'accounts', 'session-plugin.ts');
+    port = await probeApp(
+      `
+    installSession(ctx.app);
+    const reply = async () => ({ marker: '${MARKER}' });
+    ctx.app.post('/*', reply);
+    ctx.app.post('/:area/:segundo/livre', reply);
+`,
+      `import { installSession } from '${plugin}';`,
+    );
+  });
+
+  // credencial certa do prefixo: a guarda do núcleo deixa passar e quem decide é a checagem de Origin
+  const CASES: Array<[string, Record<string, string>]> = [
+    ['/api/partner/qualquer', { 'x-api-key': KEY }],
+    ['/api/%70artner/qualquer', { 'x-api-key': KEY }],
+    ['http://x/api/partner/qualquer', { 'x-api-key': KEY }],
+    ['/api/partner/livre', { 'x-api-key': KEY }],
+    ['/internal/qualquer', { 'x-test-token': TOKEN }],
+    ['/%69nternal/qualquer', { 'x-test-token': TOKEN }],
+    ['http://x/internal/qualquer', { 'x-test-token': TOKEN }],
+    ['/internal/x/livre', { 'x-test-token': TOKEN }],
+  ];
+
+  it.each(CASES)('POST %s sem Origin: 403, e a rota não executa', async (target, headers) => {
+    const res = await send(port, target, { method: 'POST', headers });
+    expect(res.status).toBe(403);
+    expect(res.body).not.toContain(MARKER);
+  });
+
+  it.each(CASES)('POST %s com Origin do produto: a rota curinga ou paramétrica é a que executa', async (target, headers) => {
+    const res = await send(port, target, {
+      method: 'POST',
+      headers: { ...headers, host: 'produto.test', origin: 'http://produto.test' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toContain(MARKER);
+  });
 });
 
 describe('união com a F07 (rotas reais de parceiro): forma não canônica, com e sem chave', () => {

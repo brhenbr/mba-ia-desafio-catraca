@@ -7,6 +7,7 @@ import {
   auditViolations,
   buildTicketsApp,
   buyAsPartner,
+  databaseDeadlocks,
   directOccupied,
   newEvent,
 } from '../support/f03-tickets.ts';
@@ -30,6 +31,7 @@ describe('R06: resposta da compra', () => {
       }
       expect(await directOccupied(app.db, event.id)).toBe(30);
       expect(await auditViolations(app.db)).toEqual({});
+      expect(await databaseDeadlocks(app.db), 'nenhum 40P01 no banco do teste').toBe(0);
       console.log(`F03-A01: máximo ${Math.round(Math.max(...timed.map((t) => t.ms)))} ms em 30 compras`);
     } finally {
       await app.close();

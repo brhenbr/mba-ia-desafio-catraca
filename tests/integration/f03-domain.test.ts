@@ -356,10 +356,15 @@ describe('F03 laço de resolução', () => {
     const hits = async () =>
       Number((await app.db.query<{ n: number }>('SELECT CASE WHEN is_called THEN last_value ELSE 0 END AS n FROM test_poison_hits')).rows[0]?.n);
     const statuses = (list: string[]) => Promise.all(list.map((id) => statusOf(app.db, id)));
+    const removePoison = () =>
+      app.db.query(`DROP TRIGGER IF EXISTS test_poison ON tickets; DROP FUNCTION IF EXISTS test_poison();
+        DROP SEQUENCE IF EXISTS test_poison_hits`);
+    let stopped = false;
     try {
       // 1. Uma única passada, sem o laço de fundo (app desligado): com ele no ar, o SKIP LOCKED
       //    faz a passada pular as linhas que ele trava, e o resultado dependeria de quem chega antes.
       await app.stop();
+      stopped = true;
       await forceDue(app.db, ...ids);
       await expect(resolvePending(app.db, 2)).rejects.toThrow(/envenenada/);
       expect(await statuses(healthy)).toEqual(healthy.map(() => 'confirmed'));
@@ -368,16 +373,21 @@ describe('F03 laço de resolução', () => {
 
       // 2. Com o app de volta, o laço de fundo falha, registra e volta a tentar (não morre).
       await app.restart();
+      stopped = false;
       const deadline = performance.now() + 30_000;
       while ((await hits()) < 3) {
         if (performance.now() > deadline) throw new Error('o laço de fundo não voltou a tentar');
         await sleep(20);
       }
       expect(await statusOf(app.db, poisoned)).toBe('pending');
+
+      // 3. Sem a causa, o MESMO laço, no ar durante as falhas, recupera: nada é reiniciado aqui.
+      await removePoison();
+      await waitForStatus(app.db, poisoned, 'confirmed', 30_000);
     } finally {
-      await app.db.query('DROP TRIGGER test_poison ON tickets; DROP FUNCTION test_poison(); DROP SEQUENCE test_poison_hits');
-      await app.restart();
+      // só limpeza: depois de uma asserção reprovada, o arquivo segue sem gatilho e com o app no ar
+      await removePoison();
+      if (stopped) await app.restart();
     }
-    await waitForStatus(app.db, poisoned, 'confirmed', 30_000); // a volta seguinte recupera
   });
 });

@@ -68,8 +68,9 @@ describe('F07: cartão e e-mail não vazam', () => {
       }
       expect(statuses).toEqual([202, 409, 404, 422, 422, 422, 422, 401]);
       expect(logs).toContain('/api/partner/events/');
+      expect(withoutTimings(logs)).not.toContain(digits);
+      expect(logs).not.toContain(email);
       for (const secret of [digits, email]) {
-        expect(withoutTimings(logs)).not.toContain(secret);
         expect(responses.join('\n')).not.toContain(secret);
       }
       expect(await rowsWithText(app.db, digits)).toEqual([]);
