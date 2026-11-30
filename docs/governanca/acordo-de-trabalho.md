@@ -60,7 +60,7 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Enunciado do desafio (fonte das regras): `~/catraca-privado/enunciado.pdf`, fora do repositório.
 
 ## 6. Estado atual
-- Fases 0, 1 e 2 fechadas. Fase 3 (Base) fechada. Fase 4 (construção) em fim.
+- Fases 0, 1 e 2 fechadas. Fase 3 (Base) fechada. Fase 4 (construção) fechada: F00 a F10 integradas.
 - Feito: ambiente, repositório, agentes (`.claude/agents/`), skills (`.claude/skills/`), protocolo de passagem e estrutura de pastas.
 - Feito na fase 1: PRD (`docs/produto/prd.md`) escrito pelo PO e revisado pelos três arquitetos; ajustes e rejeições no registro `2026-11-28-prd-divisao-features.md`.
 - Decisão da pessoa responsável (2026-11-28): delegou ao PO a divisão em features e aos arquitetos as decisões técnicas; não decide nesses pontos.
@@ -69,9 +69,9 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Feito: `fluxo-avaliador.md` alinhado aos formulários e `data-testid` (9 lacunas de testabilidade registradas para os arquitetos em `2026-11-28-fluxo-avaliador-alinhado.md`); arquivo de estado em `docs/governanca/estado.json`.
 - Wave 1: F01 (PR #3), F02 (PR #2) e F04 (PR #5) integradas. A avaliação 1 da F04, inconclusiva pelo relógio do host, permanece como histórico.
 - Wave 2: F05 (PR #4) e F03 (PR #6) integradas.
-- Wave 3: F06 (PR #10), F07 (PR #7), F08 (PR #8) e F10 (PR #9) integradas. Ocorrências em `registros/2026-11-29-avaliacao-f07-ocorrencias.md` e `2026-11-29-relatorio-f06-bloqueado.md` (resolvido com novas avaliações). F09 em preparação para avaliação.
+- Wave 3: F06 (PR #10), F07 (PR #7), F08 (PR #8) e F10 (PR #9) integradas. Ocorrências em `registros/2026-11-29-avaliacao-f07-ocorrencias.md` e `2026-11-29-relatorio-f06-bloqueado.md` (resolvido com novas avaliações). F09 integrada (PR #12).
 - `fix/core-guards` (segurança dos guardas e estabilização de testes) integrada (PR #11); registro `2026-11-30-guardas-integrada.md`.
-- Próximo passo: avaliar e integrar a F09; depois fases 5 e 6.
+- Próximo passo: fase 5 (fluxo do avaliador em clone limpo, rajada, segurança, desempenho e relatório de UAT); depois fase 6.
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.
