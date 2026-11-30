@@ -1,9 +1,12 @@
 # Pasta `uat/`
 
+**Leitura principal:** [resultado-final.md](resultado-final.md), o resultado do teste final em uma página. Os demais documentos são o histórico.
+
 Natureza dos documentos daqui:
 
 | Documento | O que é |
 |---|---|
+| [resultado-final.md](resultado-final.md) | Idem: teste final de ponta a ponta na `main` (`a7ea33d`) |
 | [relatorio-uat.md](relatorio-uat.md) | Testes de sistema e E2E executados por agente |
 | [adendo-final.md](adendo-final.md) | Idem: fluxo do avaliador na `main` final |
 | [adendo-navegador.md](adendo-navegador.md) | Idem: subida sem cache de build e E2E em navegador real |

@@ -1,0 +1,208 @@
+# Passo 18: verificacao documental no clone avaliado (commit a7ea33d)
+(a) features no PRD: 11 F00 F01 F02 F03 F04 F05 F06 F07 F08 F09 F10
+    secao/coluna "Provê": presente
+    secao/coluna "Consome": presente
+    secao/coluna "## 5. Grafo": presente
+    secao/coluna "## 6. Waves": presente
+    secao/coluna "Fora de escopo": presente
+    arestas do grafo: 23; sem criterio cross-feature: nenhuma
+    R01 citada em 6 criterios
+    R02 citada em 11 criterios
+    R03 citada em 7 criterios
+    R04 citada em 3 criterios
+    R05 citada em 13 criterios
+    R06 citada em 3 criterios
+    R07 citada em 7 criterios
+    R08 citada em 10 criterios
+    R09 citada em 4 criterios
+    R10 citada em 6 criterios
+    R11 citada em 19 criterios
+    R12 citada em 10 criterios
+    R13 citada em 15 criterios
+
+(b) spec, plano, contrato e mapeamento
+  F00 spec=True plano=True contrato=True | criterios=10 | fora do mapeamento do proprio contrato: nenhum 
+  F01 spec=True plano=True contrato=True | criterios=6 | fora do mapeamento do proprio contrato: nenhum 
+  F02 spec=True plano=True contrato=True | criterios=10 | fora do mapeamento do proprio contrato: nenhum 
+  F03 spec=True plano=True contrato=True | criterios=25 | fora do mapeamento do proprio contrato: nenhum 
+  F04 spec=True plano=True contrato=True | criterios=9 | fora do mapeamento do proprio contrato: nenhum 
+  F05 spec=True plano=True contrato=True | criterios=9 | fora do mapeamento do proprio contrato: nenhum 
+  F06 spec=True plano=True contrato=True | criterios=9 | fora do mapeamento do proprio contrato: nenhum 
+  F07 spec=True plano=True contrato=True | criterios=11 | fora do mapeamento do proprio contrato: nenhum 
+  F08 spec=True plano=True contrato=True | criterios=10 | fora do mapeamento do proprio contrato: nenhum 
+  F09 spec=True plano=True contrato=True | criterios=8 | fora do mapeamento do proprio contrato: nenhum 
+  F10 spec=True plano=True contrato=True | criterios=7 | fora do mapeamento do proprio contrato: nenhum 
+  criterios XC no PRD: 29; fora de todos os mapeamentos: nenhum
+  total de criterios no PRD: 143
+
+(c)(d)(e) relatorios e estado
+  estado.json: 11 features; status: ['concluida']
+  relatorios: 26; com numero de commits diferente de 1: nenhum
+  git log --all --diff-filter=MDR em docs/testes/avaliacoes (alterado/apagado/renomeado): ''
+  F00 docs/testes/avaliacoes/F00/2026-11-30-avaliacao-13.md | existe=True e_o_mais_recente=True | commits: d2eee41 2026-11-30 16:21:50 -0300
+      commit_avaliado 00c2e68: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 0
+      itens V no contrato atual: 27; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+  F01 docs/testes/avaliacoes/F01/2026-11-29-avaliacao-2.md | existe=True e_o_mais_recente=True | commits: 454dfea 2026-11-29 03:59:38 -0300
+      commit_avaliado 681677e: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 3
+        ! | XC-F03-F01 | id `usr_...` estável (V01, V08, V11, V12) | APROVADO | BLOQUEADO por dependência (F03 não existe); contrato §4 separa |
+        ! | XC-F05-F01 | `req.actor` (V08 e módulo de sonda do gate, teste "o plugin preenche req.actor em rotas de outros módulos registradas depois") | APROVADO | BLOQU
+        ! | XC-F06-F01 | cadastro, login e cookie (V01, V05, V09) | APROVADO | BLOQUEADO por dependência (F06); contrato §4 separa |
+      itens V no contrato atual: 16; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+  F02 docs/testes/avaliacoes/F02/2026-11-28-avaliacao-1.md | existe=True e_o_mais_recente=True | commits: 8201408 2026-11-29 00:14:09 -0300
+      commit_avaliado bf38386: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+        > Numa cópia descartável do clone (`~/avaliacao/f02-mut`), removi apenas o `FOR UPDATE` de `lockEventForUpdate` (`src/modules/events/domain/service.ts`, linha 42) e rodei `CATRACA_PORT=18222 CATRACA_ENV
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 0
+      itens V no contrato atual: 17; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+  F03 docs/testes/avaliacoes/F03/2026-11-29-avaliacao-1.md | existe=True e_o_mais_recente=True | commits: aa6c129 2026-11-29 10:20:05 -0300
+      commit_avaliado b42f6b9: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+      linhas de tabela por item: 11; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 7
+        ! | XC-F06-F01 | parte de F03 em V06, V20 | BLOQUEADO por dependência (o restante não conta para F03) |
+        ! | XC-F06-F03 | parte de F03 em V02 | BLOQUEADO por dependência (o restante não conta para F03) |
+        ! | XC-F07-F03 | parte de F03 em V01, V02, V07 | BLOQUEADO por dependência (o restante não conta para F03) |
+        ! | XC-F08-F03 | parte de F03 em V04, V09, V17 | BLOQUEADO por dependência (o restante não conta para F03) |
+        ! | XC-F09-F03 | parte de F03 em V03, V05 | BLOQUEADO por dependência (o restante não conta para F03) |
+        ! | XC-F10-F03 | parte de F03 em V03, V17, V18 | BLOQUEADO por dependência (o restante não conta para F03) |
+      itens V no contrato atual: 24; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: 3885310 test: estabiliza testes sensiveis a carga sem afrouxar verificacao (barreiras, condicoes observaveis e grupo isolado)
+  F04 docs/testes/avaliacoes/F04/2026-11-29-avaliacao-2.md | existe=True e_o_mais_recente=True | commits: 32a0207 2026-11-29 11:45:21 -0300
+      commit_avaliado 76d3da7: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+        > primeira resposta com resultado: {"results":{"gwa_nbwrxrwibo":"approved"}} recebida em dueAt+79ms (parede)
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 3
+        ! | XC-F03-F04.1, parte F03 (ingresso `confirmed` em até 5 s) | nenhum | BLOQUEADO (depende de F03) |
+        ! | XC-F03-F04.2, parte F03 (ingresso `declined` e vaga liberada) | nenhum | BLOQUEADO (depende de F03) |
+        ! | XC-F03-F04.3, parte F03 (ingresso `cancelled` aos 45 s) | nenhum | BLOQUEADO (depende de F03) |
+      itens V no contrato atual: 17; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+  F05 docs/testes/avaliacoes/F05/2026-11-29-avaliacao-1.md | existe=True e_o_mais_recente=True | commits: 6b7cd70 2026-11-29 05:32:22 -0300
+      commit_avaliado a3d503f: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 0
+      itens V no contrato atual: 15; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+  F06 docs/testes/avaliacoes/F06/2026-11-29-avaliacao-1.md | existe=True e_o_mais_recente=True | commits: c26fa5a 2026-11-29 23:49:14 -0300
+      commit_avaliado bb730c5: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 0
+      itens V no contrato atual: 18; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+  F07 docs/testes/avaliacoes/F07/2026-11-29-avaliacao-1.md | existe=True e_o_mais_recente=True | commits: 4c3c275 2026-11-29 13:27:29 -0300
+      commit_avaliado 6ac4451: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 0
+      itens V no contrato atual: 16; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+  F08 docs/testes/avaliacoes/F08/2026-11-29-avaliacao-1.md | existe=True e_o_mais_recente=True | commits: faa445f 2026-11-29 18:07:21 -0300
+      commit_avaliado b9eb8f7: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 0
+      itens V no contrato atual: 13; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+  F09 docs/testes/avaliacoes/F09/2026-11-30-avaliacao-2.md | existe=True e_o_mais_recente=True | commits: e5c8b65 2026-11-30 06:37:10 -0300
+      commit_avaliado a72e187: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 0
+      itens V no contrato atual: 13; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+  F10 docs/testes/avaliacoes/F10/2026-11-29-avaliacao-1.md | existe=True e_o_mais_recente=True | commits: 80fa8bd 2026-11-29 23:22:55 -0300
+      commit_avaliado 41ff230: no repo=True ancestral da main=True citado no relatorio=True | data=True ferramenta=True modelo=True
+        > ## Veredito
+      linhas de tabela por item: 0; linhas de tabela com REPROVADO/BLOQUEADO/PARCIAL: 0
+      itens V no contrato atual: 16; nao citados no relatorio vigente: nenhum
+      contrato alterado depois do commit avaliado: nao
+
+(f) AGENTS.md / CLAUDE.md
+  AGENTS.md contem "./catraca up": True
+  AGENTS.md contem "./catraca down": True
+  AGENTS.md contem "./catraca gates": True
+  AGENTS.md contem "Mapa dos artefatos": True
+  CLAUDE.md: '@AGENTS.md'
+  README secoes: ['Como rodar', 'Endereços', 'Como chamar a API de parceiros', 'Credenciais', 'Perfil de teste', 'Mapa dos artefatos', 'Pasta de cada feature', 'PRs das waves paralelas', 'Decisões', 'Stack e por quê', 'Lotação sob compras simultâneas (R07)', 'Resposta assíncrona do gateway', 'Avaliação isolada do implementador']
+  links locais do README quebrados: nenhum
+  caminhos do mapa do AGENTS.md inexistentes: nenhum
+
+===== veredito por item nos relatorios vigentes (linha com o item e a aprovacao)
+F00 27 itens V; sem aprovacao na propria linha ou secao: nenhum
+F01 16 itens V; sem aprovacao na propria linha ou secao: nenhum
+F02 17 itens V; sem aprovacao na propria linha ou secao: nenhum
+F03 24 itens V; sem aprovacao na propria linha ou secao: nenhum
+F04 17 itens V; sem aprovacao na propria linha ou secao: nenhum
+F05 15 itens V; sem aprovacao na propria linha ou secao: nenhum
+F06 18 itens V; sem aprovacao na propria linha ou secao: nenhum
+F07 16 itens V; sem aprovacao na propria linha ou secao: nenhum
+F08 13 itens V; sem aprovacao na propria linha ou secao: nenhum
+F09 13 itens V; sem aprovacao na propria linha ou secao: nenhum
+F10 16 itens V; sem aprovacao na propria linha ou secao: nenhum
+===== F00 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code (subagente avaliador; versão não consultada)
+  m - **Modelo:** `claude-sonnet-5-5`
+===== F01 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code 2.1.332
+  m - **Modelo:** claude-sonnet-5-5
+===== F02 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code 2.1.332 (saída de `claude --version` no WSL, lida no fim da sessão)
+  m - **Modelo:** claude-sonnet-5-5
+===== F03 (3 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code 2.1.332
+  m - **Modelo:** claude-sonnet-5-5
+===== F04 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code (agente avaliador, Claude Agent SDK; versão não informada à sessão)
+  m - **Modelo:** claude-sonnet-5-5
+===== F05 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code
+  m - **Modelo:** claude-sonnet-5-5
+===== F06 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code (a CLI do host Windows informa 2.1.332)
+  m - **Modelo:** claude-sonnet-5-5
+===== F07 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code 2.1.332
+  m - **Modelo:** claude-sonnet-5-5
+===== F08 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code 2.1.332
+  m - **Modelo:** claude-sonnet-5-5
+===== F09 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code 2.1.332
+  m - **Modelo:** claude-sonnet-5-5
+===== F10 (2 linhas na secao)
+**APROVADO**
+  m - **Ferramenta:** Claude Code (agente avaliador); versão não verificada
+  m - **Modelo:** claude-sonnet-5-5
+
+===== mudanca no contrato de F03 depois do commit avaliado
+ docs/engenharia/features/F03-vendas/contrato.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(uma linha: a tabela de testes automatizados, item V17, passa a citar tambem f03-latency.test.ts)
+
+===== PRs das waves paralelas (API publica do GitHub)
+API publica sem autenticacao: private=False default_branch=main
+par #2 / #3 (listados no README: True)
+  #2 feat/f02-eventos -> main | merged_at=2026-11-29T03:14:46Z (merge 50a0b42 na main: True) | commits=9 (declarados 9) | autor: primeiro 2026-11-29T02:17:35Z, ultimo 2026-11-29T03:14:09Z | committer: primeiro 2026-11-29T02:17:35Z, ultimo 2026-11-29T03:14:09Z
+  #3 feat/f01-contas -> main | merged_at=2026-11-29T07:00:17Z (merge 5710c11 na main: True) | commits=11 (declarados 11) | autor: primeiro 2026-11-29T02:15:36Z, ultimo 2026-11-29T06:59:38Z | committer: primeiro 2026-11-29T02:15:36Z, ultimo 2026-11-29T06:59:38Z
+  primeiro(#2) < ultimo(#3): autor=True committer=True | primeiro(#3) < ultimo(#2): autor=True committer=True
+par #7 / #10 (listados no README: True)
+  #7 feat/f07-parceiros -> main | merged_at=2026-11-29T16:29:21Z (merge 64ccd09 na main: True) | commits=5 (declarados 5) | autor: primeiro 2026-11-29T14:06:49Z, ultimo 2026-11-29T16:27:29Z | committer: primeiro 2026-11-29T14:06:49Z, ultimo 2026-11-29T16:27:29Z
+  #10 feat/f06-vitrine -> main | merged_at=2026-11-30T02:50:21Z (merge fde0eb0 na main: True) | commits=9 (declarados 9) | autor: primeiro 2026-11-29T14:06:22Z, ultimo 2026-11-30T02:49:14Z | committer: primeiro 2026-11-29T14:06:22Z, ultimo 2026-11-30T02:49:14Z
+  primeiro(#7) < ultimo(#10): autor=True committer=True | primeiro(#10) < ultimo(#7): autor=True committer=True
+par #9 / #12 (listados no README: True)
+  #9 feat/f10-edicao -> main | merged_at=2026-11-30T02:24:06Z (merge 0c29cef na main: True) | commits=4 (declarados 4) | autor: primeiro 2026-11-29T21:21:13Z, ultimo 2026-11-30T02:22:55Z | committer: primeiro 2026-11-29T21:21:13Z, ultimo 2026-11-30T02:22:55Z
+  #12 feat/f09-painel -> main | merged_at=2026-11-30T04:46:08Z (merge a62de7d na main: True) | commits=5 (declarados 5) | autor: primeiro 2026-11-29T21:12:36Z, ultimo 2026-11-30T04:44:58Z | committer: primeiro 2026-11-29T21:12:36Z, ultimo 2026-11-30T04:44:58Z
+  primeiro(#9) < ultimo(#12): autor=True committer=True | primeiro(#12) < ultimo(#9): autor=True committer=True

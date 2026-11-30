@@ -1,0 +1,23 @@
+### clone descartavel em /home/bruno/avaliacao/final-tools/susp-clone, commit a7ea33d; unica alteracao (violacao forcada em A1):
+diff --git a/docs/arquitetura/dados/audit.sql b/docs/arquitetura/dados/audit.sql
+index c0ca64c..ff6e699 100644
+--- a/docs/arquitetura/dados/audit.sql
++++ b/docs/arquitetura/dados/audit.sql
+@@ -31 +31 @@ SELECT
+-      GROUP BY e.id, e.capacity HAVING count(*) > e.capacity) x) AS a1,
++      GROUP BY e.id, e.capacity HAVING count(*) > e.capacity) x) + 1 AS a1,
+
+### controle: o audit.sql alterado, rodado com psql no banco do produto (transacao somente leitura)
+ A1        | ocupadas acima da lotação                           |         1 | FALHOU
+AUDITORIA FALHOU
+psql:<stdin>:135: ERROR:  division by zero
+codigo de saida do audit: 3
+
+### sh scripts/gates-lifecycle.sh no clone descartavel | inicio 2026-11-30T21:57:36.848Z | carga 2.71 4.61 3.39 1/535 1816456
+---- 8. audit (F00)
+info audit: falhou como esperado sem as tabelas de F02/F03 (pendência até F03)
+
+CICLO DE VIDA: OK
+linhas FAIL no log: 0
+codigo de saida do ciclo de vida: 0 | fim 2026-11-30T21:59:10.598Z
+containers restantes do projeto do gate: 0

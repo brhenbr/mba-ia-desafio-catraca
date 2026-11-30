@@ -1,0 +1,209 @@
+# Gates: um de cada, sob flock /tmp/catraca-gates.lock, projeto catraca-final-gate, porta 18610. Produto no ar e ocioso. Trechos dos logs.
+
+===== ./catraca gates (fast)
+inicio 2026-11-30T21:42:16.941Z | carga: 2.51 1.26 0.58 1/540 1801732 | containers: catraca-final-app-1,catraca-final-db-1
+== gates (fast): tipos, unidade e integração no container tests (banco catraca_test)
+F03-A08: 27 amostras em 2833 ms, máximo 5, 15 compras aceitas
+F03-A01: máximo 324 ms em 30 compras
+ Test Files  68 passed | 1 skipped (69)
+      Tests  801 passed | 6 skipped (807)
+TESTES EXECUTADOS: 807 (passaram: 801, falharam: 0, nível: fast)
+== gates (fast): ciclo de vida do ambiente (projeto compose isolado)
+== gates (fast) aprovados em 264s (teto: 300s)
+rc=0 duracao_total_com_espera_do_lock=264s
+fim 2026-11-30T21:46:41.397Z | carga: 5.38 3.72 1.81 4/541 1804782
+--- ciclo de vida
+---- 0. começa limpo (reset)
+---- 1. subida limpa (F00-A01, A07)
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   app e db saudáveis
+ok   $WEB responde 200
+ok   GET /api/partner/events sem chave: 401
+ok   chave de parceiro da fonte única é aceita (não 401)
+ok   chave errada: 401
+ok   /internal/clock no perfil padrão: 404
+ok   GATEWAY_DELAY_MS_0001 do host não chegou ao app no perfil padrão
+---- 2. fixture e seed (F00-A05, XC-F02-F00)
+ok   seed 2x em sequência e 3 simultâneas sem erro
+ok   dado alheio à seed intacto
+---- 3. derrubar (F00-A02)
+ok   docker ps não lista container do projeto
+ok   volume de dados preservado
+ok   porta do produto não responde
+ok   nenhum container publica a porta 18610
+---- 4. subir de novo preserva dados (F00-A03, XC-F02-F00)
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   fixture criada antes do down continua existindo
+---- 5. restart mantém o ambiente
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   dados mantidos após restart
+---- 6. limpar dados (F00-A04)
+ok   volume removido pelo reset
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   dados de teste sumiram; sobe só com a seed
+ok   schema_migrations recriada
+---- 7. perfil de teste e atrasos (ADR 0001, 0007)
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock sem token (perfil de teste): 401
+ok   --delay vira GATEWAY_DELAY_MS_0001 no app
+ok   /internal sem X-Test-Token no perfil de teste: 401
+ok   /internal com token: 200
+ok   --delay sem --test é recusado
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   voltar ao padrão remove o atraso
+---- 8. audit (F00)
+ok   audit executou sem violação
+CICLO DE VIDA: OK
+
+===== ./catraca gates (full)
+inicio 2026-11-30T21:46:51.384Z | carga: 4.71 3.63 1.80 1/535 1804929 | containers: catraca-final-app-1,catraca-final-db-1
+== gates (full): tipos, unidade e integração no container tests (banco catraca_test)
+F03-A08: 64 amostras em 7391 ms, máximo 5, 15 compras aceitas
+F03-A01: máximo 302 ms em 30 compras
+ Test Files  69 passed (69)
+      Tests  807 passed (807)
+TESTES EXECUTADOS: 807 (passaram: 807, falharam: 0, nível: full)
+== gates (full): ciclo de vida do ambiente (projeto compose isolado)
+== gates (full) aprovados em 466s (teto: 1500s)
+rc=0 duracao_total_com_espera_do_lock=466s
+fim 2026-11-30T21:54:37.220Z | carga: 8.63 5.83 3.42 8/534 1808610
+--- ciclo de vida
+---- 0. começa limpo (reset)
+---- 1. subida limpa (F00-A01, A07)
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   app e db saudáveis
+ok   $WEB responde 200
+ok   GET /api/partner/events sem chave: 401
+ok   chave de parceiro da fonte única é aceita (não 401)
+ok   chave errada: 401
+ok   /internal/clock no perfil padrão: 404
+ok   GATEWAY_DELAY_MS_0001 do host não chegou ao app no perfil padrão
+---- 2. fixture e seed (F00-A05, XC-F02-F00)
+ok   seed 2x em sequência e 3 simultâneas sem erro
+ok   dado alheio à seed intacto
+---- 3. derrubar (F00-A02)
+ok   docker ps não lista container do projeto
+ok   volume de dados preservado
+ok   porta do produto não responde
+ok   nenhum container publica a porta 18610
+---- 4. subir de novo preserva dados (F00-A03, XC-F02-F00)
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   fixture criada antes do down continua existindo
+---- 4.1. ciclo extra down/up (nível completo)
+ok   ciclo 1: nenhum container após down
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   ciclo 1: dados preservados
+---- 4.2. ciclo extra down/up (nível completo)
+ok   ciclo 2: nenhum container após down
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   ciclo 2: dados preservados
+---- 4.3. ciclo extra down/up (nível completo)
+ok   ciclo 3: nenhum container após down
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   ciclo 3: dados preservados
+---- 5. restart mantém o ambiente
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   dados mantidos após restart
+---- 6. limpar dados (F00-A04)
+ok   volume removido pelo reset
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   dados de teste sumiram; sobe só com a seed
+ok   schema_migrations recriada
+---- 7. perfil de teste e atrasos (ADR 0001, 0007)
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock sem token (perfil de teste): 401
+ok   --delay vira GATEWAY_DELAY_MS_0001 no app
+ok   /internal sem X-Test-Token no perfil de teste: 401
+ok   /internal com token: 200
+ok   --delay sem --test é recusado
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+ok   voltar ao padrão remove o atraso
+---- 8. audit (F00)
+ok   audit executou sem violação
+CICLO DE VIDA: OK

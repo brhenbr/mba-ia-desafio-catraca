@@ -1,0 +1,70 @@
+### EXTRA: rajada da ultima vaga, 10 eventos novos (lotacao 1, 30 simultaneas)
+carga antes: 6.42 5.65 3.49 1/528 1809603
+rodada 1 evt_cbolh779s7:  1 202; 29 409 | confirmados=1 vagas=0 em 4277 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+rodada 2 evt_ru6pe2o3l0:  1 202; 29 409 | confirmados=1 vagas=0 em 3915 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+rodada 3 evt_4q9gc1q37t:  1 202; 29 409 | confirmados=1 vagas=0 em 3636 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+rodada 4 evt_km9z3xqzj7:  1 202; 29 409 | confirmados=1 vagas=0 em 5734 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+rodada 5 evt_7emvfl8ojb:  1 202; 29 409 | confirmados=1 vagas=0 em 5132 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+rodada 6 evt_rs0ksubh4g:  1 202; 29 409 | confirmados=1 vagas=0 em 4218 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+rodada 7 evt_pg68z27a7o:  1 202; 29 409 | confirmados=1 vagas=0 em 4668 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+rodada 8 evt_k7z416zzun:  1 202; 29 409 | confirmados=1 vagas=0 em 3763 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+rodada 9 evt_ppmlo5ajjt:  1 202; 29 409 | confirmados=1 vagas=0 em 4471 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+rodada 10 evt_tqhrjp7h4l:  1 202; 29 409 | confirmados=1 vagas=0 em 3819 ms apos o fim da rajada | banco ocupadas|ingressos=1|1
+carga depois: 4.74 5.30 3.49 1/535 1812311
+$ ./catraca audit
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents
+-----------+-----------+-------------+-----------------
+ cancelled |         1 |           0 |            5000
+ confirmed |        39 |           1 |           72000
+ declined  |         1 |           0 |           10000
+ refunded  |         1 |           0 |            5000
+(4 rows)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis
+----------------+-----------+----------+----------+-------------
+ evt_tqhrjp7h4l | published |        1 |        1 |           0
+ evt_ppmlo5ajjt | published |        1 |        1 |           0
+ evt_k7z416zzun | published |        1 |        1 |           0
+ evt_pg68z27a7o | published |        1 |        1 |           0
+ evt_rs0ksubh4g | published |        1 |        1 |           0
+ evt_7emvfl8ojb | published |        1 |        1 |           0
+ evt_km9z3xqzj7 | published |        1 |        1 |           0
+ evt_4q9gc1q37t | published |        1 |        1 |           0
+ evt_ru6pe2o3l0 | published |        1 |        1 |           0
+ evt_cbolh779s7 | published |        1 |        1 |           0
+ evt_t723bzqwv7 | published |        5 |        5 |           0
+ evt_tlmxmpsg2k | published |        5 |        5 |           0
+ evt_pcae3pn9ow | published |        5 |        5 |           0
+ evt_t77c3pwk07 | published |        5 |        5 |           0
+ evt_dgx241desl | published |        5 |        5 |           0
+ evt_dtes0ql1n1 | cancelled |        5 |        0 |           0
+ evt_vt7uq5qg25 | published |        1 |        1 |           0
+ evt_l3c1naxk3x | published |        3 |        3 |           0
+(18 rows)
+
+
+AUDITORIA OK
+[rc=0]

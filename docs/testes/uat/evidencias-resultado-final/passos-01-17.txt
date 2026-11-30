@@ -1,0 +1,934 @@
+# Passos 1 a 17: commit a7ea33d, clone limpo do GitHub, modo padrao, porta 18600 (18080 no README). Horarios em UTC.
+### PASSO 1
+CATRACA_GATE_PORT=18610
+CATRACA_GATE_PROJECT=catraca-final-gate
+CATRACA_PORT=18600
+CATRACA_PROJECT=catraca-final
+reset rc=0
+up rc=0 em 24s
+sondagem aprovada (perfil default)
+Catraca no ar (perfil default):
+  WEB e API: http://localhost:18600
+  Credenciais e chave de parceiro: README.md
+## 2026-11-30T21:38:13.956Z $ curl -s -o /dev/null -w %{http_code}\n http://localhost:18600/
+200
+[rc=0]
+
+## 2026-11-30T21:38:13.999Z $ curl -s -w \nHTTP %{http_code}\n http://localhost:18600/api/partner/events
+{"error":"unauthorized"}
+HTTP 401
+[rc=0]
+
+HTTP/1.1 404 Not Found
+## 2026-11-30T21:38:14.047Z $ diff a.txt b.txt
+[rc=0]
+
+## 2026-11-30T21:38:14.057Z $ curl -s -o /dev/null -w %{http_code}\n -H X-Test-Token: catraca-test-token http://localhost:18600/internal/clock
+404
+[rc=0]
+
+## 2026-11-30T21:38:14.072Z $ login org-a organizador.a@catraca.test organizadorA-2026
+org-a: 303 -> http://localhost:18600/manage
+[rc=0]
+
+## 2026-11-30T21:38:14.188Z $ login org-b organizador.b@catraca.test organizadorB-2026
+org-b: 303 -> http://localhost:18600/manage
+[rc=0]
+
+## 2026-11-30T21:38:14.433Z $ login part participante@catraca.test participante-2026
+part: 303 -> http://localhost:18600/
+[rc=0]
+
+## 2026-11-30T21:38:14.726Z $ users
+organizer|2
+participant|1
+[rc=0]
+
+## 2026-11-30T21:38:15.439Z $ audit
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+ status | ingressos | com_checkin | soma_paid_cents
+--------+-----------+-------------+-----------------
+(0 rows)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+ id | state | capacity | ocupadas | disponiveis
+----+-------+----------+----------+-------------
+(0 rows)
+
+
+AUDITORIA OK
+[rc=0]
+
+### PASSO 2
+## 2026-11-30T21:38:31.187Z $ pt org-a /manage/events/evt_l3c1naxk3x event-state
+event-state: rascunho
+[rc=0]
+
+## 2026-11-30T21:38:31.666Z $ count_in anon / E1 jazz
+0
+[rc=1]
+
+## 2026-11-30T21:38:31.692Z $ apiev
+[]
+[rc=0]
+
+### PASSO 3
+## 2026-11-30T21:38:31.715Z $ form_err postb org-a /manage/events/new --data-urlencode name=Passado --data-urlencode location=X --data-urlencode startsAt=2026-11-29T18:38 --data-urlencode capacity=2 --data-urlencode price=10,00
+HTTP 422 form-error: A data deve ser futura
+[rc=0]
+
+## 2026-11-30T21:38:32.103Z $ count_in org-a /manage Passado
+0
+[rc=1]
+
+### PASSO 4
+## 2026-11-30T21:38:32.126Z $ post org-a /manage/events/evt_l3c1naxk3x/publish
+[rc=0]
+
+## 2026-11-30T21:38:32.150Z $ pt org-a /manage/events/evt_l3c1naxk3x event-state
+event-state: publicado
+[rc=0]
+
+## 2026-11-30T21:38:32.527Z $ apiq j.filter(e=>e.id===env.E1)
+[{"id":"evt_l3c1naxk3x","name":"E1 jazz","startsAt":"2026-12-30T21:00:00-03:00","priceCents":10000,"availableSeats":2}]
+[rc=0]
+
+## 2026-11-30T21:38:32.970Z $ count_in anon / E1 jazz
+1
+[rc=0]
+
+### PASSO 5
+## 2026-11-30T21:38:33.000Z $ post novo /signup --data-urlencode name=Pessoa Nova --data-urlencode email=novo1796074712@example.com --data-urlencode password=senha-forte-123
+303 -> http://localhost:18600/
+[rc=0]
+
+## 2026-11-30T21:38:33.152Z $ curl -s -b novo.jar -o /dev/null -w %{http_code} %{redirect_url}\n http://localhost:18600/my-tickets
+200
+[rc=0]
+
+## 2026-11-30T21:38:33.216Z $ post novo /events/evt_l3c1naxk3x/purchase --data-urlencode cardNumber=4000000000000001 --data-urlencode nonce=fM5JRAtWHtJS-f-rrPeMBA
+303 -> http://localhost:18600/my-tickets
+[rc=0]
+
+## 2026-11-30T21:38:33.264Z $ mt
+ticket-event: E1 jazz
+ticket-status: pendente
+ticket-code: XCVBF1Y6
+[rc=0]
+
+status 'confirmado' observado 4490 ms apos a resposta da compra
+## 2026-11-30T21:38:38.117Z $ form_err postb novo /events/evt_l3c1naxk3x/purchase --data-urlencode cardNumber=4000000000000001 --data-urlencode nonce=fM5JRAtWHtJS-f-rrPeMBA
+HTTP 422 form-error: Compra já enviada; veja Meus ingressos
+[rc=0]
+
+## 2026-11-30T21:38:38.664Z $ pt novo /my-tickets ticket-code
+ticket-code: XCVBF1Y6
+[rc=0]
+
+### PASSO 6
+## 2026-11-30T21:38:39.208Z $ apibuy evt_l3c1naxk3x t2@example.com 4000000000000004
+{"ticketId":"tkt_fz8evb34ev","code":"URR2HTAQ","status":"pending"}
+HTTP 202 (0.019386s)
+[rc=0]
+
+## 2026-11-30T21:38:39.261Z $ apiq j.find(e=>e.id===env.E1).availableSeats
+0
+[rc=0]
+
+### PASSO 7 (em 501 ms apos T6)
+## 2026-11-30T21:38:39.766Z $ apibuy evt_l3c1naxk3x t3@example.com 4000000000000001
+{"error":"sold_out"}
+HTTP 409 (0.008918s)
+[rc=0]
+
+## 2026-11-30T21:38:39.803Z $ pt novo /events/evt_l3c1naxk3x sold-out
+sold-out: Ingressos esgotados
+[rc=0]
+
+## 2026-11-30T21:38:40.269Z $ sf
+formularios com nonce na pagina: 0
+[rc=0]
+
+passo 7 concluido 1034 ms apos T6
+### PASSO 8 (46393 ms apos T6)
+## 2026-11-30T21:39:25.656Z $ apitk tkt_fz8evb34ev
+{"ticketId":"tkt_fz8evb34ev","code":"URR2HTAQ","eventId":"evt_l3c1naxk3x","status":"declined","checkedIn":false}
+HTTP 200
+[rc=0]
+
+## 2026-11-30T21:39:25.691Z $ apiq j.find(e=>e.id===env.E1).availableSeats
+1
+[rc=0]
+
+## 2026-11-30T21:39:26.313Z $ apibuy evt_l3c1naxk3x t3@example.com 4000000000000001
+{"ticketId":"tkt_xubr4mnbtd","code":"MDKHHA8J","status":"pending"}
+HTTP 202 (0.013844s)
+[rc=0]
+
+T3 em 2710 ms:
+## 2026-11-30T21:39:29.074Z $ apitk tkt_xubr4mnbtd
+{"ticketId":"tkt_xubr4mnbtd","code":"MDKHHA8J","eventId":"evt_l3c1naxk3x","status":"confirmed","checkedIn":false}
+HTTP 200
+[rc=0]
+
+### PASSO 9
+## 2026-11-30T21:39:50.188Z $ form_err postb org-a /manage/events/evt_l3c1naxk3x/eventedit --data-urlencode capacity=1
+HTTP 422 form-error: A lotação não pode ser menor que as vagas ocupadas (2)
+[rc=0]
+
+## 2026-11-30T21:39:50.628Z $ capf
+name="capacity" value="2">
+[rc=0]
+
+## 2026-11-30T21:39:50.650Z $ post org-a /manage/events/evt_l3c1naxk3x/eventedit --data-urlencode price=150,00 --data-urlencode capacity=3
+[rc=0]
+
+## 2026-11-30T21:39:50.678Z $ apiE1
+{"id":"evt_l3c1naxk3x","name":"E1 jazz","startsAt":"2026-12-30T21:00:00-03:00","priceCents":15000,"availableSeats":1}
+[rc=0]
+
+## 2026-11-30T21:39:51.205Z $ apibuy evt_l3c1naxk3x t4@example.com 4000000000000001
+{"ticketId":"tkt_nsmldcw9z1","code":"N37FF61P","status":"pending"}
+HTTP 202 (0.007547s)
+[rc=0]
+
+## 2026-11-30T21:39:56.244Z $ apitk tkt_nsmldcw9z1
+{"ticketId":"tkt_nsmldcw9z1","code":"N37FF61P","eventId":"evt_l3c1naxk3x","status":"confirmed","checkedIn":false}
+HTTP 200
+[rc=0]
+
+## 2026-11-30T21:39:56.295Z $ dash evt_l3c1naxk3x
+confirmed: 3
+pending: 0
+checkins: 0
+seats: 0
+revenue: R$ 350,00
+refunded: 0
+[rc=0]
+
+## 2026-11-30T21:39:58.764Z $ audit evt_l3c1naxk3x
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+evt_l3c1naxk3x
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents
+-----------+-----------+-------------+-----------------
+ confirmed |         3 |           0 |           35000
+ declined  |         1 |           0 |           10000
+(2 rows)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis
+----------------+-----------+----------+----------+-------------
+ evt_l3c1naxk3x | published |        3 |        3 |           0
+(1 row)
+
+
+AUDITORIA OK
+[rc=0]
+
+### PASSO 10
+## 2026-11-30T21:39:59.478Z $ checkin evt_l3c1naxk3x XCVBF1Y6
+code=XCVBF1Y6 -> Entrada liberada | HTTP 200
+[rc=0]
+
+## 2026-11-30T21:39:59.921Z $ checkin evt_l3c1naxk3x XCVBF1Y6
+code=XCVBF1Y6 -> Ingresso já utilizado | HTTP 200
+[rc=0]
+
+## 2026-11-30T21:40:00.420Z $ checkin evt_l3c1naxk3x URR2HTAQ
+code=URR2HTAQ -> Ingresso não confirmado | HTTP 200
+[rc=0]
+
+## 2026-11-30T21:40:00.932Z $ checkin evt_l3c1naxk3x ZZZZZZZZ
+code=ZZZZZZZZ -> Ingresso inválido para este evento | HTTP 200
+[rc=0]
+
+## 2026-11-30T21:40:01.416Z $ dash evt_l3c1naxk3x
+confirmed: 3
+pending: 0
+checkins: 1
+seats: 0
+revenue: R$ 350,00
+refunded: 0
+[rc=0]
+
+## 2026-11-30T21:40:04.707Z $ apitk tkt_ctm115808l
+{"ticketId":"tkt_ctm115808l","code":"XCVBF1Y6","eventId":"evt_l3c1naxk3x","status":"confirmed","checkedIn":true}
+HTTP 200
+[rc=0]
+
+http://localhost:18600/manage/events/evt_l3c1naxk3x
+### PASSO 11
+## 2026-11-30T21:40:04.784Z $ count_in org-b /manage E1 jazz
+0
+[rc=1]
+
+## 2026-11-30T21:40:04.877Z $ tail -1 b-e1.txt
+HTTP 404
+[rc=0]
+
+## 2026-11-30T21:40:04.883Z $ diff b1n.txt b2n.txt
+[rc=0]
+
+## 2026-11-30T21:40:04.890Z $ leak b-e1.txt
+ocorrencias de nome/codigos/valores/marcadores em b-e1.txt: 0
+[rc=0]
+
+## 2026-11-30T21:40:04.942Z $ tail -1 p-e1.txt
+HTTP 404
+[rc=0]
+
+## 2026-11-30T21:40:04.948Z $ diff p1n.txt p2n.txt
+[rc=0]
+
+## 2026-11-30T21:40:04.954Z $ leak p-e1.txt
+ocorrencias de nome/codigos/valores/marcadores em p-e1.txt: 0
+[rc=0]
+
+## 2026-11-30T21:40:04.963Z $ anon
+HTTP/1.1 303 See Other
+location: /login?next=%2Fmanage%2Fevents%2Fevt_l3c1naxk3x
+ocorrencias de nome/codigos/valores/marcadores em v-e1.txt: 0
+[rc=0]
+
+## 2026-11-30T21:40:05.010Z $ post org-b /manage/events/evt_l3c1naxk3x/cancel
+404 ->
+[rc=0]
+
+## 2026-11-30T21:40:05.061Z $ post org-b /manage/events/evt_l3c1naxk3x/eventedit --data-urlencode name=Invadido
+404 ->
+[rc=0]
+
+## 2026-11-30T21:40:05.117Z $ apiE1
+{"id":"evt_l3c1naxk3x","name":"E1 jazz","startsAt":"2026-12-30T21:00:00-03:00","priceCents":15000,"availableSeats":0}
+[rc=0]
+
+## 2026-11-30T21:40:05.713Z $ post org-b /manage/events/evt_vt7uq5qg25/publish
+[rc=0]
+
+E2 (pela listagem da API)=evt_vt7uq5qg25
+## 2026-11-30T21:40:06.218Z $ apibuy evt_vt7uq5qg25 t-e2@example.com 4000000000000001
+{"ticketId":"tkt_zwvhf5bkk9","code":"6PUYN6F4","status":"pending"}
+HTTP 202 (0.015529s)
+[rc=0]
+
+## 2026-11-30T21:40:11.301Z $ apitk tkt_zwvhf5bkk9
+{"ticketId":"tkt_zwvhf5bkk9","code":"6PUYN6F4","eventId":"evt_vt7uq5qg25","status":"confirmed","checkedIn":false}
+HTTP 200
+[rc=0]
+
+## 2026-11-30T21:40:11.343Z $ checkin evt_l3c1naxk3x 6PUYN6F4
+code=6PUYN6F4 -> Ingresso inválido para este evento | HTTP 200
+[rc=0]
+
+## 2026-11-30T21:40:12.039Z $ dash evt_l3c1naxk3x
+confirmed: 3
+pending: 0
+checkins: 1
+seats: 0
+revenue: R$ 350,00
+refunded: 0
+[rc=0]
+
+### PASSO 12
+## 2026-11-30T21:40:14.930Z $ post org-a /manage/events/evt_dtes0ql1n1/publish
+[rc=0]
+
+## 2026-11-30T21:40:14.971Z $ openpage
+estado: publicado ; formulario de edicao: 1
+[rc=0]
+
+## 2026-11-30T21:40:15.323Z $ apibuy evt_dtes0ql1n1 t5@example.com 4000000000000003
+{"ticketId":"tkt_uq42ptyxsm","code":"L01EEMW9","status":"pending"}
+HTTP 202 (0.013286s)
+[rc=0]
+
+## 2026-11-30T21:40:15.363Z $ apibuy evt_dtes0ql1n1 t6@example.com 4000000000000001
+{"ticketId":"tkt_esuf9xet4m","code":"062FACRW","status":"pending"}
+HTTP 202 (0.008431s)
+[rc=0]
+
+T6 confirmado em 3233 ms
+## 2026-11-30T21:40:18.630Z $ apitk tkt_esuf9xet4m
+{"ticketId":"tkt_esuf9xet4m","code":"062FACRW","eventId":"evt_dtes0ql1n1","status":"confirmed","checkedIn":false}
+HTTP 200
+[rc=0]
+
+## 2026-11-30T21:40:18.646Z $ post org-a /manage/events/evt_dtes0ql1n1/cancel
+[rc=0]
+
+cancelamento respondido 3319 ms apos a compra de T5
+### PASSO 13
+refunded e cancelled observados 38 ms apos a resposta do cancelamento
+## 2026-11-30T21:40:18.719Z $ apitk tkt_esuf9xet4m
+{"ticketId":"tkt_esuf9xet4m","code":"062FACRW","eventId":"evt_dtes0ql1n1","status":"refunded","checkedIn":false}
+HTTP 200
+[rc=0]
+
+## 2026-11-30T21:40:18.735Z $ apitk tkt_uq42ptyxsm
+{"ticketId":"tkt_uq42ptyxsm","code":"L01EEMW9","eventId":"evt_dtes0ql1n1","status":"cancelled","checkedIn":false}
+HTTP 200
+[rc=0]
+
+## 2026-11-30T21:40:18.755Z $ apiq j.some(e=>e.id===env.E3)
+false
+[rc=0]
+
+## 2026-11-30T21:40:19.248Z $ home3
+0
+0
+[rc=1]
+
+## 2026-11-30T21:40:19.291Z $ apibuy evt_dtes0ql1n1 t7@example.com 4000000000000001
+{"error":"event_not_available"}
+HTTP 404 (0.010941s)
+[rc=0]
+
+## 2026-11-30T21:40:19.324Z $ pt org-a /manage/events/evt_dtes0ql1n1 event-state
+event-state: cancelado
+[rc=0]
+
+## 2026-11-30T21:40:19.704Z $ noedit
+formularios de edicao: 0; texto:
+[rc=0]
+
+## 2026-11-30T21:40:19.731Z $ form_err postb org-a /manage/events/evt_dtes0ql1n1/eventedit --data-urlencode name=Alterado
+HTTP 422 form-error: Evento cancelado: edição indisponível
+[rc=0]
+
+## 2026-11-30T21:40:20.147Z $ nm
+E3|cancelled
+[rc=0]
+
+### PASSO 14
+46464 ms apos a compra de T5
+## 2026-11-30T21:41:01.831Z $ apitk tkt_uq42ptyxsm
+{"ticketId":"tkt_uq42ptyxsm","code":"L01EEMW9","eventId":"evt_dtes0ql1n1","status":"cancelled","checkedIn":false}
+HTTP 200
+[rc=0]
+
+## 2026-11-30T21:41:01.892Z $ apitk tkt_esuf9xet4m
+{"ticketId":"tkt_esuf9xet4m","code":"062FACRW","eventId":"evt_dtes0ql1n1","status":"refunded","checkedIn":false}
+HTTP 200
+[rc=0]
+
+## 2026-11-30T21:41:01.929Z $ checkin evt_dtes0ql1n1 062FACRW
+code=062FACRW -> Evento cancelado | HTTP 200
+[rc=0]
+
+## 2026-11-30T21:41:02.348Z $ dash evt_dtes0ql1n1
+confirmed: 0
+pending: 0
+checkins: 0
+seats: 0
+revenue: R$ 0,00
+refunded: 1
+[rc=0]
+
+## 2026-11-30T21:41:04.825Z $ audit evt_dtes0ql1n1
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+evt_dtes0ql1n1
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents
+-----------+-----------+-------------+-----------------
+ cancelled |         1 |           0 |            5000
+ refunded  |         1 |           0 |            5000
+(2 rows)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis
+----------------+-----------+----------+----------+-------------
+ evt_dtes0ql1n1 | cancelled |        5 |        0 |           0
+(1 row)
+
+
+AUDITORIA OK
+[rc=0]
+
+### PASSO 15
+carga: 1.18 0.84 0.42 1/534 1799652
+## 2026-11-30T21:41:34.148Z $ burst evt_dgx241desl
+      5 202
+     25 409
+[rc=0]
+
+## 2026-11-30T21:41:34.620Z $ wait10 evt_dgx241desl 5
+confirmados=5 vagas=0 em 4578 ms apos o fim da rajada
+[rc=0]
+
+## 2026-11-30T21:41:39.204Z $ audit evt_dgx241desl
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+evt_dgx241desl
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents
+-----------+-----------+-------------+-----------------
+ confirmed |         5 |           0 |            5000
+(1 row)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis
+----------------+-----------+----------+----------+-------------
+ evt_dgx241desl | published |        5 |        5 |           0
+(1 row)
+
+
+AUDITORIA OK
+[rc=0]
+
+## 2026-11-30T21:41:40.199Z $ burst evt_t77c3pwk07
+      5 202
+     25 409
+[rc=0]
+
+## 2026-11-30T21:41:40.542Z $ wait10 evt_t77c3pwk07 5
+confirmados=5 vagas=0 em 4569 ms apos o fim da rajada
+[rc=0]
+
+## 2026-11-30T21:41:45.118Z $ audit evt_t77c3pwk07
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+evt_t77c3pwk07
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents
+-----------+-----------+-------------+-----------------
+ confirmed |         5 |           0 |            5000
+(1 row)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis
+----------------+-----------+----------+----------+-------------
+ evt_t77c3pwk07 | published |        5 |        5 |           0
+(1 row)
+
+
+AUDITORIA OK
+[rc=0]
+
+## 2026-11-30T21:41:45.969Z $ burst evt_pcae3pn9ow
+      5 202
+     25 409
+[rc=0]
+
+## 2026-11-30T21:41:46.209Z $ wait10 evt_pcae3pn9ow 5
+confirmados=5 vagas=0 em 5266 ms apos o fim da rajada
+[rc=0]
+
+## 2026-11-30T21:41:51.480Z $ audit evt_pcae3pn9ow
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+evt_pcae3pn9ow
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents
+-----------+-----------+-------------+-----------------
+ confirmed |         5 |           0 |            5000
+(1 row)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis
+----------------+-----------+----------+----------+-------------
+ evt_pcae3pn9ow | published |        5 |        5 |           0
+(1 row)
+
+
+AUDITORIA OK
+[rc=0]
+
+## 2026-11-30T21:41:52.385Z $ burst evt_tlmxmpsg2k
+      5 202
+     25 409
+[rc=0]
+
+## 2026-11-30T21:41:52.635Z $ wait10 evt_tlmxmpsg2k 5
+confirmados=5 vagas=0 em 5473 ms apos o fim da rajada
+[rc=0]
+
+## 2026-11-30T21:41:58.114Z $ audit evt_tlmxmpsg2k
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+evt_tlmxmpsg2k
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents
+-----------+-----------+-------------+-----------------
+ confirmed |         5 |           0 |            5000
+(1 row)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis
+----------------+-----------+----------+----------+-------------
+ evt_tlmxmpsg2k | published |        5 |        5 |           0
+(1 row)
+
+
+AUDITORIA OK
+[rc=0]
+
+## 2026-11-30T21:41:58.980Z $ burst evt_t723bzqwv7
+      5 202
+     25 409
+[rc=0]
+
+## 2026-11-30T21:41:59.449Z $ wait10 evt_t723bzqwv7 5
+confirmados=5 vagas=0 em 5637 ms apos o fim da rajada
+[rc=0]
+
+## 2026-11-30T21:42:05.094Z $ audit evt_t723bzqwv7
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+evt_t723bzqwv7
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents
+-----------+-----------+-------------+-----------------
+ confirmed |         5 |           0 |            5000
+(1 row)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis
+----------------+-----------+----------+----------+-------------
+ evt_t723bzqwv7 | published |        5 |        5 |           0
+(1 row)
+
+
+AUDITORIA OK
+[rc=0]
+
+## 2026-11-30T21:42:05.888Z $ pt part /events/evt_dgx241desl sold-out
+sold-out: Ingressos esgotados
+[rc=0]
+
+## 2026-11-30T21:42:06.367Z $ pt part /events/evt_t77c3pwk07 sold-out
+sold-out: Ingressos esgotados
+[rc=0]
+
+### PASSO 16
+## 2026-11-30T21:42:06.754Z $ req GET /api/partner/events
+{"error":"unauthorized"} HTTP 401
+[rc=0]
+
+## 2026-11-30T21:42:06.769Z $ req GET /api/partner/events -H X-Api-Key: errada
+{"error":"unauthorized"} HTTP 401
+[rc=0]
+
+## 2026-11-30T21:42:06.784Z $ req GET /api/partner/tickets/tkt_x
+{"error":"unauthorized"} HTTP 401
+[rc=0]
+
+## 2026-11-30T21:42:06.799Z $ req GET /api/partner/tickets/tkt_x -H X-Api-Key: errada
+{"error":"unauthorized"} HTTP 401
+[rc=0]
+
+## 2026-11-30T21:42:06.814Z $ req POST /api/partner/events/evt_l3c1naxk3x/purchases
+{"error":"unauthorized"} HTTP 401
+[rc=0]
+
+## 2026-11-30T21:42:06.828Z $ req POST /api/partner/events/evt_l3c1naxk3x/purchases -H X-Api-Key: errada
+{"error":"unauthorized"} HTTP 401
+[rc=0]
+
+## 2026-11-30T21:42:06.846Z $ apibuy evt_l3c1naxk3x a@example.com 123
+{"error":"invalid_request"}
+HTTP 422 (0.002648s)
+[rc=0]
+
+## 2026-11-30T21:42:06.863Z $ apitk tkt_inexistente
+{"error":"ticket_not_found"}
+HTTP 404
+[rc=0]
+
+precedencia:
+## 2026-11-30T21:42:06.883Z $ apibuy evt_inexistente a@example.com 123
+{"error":"invalid_request"}
+HTTP 422 (0.002702s)
+[rc=0]
+
+## 2026-11-30T21:42:06.898Z $ apibuy evt_inexistente a@example.com 4000000000000001
+{"error":"event_not_available"}
+HTTP 404 (0.005085s)
+[rc=0]
+
+## 2026-11-30T21:42:06.917Z $ apibuy evt_dgx241desl a@example.com 4000000000000001
+{"error":"sold_out"}
+HTTP 409 (0.011867s)
+[rc=0]
+
+## 2026-11-30T21:42:06.946Z $ req POST /api/partner/events/evt_l3c1naxk3x/purchases -H X-Api-Key: errada -H Content-Type: application/json -d {"cardNumber":"123"}
+{"error":"unauthorized"} HTTP 401
+[rc=0]
+
+### PASSO 17 (apos os gates)
+inicio 2026-11-30T21:42:16.941Z | carga: 2.51 1.26 0.58 1/540 1801732 | containers: catraca-final-app-1,catraca-final-db-1
+F03-A01: máximo 324 ms em 30 compras
+TESTES EXECUTADOS: 807 (passaram: 801, falharam: 0, nível: fast)
+CICLO DE VIDA: OK
+== gates (fast) aprovados em 264s (teto: 300s)
+rc=0 duracao_total_com_espera_do_lock=264s
+fim 2026-11-30T21:46:41.397Z | carga: 5.38 3.72 1.81 4/541 1804782
+inicio 2026-11-30T21:46:51.384Z | carga: 4.71 3.63 1.80 1/535 1804929 | containers: catraca-final-app-1,catraca-final-db-1
+F03-A01: máximo 302 ms em 30 compras
+TESTES EXECUTADOS: 807 (passaram: 807, falharam: 0, nível: full)
+CICLO DE VIDA: OK
+== gates (full) aprovados em 466s (teto: 1500s)
+rc=0 duracao_total_com_espera_do_lock=466s
+fim 2026-11-30T21:54:37.220Z | carga: 8.63 5.83 3.42 8/534 1808610
+## 2026-11-30T21:54:50.938Z $ users
+organizer|2
+participant|2
+[rc=0]
+
+## 2026-11-30T21:54:51.392Z $ wr restart
+Catraca no ar (perfil default):
+  WEB e API: http://localhost:18600
+  Credenciais e chave de parceiro: README.md
+[rc=0]
+
+## 2026-11-30T21:55:07.828Z $ apiq j.some(e=>e.id===env.E1)
+true
+[rc=0]
+
+## 2026-11-30T21:55:08.263Z $ wr down
+ Network catraca-final_default Removing
+ Network catraca-final_default Removed
+Catraca derrubada; dados preservados (use ./catraca reset para apagar).
+[rc=0]
+
+## 2026-11-30T21:55:10.795Z $ ps_
+containers do projeto: 0 | do gate: 0
+portas 18600/18610 em escuta: 0
+[rc=0]
+
+## 2026-11-30T21:55:11.057Z $ curl -s -m 3 -o /dev/null -w %{http_code}\n http://localhost:18600/
+000
+[rc=7]
+
+## 2026-11-30T21:55:11.074Z $ curl -s -m 3 -o /dev/null -w %{http_code}\n http://localhost:18600/api/partner/events
+000
+[rc=7]
+
+## 2026-11-30T21:55:11.087Z $ wr up
+Catraca no ar (perfil default):
+  WEB e API: http://localhost:18600
+  Credenciais e chave de parceiro: README.md
+[rc=0]
+
+## 2026-11-30T21:55:20.920Z $ curl -s -o /dev/null -w %{http_code}\n http://localhost:18600/
+200
+[rc=0]
+
+## 2026-11-30T21:55:21.006Z $ login org-a organizador.a@catraca.test organizadorA-2026
+org-a: 303 -> http://localhost:18600/manage
+[rc=0]
+
+## 2026-11-30T21:55:21.267Z $ login org-b organizador.b@catraca.test organizadorB-2026
+org-b: 303 -> http://localhost:18600/manage
+[rc=0]
+
+## 2026-11-30T21:55:21.409Z $ login part participante@catraca.test participante-2026
+part: 303 -> http://localhost:18600/
+[rc=0]
+
+## 2026-11-30T21:55:21.498Z $ apiq j.some(e=>e.id===env.E1)
+true
+[rc=0]
+
+## 2026-11-30T21:55:21.919Z $ users
+organizer|2
+participant|2
+[rc=0]
+
+## 2026-11-30T21:55:22.360Z $ audit
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents
+-----------+-----------+-------------+-----------------
+ cancelled |         1 |           0 |            5000
+ confirmed |        29 |           1 |           62000
+ declined  |         1 |           0 |           10000
+ refunded  |         1 |           0 |            5000
+(4 rows)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis
+----------------+-----------+----------+----------+-------------
+ evt_t723bzqwv7 | published |        5 |        5 |           0
+ evt_tlmxmpsg2k | published |        5 |        5 |           0
+ evt_pcae3pn9ow | published |        5 |        5 |           0
+ evt_t77c3pwk07 | published |        5 |        5 |           0
+ evt_dgx241desl | published |        5 |        5 |           0
+ evt_dtes0ql1n1 | cancelled |        5 |        0 |           0
+ evt_vt7uq5qg25 | published |        1 |        1 |           0
+ evt_l3c1naxk3x | published |        3 |        3 |           0
+(8 rows)
+
+
+AUDITORIA OK
+[rc=0]
+
