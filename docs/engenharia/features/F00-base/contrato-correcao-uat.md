@@ -1,6 +1,6 @@
 # F00: correções do UAT (UAT-02, UAT-03 e UAT-04): contrato de verificação
 
-Dono: engenheiro (escreve); avaliador (executa). Basta este contrato, o código do commit, PRD, README, `AGENTS.md` e [contratos.md](../../../arquitetura/software/contratos.md) (§5, §11.1, §12 e §14). A base de comparação é o commit `8cf61fa`.
+Dono: engenheiro (escreve); avaliador (executa). Parte do [contrato da F00](contrato.md), onde estes itens são citados como `UAT-V1` a `UAT-V12` (a seção 0 de lá diz como executar os três na `main`). Basta este contrato, o código do commit, PRD, README, `AGENTS.md` e [contratos.md](../../../arquitetura/software/contratos.md) (§5, §11.1, §12 e §14). A correção entrou na `main` pelo PR #13. Os `git diff` usam o intervalo fixo `8cf61fa 4413319` (a `main` antes da correção e o merge do PR #13), porque a `main` segue adiante; os demais comandos valem no commit avaliado.
 
 ## O que muda
 | Parte | Comportamento sob avaliação |
@@ -118,7 +118,7 @@ f=docs/testes/fluxo-avaliador.md
 sh -c "$(grep '^card()' $f)
 for n in 0001 0002 0003 0004; do card \$n; done"
 grep -oE '\b40{6,}[0-9]*\b' $f | awk '{print length($0)}' | sort | uniq -c
-git diff 8cf61fa -- $f
+git diff 8cf61fa 4413319 -- $f
 ```
 Esperado: `4000000000000001` a `...0004`; na contagem, comprimentos `12` (uma vez, o prefixo dentro de `card()`) e `16`, nenhum outro; o diff muda só a linha de `card()`.
 
@@ -127,5 +127,5 @@ Esperado: `4000000000000001` a `...0004`; na contagem, comprimentos `12` (uma ve
 |---|---|---|
 | V9 | `./catraca gates` e `./catraca gates --full` | código 0, total de testes maior que 0, tetos de 300 e 1500 s (informe a carga). Na saída verbose, aprovados: `src/core/errors.test.ts` (5xx nos dois formatos e perfis, 4xx inalterado, log sem dado), `f00-errors.test.ts` (processo real no perfil padrão com `55P03`, `57014` e `23505`; byte nulo; cartões do roteiro) e `f05-sections.test.ts` |
 | V10 | os testes falham sem a correção: em clone descartável do commit avaliado, `git checkout 8cf61fa -- src/core/app.ts src/core/logger.ts src/modules/manage/index.ts docs/testes/fluxo-avaliador.md`; `docker compose -p <projeto> --profile tests run --rm --build tests sh -c "npx vitest run tests/integration/f00-errors.test.ts tests/integration/f05-sections.test.ts"`; depois `docker compose -p <projeto> --profile tests down -v` | reprovam 4 casos: tela com `500` no lugar de `503`, byte nulo, `card()` e a seção no perfil padrão |
-| V11 | leitura de `src/core/errors.ts` e `safeError` (`src/core/logger.ts`); `git diff --stat 8cf61fa -- src` | conforme §11.1: o tratador não repete nada do erro; o log usa lista do que entra. Em `src`, mudam só `core/` (`app.ts`, `errors.ts`, `errors.test.ts`, `logger.ts`) e `modules/manage/index.ts` |
-| V12 | `git diff 8cf61fa -- tests` | nos testes antigos, mudam só duas coisas. O último caso de `f05-sections.test.ts`: a base exigia `['example']` no perfil padrão; agora exige nenhuma seção, a rota igual à desconhecida e a gestão em `200`. A busca do cartão no log em `f04-network-privacy.test.ts`: passa por `withoutTimings` (`tests/support/log-timings.ts`, igual à base), que zera só o número de `responseTime`; os testes novos `errors.test.ts` e `f00-errors.test.ts` fazem o mesmo, porque os decimais desse campo podem repetir os dígitos do cartão |
+| V11 | leitura de `src/core/errors.ts` e `safeError` (`src/core/logger.ts`); `git diff --stat 8cf61fa 4413319 -- src` | conforme §11.1: o tratador não repete nada do erro; o log usa lista do que entra. Em `src`, mudam só `core/` (`app.ts`, `errors.ts`, `errors.test.ts`, `logger.ts`) e `modules/manage/index.ts` |
+| V12 | `git diff 8cf61fa 4413319 -- tests` | nos testes antigos, mudam só duas coisas. O último caso de `f05-sections.test.ts`: a base exigia `['example']` no perfil padrão; agora exige nenhuma seção, a rota igual à desconhecida e a gestão em `200`. A busca do cartão no log em `f04-network-privacy.test.ts`: passa por `withoutTimings` (`tests/support/log-timings.ts`, igual à base), que zera só o número de `responseTime`; os testes novos `errors.test.ts` e `f00-errors.test.ts` fazem o mesmo, porque os decimais desse campo podem repetir os dígitos do cartão |
