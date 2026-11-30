@@ -14,6 +14,8 @@
 ## Decisão da pessoa responsável (2026-11-29)
 Opção **A para a F06 e a F10** ("a pras duas"): novas avaliações, com avaliadores novos que gravam os próprios relatórios. Vale a mesma regra: se uma ação for negada, o avaliador para e relata, sem outro caminho. As evidências das primeiras tentativas não são entregues aos novos avaliadores.
 
+- F10: a nova avaliação gravou o relatório sem negativa; integrada pelo PR #9.
+
 ## Definition of Done
 - [x] Bloqueio registrado e evidências preservadas
 - [x] Decisão da pessoa responsável
