@@ -1,6 +1,7 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 import { html } from '../../core/html.ts';
 import { layout } from '../../core/layout.ts';
+import { isExempt } from '../../core/request-scope.ts';
 import type { Actor } from '../../core/types.ts';
 import { resolveSessionToken } from './domain/accounts.ts';
 import { isSameOrigin, readCookie, SESSION_COOKIE } from './domain/cookies.ts';
@@ -14,16 +15,6 @@ declare module 'fastify' {
 
 const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const VISITOR: Actor = { role: 'visitor' };
-
-function pathOf(req: FastifyRequest): string {
-  const url = req.raw.url ?? '';
-  const q = url.indexOf('?');
-  return q === -1 ? url : url.slice(0, q);
-}
-
-function under(path: string, prefix: string): boolean {
-  return path === prefix || path.startsWith(`${prefix}/`);
-}
 
 const forbiddenPage = layout({
   title: 'Origem não permitida',
@@ -44,12 +35,11 @@ async function reject(reply: FastifyReply): Promise<void> {
 export function installSession(app: FastifyInstance): void {
   app.decorateRequest('actor', null as never);
   app.addHook('onRequest', async (req, reply) => {
-    const path = pathOf(req);
-    if (under(path, '/api/partner')) {
+    if (isExempt(req, '/api/partner')) {
       req.actor = VISITOR;
       return;
     }
-    if (STATE_CHANGING.has(req.method) && !under(path, '/internal') && !isSameOrigin(req.headers)) {
+    if (STATE_CHANGING.has(req.method) && !isExempt(req, '/internal') && !isSameOrigin(req.headers)) {
       return reject(reply);
     }
     req.actor = await resolveSessionToken(readCookie(req.headers.cookie, SESSION_COOKIE));

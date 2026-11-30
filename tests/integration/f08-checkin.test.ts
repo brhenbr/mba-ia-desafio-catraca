@@ -189,7 +189,8 @@ describe('XC-F08-F05 e R13: a guarda é a de F05', () => {
     for (const url of [manageUrl(event.id), `${manageUrl(event.id)}/checkin`]) {
       const res = await request('GET', url, a);
       expect(res.statusCode).toBe(200);
-      expect(sectionIds(res.payload)).toEqual(['checkin', 'example']);
+      // Sem lista exata: F09 e F10 acrescentam seções à mesma página.
+      expect(sectionIds(res.payload).filter((id) => id === 'checkin' || id === 'example')).toEqual(['checkin', 'example']);
       expect(hasTestId(res.payload, 'checkin-form')).toBe(true);
     }
     expect(await door(event.id, 'ZZZZZZZZ')).toEqual(['Ingresso inválido para este evento']);

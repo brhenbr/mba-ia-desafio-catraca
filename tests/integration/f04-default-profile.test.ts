@@ -6,10 +6,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp, type BuiltApp } from '../../src/core/app.ts';
 import { createDb } from '../../src/core/db.ts';
 import type { Db } from '../../src/core/types.ts';
-import { authorize, resultsFor } from '../../src/modules/gateway/api.ts';
+import { authorize } from '../../src/modules/gateway/api.ts';
 import { rounds } from '../support/gate-level.ts';
 import { appEnv, databaseUrl } from '../support/app-env.ts';
 import { countRows } from '../support/counts.ts';
+import { checkNotDeliveredEarly } from '../support/f04-due.ts';
 import { cardEnding, storedDelayMs, TEST_TOKEN } from '../support/f04-gateway.ts';
 
 const run = promisify(execFile);
@@ -44,17 +45,24 @@ describe('F04-A06 modo padrão com variáveis de teste no ambiente', () => {
   });
 
   it.each(RANGES)('final %s: %s com atraso sorteado na faixa real', async (last4, outcome, min, max) => {
-    for (let i = 0; i < rounds({ fast: 5, full: 20 }); i++) {
+    const wanted = rounds({ fast: 5, full: 20 });
+    let proven = 0;
+    for (let attempt = 0; proven < wanted; attempt++) {
+      if (attempt >= wanted * 3) throw new Error(`só ${proven} de ${wanted} rodadas conclusivas em ${attempt}`);
       const created = await db.tx((tx) => authorize(tx, cardEnding(last4)));
       if (!created.ok) throw new Error(created.error);
       const id = created.value.authorizationId;
+      // Se a variável de 100 ms valesse, o resultado já estaria quase disponível: esta é a primeira
+      // consulta, o mais perto possível da autorização.
+      const early = await checkNotDeliveredEarly(db, id);
       const delay = await storedDelayMs(db, id);
       expect(delay).toBeGreaterThanOrEqual(min);
       expect(delay).toBeLessThanOrEqual(max + 5);
       const row = await db.query<{ outcome: string }>('SELECT outcome FROM gateway_authorizations WHERE id = $1', [id]);
       expect(row.rows[0]?.outcome).toBe(outcome);
-      // Se a variável de 100 ms valesse, o resultado já estaria quase disponível.
-      expect((await resultsFor([id])).size).toBe(0);
+      if (!early.conclusive) continue;
+      expect(early.delivered).toBe(0);
+      proven++;
     }
   });
 

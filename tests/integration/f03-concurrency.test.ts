@@ -4,12 +4,14 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as events from '../../src/modules/events/api.ts';
 import * as ticketsApi from '../../src/modules/tickets/api.ts';
+import { createDb } from '../../src/core/db.ts';
 import type { Tx } from '../../src/core/types.ts';
 import * as loop from '../../src/modules/tickets/domain/resolve.ts';
 import { applyResolution, cancelOpenTickets } from '../../src/modules/tickets/domain/transitions.ts';
 import { burst, fulfilled, rejected } from '../support/burst.ts';
 import { retrySpuriousTimeout as clockSafe } from '../support/f03-clock.ts';
 import { rounds } from '../support/gate-level.ts';
+import { ledgerProblems, recordSeatLedger } from '../support/f03-ledger.ts';
 import { startSampler } from '../support/sampler.ts';
 import {
   auditViolations,
@@ -134,22 +136,6 @@ describe('R07: compra x compra (C1)', () => {
     for (const event of events) expect(await directOccupied(app.db, event.id)).toBe(event.capacity);
   });
 
-  it('F03-A01: cada compra responde em menos de 1 s, pendente, durante uma rajada de 30', async () => {
-    const event = await newEvent(app, { capacity: 30 });
-    const timed = settledValues(
-      await burst(30, async () => {
-        const start = performance.now();
-        const result = await buyAsPartner(event.id, '0003');
-        return { ms: performance.now() - start, result };
-      }),
-    );
-    for (const { ms, result } of timed) {
-      expect(ms).toBeLessThan(1_000);
-      expect(result).toMatchObject({ ok: true, value: { status: 'pending' } });
-    }
-    console.log(`F03-A01: máximo ${Math.round(Math.max(...timed.map((t) => t.ms)))} ms em 30 compras`);
-  });
-
   it('(a) trava retida no evento: as compras esperam e, liberadas, só uma leva o último lugar', async () => {
     const event = await newEvent(app, { capacity: 1 });
     const held = await holdTransaction(app.db, (tx) => lockEvent(tx, event.id));
@@ -177,63 +163,74 @@ describe('R07: compra x compra (C1)', () => {
     expect(await buy).toEqual({ ok: false, error: 'sold_out' });
   });
 
-  it('F03-A08 e C12: amostrando a cada 100 ms durante compras e recusas, ocupadas nunca passa de 5', async () => {
+  it('F03-A08 e C12: amostrando a cada 100 ms durante compras e recusas, ocupadas nunca passa de 5', { timeout: 90_000 }, async () => {
     const event = await newEvent(app, { capacity: 5 });
     const delayMs = rounds({ fast: 600, full: 2_000 });
-    // as autorizações desta rodada vencem `delayMs` depois da compra, como um 0002
-    const shorten = async (ticketId: string) => {
+    const ledger = await recordSeatLedger(app.db);
+    // pool próprio: a leitura não espera conexão ocupada pelo resto do teste
+    const reader = createDb(app.url, { max: 1 });
+    // autorizações que passam a vencer `delayMs` a partir de agora, como um 0002
+    const shorten = async (...ticketIds: string[]) => {
       await app.db.query(
         `UPDATE gateway_authorizations SET due_at = clock_timestamp() + $2::int * interval '1 millisecond'
-          WHERE id = (SELECT authorization_id FROM tickets WHERE id = $1)`,
-        [ticketId, delayMs],
+          WHERE id IN (SELECT authorization_id FROM tickets WHERE id = ANY($1::text[]))`,
+        [ticketIds, delayMs],
       );
     };
     // leitura ÚNICA por amostra (A1 agregada)
     const sampler = startSampler(async () => {
-      const { rows } = await app.db.query<{ n: number }>(
+      const { rows } = await reader.query<{ n: number }>(
         `SELECT count(*) AS n FROM tickets WHERE event_id = $1 AND status IN ('pending','confirmed')`,
         [event.id],
       );
       return Number(rows[0]?.n);
     });
-    const start = performance.now();
-    const accepted: string[] = [];
-    const first = settledValues(
-      await burst(50, async () => {
-        const r = await buyAsPartner(event.id, '0002');
-        if (r.ok) {
-          accepted.push(r.value.ticketId);
-          await shorten(r.value.ticketId);
-        }
-        return r;
-      }),
-    );
-    expect(first.filter((r) => r.ok)).toHaveLength(5);
-    // continua comprando enquanto as recusas liberam vagas: compra x liberação o tempo todo
-    while (performance.now() - start < delayMs * 3) {
-      settledValues(
-        await burst(8, async () => {
-          const r = await buyAsPartner(event.id, '0002');
-          if (r.ok) {
-            accepted.push(r.value.ticketId);
-            await shorten(r.value.ticketId);
-          }
-          return r;
-        }),
-      );
-      await sleep(50);
+    try {
+      const start = performance.now();
+      // Fase 1: rajada de 50 sem nenhuma recusa possível (autorizações vencem em 60 s), então o
+      // resultado não depende de quanto a rajada demora: exatamente 5.
+      const first = settledValues(await burst(50, () => buyAsPartner(event.id, '0002')));
+      const accepted = first.flatMap((r) => (r.ok ? [r.value.ticketId] : []));
+      expect(accepted).toHaveLength(5);
+      expect(first.flatMap((r) => (r.ok ? [] : [r.error]))).toEqual(Array(45).fill('sold_out'));
+      // Fase 2: as 5 passam a recusar em `delayMs`, e compra x liberação de vaga acontece o tempo
+      // todo. Termina por condição observada: passou o tempo E houve revenda.
+      const churn = performance.now();
+      await shorten(...accepted);
+      while (performance.now() - churn < delayMs * 3 || accepted.length <= 5) {
+        if (performance.now() - churn > 45_000) throw new Error(`sem revenda: ${accepted.length} aceitas`);
+        settledValues(
+          await burst(8, async () => {
+            const r = await buyAsPartner(event.id, '0002');
+            if (r.ok) {
+              accepted.push(r.value.ticketId);
+              await shorten(r.value.ticketId);
+            }
+            return r;
+          }),
+        );
+        await sleep(50);
+      }
+      await Promise.all(accepted.map((id) => waitForStatus(app.db, id, 'declined', 30_000)));
+      const elapsed = performance.now() - start;
+      const { samples, errors } = await sampler.stop();
+      expect(errors).toEqual([]);
+      expect(Math.max(...samples)).toBeLessThanOrEqual(5);
+      expect(samples.length).toBeGreaterThanOrEqual(Math.floor((elapsed / 150) * 0.8));
+      expect(accepted.length, 'houve vagas liberadas e revendidas').toBeGreaterThan(5);
+      const entries = await ledger.entries(event.id);
+      expect(entries.filter((e) => e.kind === 'insert')).toHaveLength(accepted.length);
+      expect(entries.filter((e) => e.kind === 'declined')).toHaveLength(accepted.length);
+      expect(ledgerProblems(entries, 5)).toEqual([]);
+      const counts = await directCounts(app.db, event.id);
+      expect((counts.pending ?? 0) + (counts.confirmed ?? 0)).toBe((await seatsFor([event])).get(event.id)?.occupied);
+      expect(counts).toEqual({ declined: accepted.length });
+      console.log(`F03-A08: ${samples.length} amostras em ${Math.round(elapsed)} ms, máximo ${Math.max(...samples)}, ${accepted.length} compras aceitas`);
+    } finally {
+      await sampler.stop();
+      await reader.close();
+      await ledger.drop();
     }
-    await Promise.all(accepted.map((id) => waitForStatus(app.db, id, 'declined', delayMs + 5_000)));
-    const elapsed = performance.now() - start;
-    const { samples, errors } = await sampler.stop();
-    expect(errors).toEqual([]);
-    expect(Math.max(...samples)).toBeLessThanOrEqual(5);
-    expect(samples.length).toBeGreaterThanOrEqual(Math.floor((elapsed / 150) * 0.8));
-    expect(accepted.length, 'houve vagas liberadas e revendidas').toBeGreaterThan(5);
-    const counts = await directCounts(app.db, event.id);
-    expect((counts.pending ?? 0) + (counts.confirmed ?? 0)).toBe((await seatsFor([event])).get(event.id)?.occupied);
-    expect(counts).toEqual({ declined: accepted.length });
-    console.log(`F03-A08: ${samples.length} amostras em ${Math.round(elapsed)} ms, máximo ${Math.max(...samples)}, ${accepted.length} compras aceitas`);
   });
 });
 

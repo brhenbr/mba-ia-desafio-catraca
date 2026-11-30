@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { notFoundPage } from '../../core/not-found.ts';
+import { isUnder, requestPath } from '../../core/request-scope.ts';
 import { getOwnedEvent } from '../events/api.ts';
 import type { ManageRequest } from './api.ts';
 
@@ -13,10 +14,10 @@ export function sendNotFound(reply: FastifyReply): FastifyReply {
   return reply.code(404).type(HTML_TYPE).send(notFoundPage);
 }
 
-function pathOf(req: FastifyRequest): string {
-  const url = req.raw.url ?? '';
-  const q = url.indexOf('?');
-  return q === -1 ? url : url.slice(0, q);
+/** Caminho pedido, sempre local e sob `/manage`, qualquer que seja a forma da URL recebida. */
+function managePath(req: FastifyRequest): string {
+  const path = requestPath(req);
+  return isUnder(path, '/manage') ? path : '/manage';
 }
 
 const isRead = (req: FastifyRequest) => req.method === 'GET' || req.method === 'HEAD';
@@ -31,7 +32,7 @@ export async function organizerGuard(
   req: FastifyRequest,
   reply: FastifyReply,
 ): Promise<FastifyReply | undefined> {
-  if (req.actor.role === 'visitor') return redirectToLogin(reply, pathOf(req));
+  if (req.actor.role === 'visitor') return redirectToLogin(reply, managePath(req));
   if (req.actor.role !== 'organizer') return sendNotFound(reply);
   return undefined;
 }
@@ -47,7 +48,7 @@ export async function ownerGuard(
   const { eventId } = req.params as { eventId: string };
   if (req.actor.role === 'visitor') {
     // O POST não é retomado depois do login: volta para a página do evento.
-    return redirectToLogin(reply, isRead(req) ? pathOf(req) : `/manage/events/${eventId}`);
+    return redirectToLogin(reply, isRead(req) ? managePath(req) : `/manage/events/${eventId}`);
   }
   if (req.actor.role !== 'organizer' || !EVENT_ID.test(eventId)) return sendNotFound(reply);
   const event = await getOwnedEvent(req.actor.id, eventId);

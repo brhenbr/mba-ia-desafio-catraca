@@ -1,5 +1,5 @@
 // C14: soak misto, rede de segurança contra deadlock e combinações que ninguém desenhou.
-// 30 s no gate rápido, 120 s no completo.
+// 30 s no gate rápido, 120 s no completo. Roda no grupo ISOLADO do vitest (vitest.config.ts).
 import { describe, expect, it } from 'vitest';
 import { cancelEvent, updateEvent, type EventView } from '../../src/modules/events/api.ts';
 import { markCheckedIn, purchase, summary } from '../../src/modules/tickets/api.ts';
@@ -42,7 +42,12 @@ describe('C14: compras, edições, check-ins, recusas, aprovações e cancelamen
           await action();
         } catch (err) {
           if (isSpuriousTimeout(err, performance.now() - began)) count('salto de relógio');
-          else errors.push(err);
+          else {
+            // para uma falha se explicar sozinha: o que estourou, depois de quanto tempo
+            const code = (err as { code?: string }).code ?? 'sem SQLSTATE';
+            console.log(`C14 erro ${code} após ${Math.round(performance.now() - began)} ms: ${(err as Error).message}`);
+            errors.push(err);
+          }
         }
       };
 
@@ -130,7 +135,26 @@ describe('C14: compras, edições, check-ins, recusas, aprovações e cancelamen
         }
       })();
 
-      await Promise.all([...clients, canceller, auditor]);
+      // diagnóstico (não é asserção): a maior espera por trava e quem a segurava
+      let worstWait = { ms: 0, blockers: '' };
+      const watcher = (async () => {
+        while (running()) {
+          const { rows } = await app.db.query<{ ms: number; blockers: string | null }>(
+            `SELECT round(extract(epoch FROM clock_timestamp() - a.query_start) * 1000) AS ms,
+                    (SELECT string_agg(b.state || '/' || coalesce(b.wait_event, '-') || ': ' || left(b.query, 60), ' ; ')
+                       FROM pg_stat_activity b WHERE b.pid = ANY(pg_blocking_pids(a.pid))) AS blockers
+               FROM pg_stat_activity a
+              WHERE a.datname = current_database() AND a.wait_event_type = 'Lock'
+              ORDER BY 1 DESC LIMIT 1`,
+          );
+          const ms = Number(rows[0]?.ms ?? 0);
+          if (ms > worstWait.ms) worstWait = { ms, blockers: String(rows[0]?.blockers).replace(/\s+/g, ' ') };
+          await sleep(500);
+        }
+      })();
+
+      await Promise.all([...clients, canceller, auditor, watcher]);
+      console.log(`C14 maior espera por trava observada: ${worstWait.ms} ms (${worstWait.blockers || 'nenhuma'})`);
       console.log(`C14 (${DURATION_MS / 1000} s): ${JSON.stringify(stats)}`);
       // inclui 40P01 (deadlock) e 55P03/57014 que a nova tentativa não tenha absorvido
       expect(errors).toEqual([]);

@@ -20,9 +20,27 @@ import {
   type TicketsApp,
 } from '../support/f03-tickets.ts';
 
-/** Atraso (ms) de cada próxima chamada da leitura mutante, para abrir a janela. */
-let delays: number[] = [];
+/** Barreira de uma leitura mutante: `arrived` quando ela já leu; só segue depois de `release()`. */
+interface Hold {
+  arrived: Promise<void>;
+  release(): void;
+  reach(): void;
+  released: Promise<void>;
+}
+/** Barreiras para as próximas leituras, em ordem; sem barreira, vale `defaultDelay`. */
+let holds: Hold[] = [];
+/** Atraso (ms) para abrir a janela na rajada, onde não há uma ordem única a impor. */
 let defaultDelay = 0;
+
+function holdNextRead(): Hold {
+  let reach!: () => void;
+  let release!: () => void;
+  const arrived = new Promise<void>((resolve) => (reach = resolve));
+  const released = new Promise<void>((resolve) => (release = resolve));
+  const hold = { arrived, released, reach, release };
+  holds.push(hold);
+  return hold;
+}
 
 async function readEvent(tx: Tx, eventId: string, lock: '' | 'FOR UPDATE'): Promise<EventView | null> {
   const { rows } = await tx.query(
@@ -36,7 +54,13 @@ async function readEvent(tx: Tx, eventId: string, lock: '' | 'FOR UPDATE'): Prom
 /** MUTAÇÃO: lê o evento SEM `FOR UPDATE`. */
 async function lockWithoutForUpdate(tx: Tx, eventId: string): Promise<EventView | null> {
   const event = await readEvent(tx, eventId, '');
-  await sleep(delays.shift() ?? defaultDelay);
+  const hold = holds.shift();
+  if (hold) {
+    hold.reach();
+    await hold.released;
+  } else {
+    await sleep(defaultDelay);
+  }
   return event;
 }
 
@@ -45,7 +69,7 @@ async function withApp(opts: Parameters<typeof buildTicketsApp>[0], fn: (app: Ti
   try {
     await fn(app);
   } finally {
-    delays = [];
+    holds = [];
     defaultDelay = 0;
     await app.close();
   }
@@ -90,11 +114,16 @@ describe('mutação de protocolo: lockEvent sem FOR UPDATE', () => {
     await withApp(mutated, async (app) => {
       const event = await newEvent(app, { capacity: 5 });
       for (let i = 0; i < 4; i++) await mustBuy(event.id);
-      // a compra lê primeiro (lotação 5) e dorme; a edição conta 4 e grava 4 enquanto isso
-      delays = [300, 0];
+      // a compra lê primeiro (lotação 5) e para na barreira; a edição conta 4 e grava 4 enquanto isso
+      const stale = holdNextRead();
       const buy = buyAsPartner(event.id);
-      await sleep(80);
-      const edit = await updateEvent(app.organizerId, event.id, { capacity: 4 });
+      let edit: Awaited<ReturnType<typeof updateEvent>>;
+      try {
+        await stale.arrived;
+        edit = await updateEvent(app.organizerId, event.id, { capacity: 4 });
+      } finally {
+        stale.release();
+      }
       expect([edit.ok, (await buy).ok]).toEqual([true, true]);
       expect(await directOccupied(app.db, event.id)).toBe(5);
       expect(await auditViolations(app.db)).toEqual({ A1: 1 });
@@ -104,10 +133,15 @@ describe('mutação de protocolo: lockEvent sem FOR UPDATE', () => {
   it('C2: a compra que não relê o estado sob a trava deixa pendente em evento cancelado (A2)', async () => {
     await withApp(mutated, async (app) => {
       const event = await newEvent(app);
-      delays = [300, 0]; // a compra lê "publicado" e dorme; o cancelamento passa inteiro
+      // a compra lê "publicado" e para na barreira; o cancelamento passa inteiro
+      const stale = holdNextRead();
       const buy = buyAsPartner(event.id);
-      await sleep(80);
-      await cancel(app, event.id);
+      try {
+        await stale.arrived;
+        await cancel(app, event.id);
+      } finally {
+        stale.release();
+      }
       const result = await buy;
       expect(result.ok).toBe(true);
       if (result.ok) expect(await statusOf(app.db, result.value.ticketId)).toBe('pending');

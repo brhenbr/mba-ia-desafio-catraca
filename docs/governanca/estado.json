@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-11-29",
+  "atualizado_em": "2026-11-30",
   "features": [
     {
       "id": "F00",
@@ -8,8 +8,8 @@
       "dependencias": [],
       "status": "concluida",
       "branch": "feat/f00-base",
-      "relatorio_avaliacao": "docs/testes/avaliacoes/F00/2026-11-28-avaliacao-2.md",
-      "commit_avaliado": "40e5574"
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F00/2026-11-30-avaliacao-5.md",
+      "commit_avaliado": "9a9414c"
     },
     {
       "id": "F01",
@@ -66,10 +66,10 @@
       "nome": "Vitrine e Meus ingressos",
       "wave": 3,
       "dependencias": ["F01", "F02", "F03"],
-      "status": "em_avaliacao",
+      "status": "concluida",
       "branch": "feat/f06-vitrine",
-      "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F06/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "bb730c5"
     },
     {
       "id": "F07",
@@ -96,7 +96,7 @@
       "nome": "Painel",
       "wave": 3,
       "dependencias": ["F03", "F05"],
-      "status": "em_implementacao",
+      "status": "em_avaliacao",
       "branch": "feat/f09-painel",
       "relatorio_avaliacao": null,
       "commit_avaliado": null
@@ -106,10 +106,10 @@
       "nome": "Edição de evento (interface)",
       "wave": 3,
       "dependencias": ["F02", "F03", "F05"],
-      "status": "em_implementacao",
+      "status": "concluida",
       "branch": "feat/f10-edicao",
-      "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F10/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "41ff230"
     }
   ]
 }
