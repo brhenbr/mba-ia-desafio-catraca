@@ -53,3 +53,6 @@ Nos itens executados, fora o gate, o produto se comportou como o contrato descre
 - [x] Contrato completo, com mapeamento de F00-A01 a A10 e dos quatro XC
 - [ ] Avaliação final por instância nova
 - [ ] Estado atual do acordo e `estado.json`: não alterados (Governança)
+
+## Nova avaliação final autorizada
+A avaliação 8 reprovou por um item não verificado: o classificador negou ao avaliador a leitura de `spec.md` e `plano.md` da F00, exigida pela seção 4 do contrato. Causa provável (inferência): o texto de passagem excluía spec e plano sem deixar clara a exceção. Em 2026-11-30 a pessoa responsável escolheu a opção A: avaliador novo, com a leitura desses arquivos expressamente autorizada. Se houver nova negativa, ele para e relata.
