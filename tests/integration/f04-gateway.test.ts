@@ -7,6 +7,7 @@ import { authorize, resultsFor } from '../../src/modules/gateway/api.ts';
 import { appEnv, databaseUrl } from '../support/app-env.ts';
 import { burst, fulfilled, rejected } from '../support/burst.ts';
 import { countRows } from '../support/counts.ts';
+import { checkNotDeliveredEarly } from '../support/f04-due.ts';
 import { cardEnding, gatewayHttp, sleep, storedDelayMs, TEST_TOKEN, waitForOutcome, wallTimeOf } from '../support/f04-gateway.ts';
 
 const DELAYS: Record<string, number> = { '0001': 100, '0002': 150, '0003': 300, '0004': 250 };
@@ -91,20 +92,31 @@ describe('F04 gateway com atraso fixado no perfil de teste', () => {
   });
 
   it('ADR 0004: due_at e resultsFor usam clock_timestamp, não o início da transação', async () => {
-    await db.tx(async (tx) => {
-      await tx.query('SELECT pg_sleep(0.6)'); // como uma compra esperando a trava do evento
-      const created = await authorize(tx, cardEnding('0001'));
-      if (!created.ok) throw new Error(created.error);
-      const id = created.value.authorizationId;
-      const { rows } = await tx.query<{ ms: string }>(
-        'SELECT extract(epoch FROM due_at - now()) * 1000 AS ms FROM gateway_authorizations WHERE id = $1',
-        [id],
-      );
-      expect(Number(rows[0]?.ms)).toBeGreaterThanOrEqual(690);
-      expect((await resultsFor([id], tx)).size).toBe(0);
-      await tx.query('SELECT pg_sleep(0.2)');
-      expect((await resultsFor([id], tx)).get(id)).toBe('approved');
-    });
+    // Final 0003: 300 ms. A consulta "ainda não" só vale se terminar antes do due_at; se a máquina
+    // parar e o prazo vencer no meio, repete em outra transação.
+    const delay = DELAYS['0003'] as number;
+    for (let attempt = 1; ; attempt++) {
+      const early = await db.tx(async (tx) => {
+        await tx.query('SELECT pg_sleep(0.6)'); // como uma compra esperando a trava do evento
+        const created = await authorize(tx, cardEnding('0003'));
+        if (!created.ok) throw new Error(created.error);
+        const id = created.value.authorizationId;
+        const check = await checkNotDeliveredEarly(tx, id, tx);
+        const { rows } = await tx.query<{ ms: string }>(
+          'SELECT extract(epoch FROM due_at - now()) * 1000 AS ms FROM gateway_authorizations WHERE id = $1',
+          [id],
+        );
+        expect(Number(rows[0]?.ms)).toBeGreaterThanOrEqual(600 + delay - 10);
+        await tx.query('SELECT pg_sleep($1)', [(delay + 100) / 1000]);
+        expect((await resultsFor([id], tx)).get(id)).toBe('approved'); // com now() nunca venceria
+        return check;
+      });
+      if (early.conclusive) {
+        expect(early.delivered).toBe(0);
+        return;
+      }
+      if (attempt >= 10) throw new Error('nenhuma consulta terminou antes do due_at em 10 tentativas');
+    }
   });
 
   it('F04-A07: 30 autorizações simultâneas não se serializam', async () => {
