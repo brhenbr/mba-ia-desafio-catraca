@@ -1,6 +1,6 @@
 # F00 (base): implementação entregue para avaliação
 
-> **Registro datado (nota de 2026-11-30).** Descreve a entrega de 2026-11-28. O contrato foi consolidado depois: a lista "V01 a V24" e a seção "Itens que dependem de outras features" não existem mais nele, e as pendências 1, 2, 3 e 5 foram cobertas com a entrada das features. As rodadas de seed concorrente ficaram em 3 (rápido) e 8 (completo). O que vale hoje está no [contrato](../../engenharia/features/F00-base/contrato.md).
+> **Registro datado (nota de 2026-11-30).** Descreve a entrega de 2026-11-28. O contrato foi consolidado depois: a lista "V01 a V24" e a seção "Itens que dependem de outras features" não existem mais nele, e as pendências 1, 2, 3 e 5 foram cobertas com a entrada das features. As rodadas de seed concorrente ficaram em 3 (rápido) e 20 (completo), com 3 e 8 subidas simultâneas em cada uma. O que vale hoje está no [contrato](../../engenharia/features/F00-base/contrato.md).
 
 - **De → Para:** engenheiro → avaliador (via sessão principal)
 - **O quê:** feature F00 (wave 0) implementada na branch `feat/f00-base`: scaffold TypeScript/Node 24/Fastify, núcleo (`src/core/`), executores de migração (checksum) e seed, perfil de teste, `buildApp`, Docker/compose, wrapper `./catraca`, gates rápido e completo, `AGENTS.md` e `README.md`.

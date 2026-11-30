@@ -78,7 +78,7 @@ A correção tira a parte de produto (cerca de metade do tempo com disco normal)
 | 6 (achado) | spec da F00 §3.2 | quem lê `CATRACA_GATE_LEVEL` fora do `config` (wrapper, scripts e código de teste); a 404 igual vale para o que passa pela checagem de Origin |
 | 7 | plano da F00 | "quatro subidas" virou "várias subidas"; o trecho é marcado como estimativa da entrega original |
 | 8 | evidência do implementador | aviso de que é um retrato datado |
-| 9 | registro `2026-11-28-f00-implementacao.md` | nota de que "V01 a V24", a seção de dependências e as pendências não descrevem o contrato atual; rodadas de seed 3 e 8 |
+| 9 | registro `2026-11-28-f00-implementacao.md` | nota de que "V01 a V24", a seção de dependências e as pendências não descrevem o contrato atual; rodadas de seed concorrente: 3 (rápido) e 20 (completo), com 3 e 8 subidas simultâneas em cada uma |
 | 10 | registro `2026-11-30-correcao-uat.md` | "só mudam este registro" datado (depois veio `4096932`); pendência do acordo marcada como feita depois |
 | 11 | contrato da F00, seção 4 | inclui este registro |
 | 12 | contrato dos guardas, T2 | o máximo é impresso também na reprovação; aponta o ADR 0002 e `f00-pool.test.ts` |
@@ -117,3 +117,5 @@ Todas as execuções oficiais desta correção, seguidas, sobre o commit `7cc294
 
 ## Decisão da sessão principal
 Opção 1 (aceitar e documentar o limite com disco lento). As opções 3 e 4 trocam durabilidade ou verificação por tempo; a 2 exige redesenhar a F03 e reavaliá-la. Para mudar: abrir a opção 2 como nova correção. A branch passa por avaliação da F00 por instância nova antes do merge.
+
+Nota (2026-11-30): depois da entrega do engenheiro, a sessão principal alterou a seção "Estado atual" do acordo; a menção de que o acordo não foi alterado se refere à entrega do engenheiro. A avaliação 11 apontou o erro das rodadas de seed neste registro e no de 28/11, corrigido em seguida.
