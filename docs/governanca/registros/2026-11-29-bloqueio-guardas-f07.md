@@ -4,9 +4,9 @@
 - **Por quê:** a quebra nasceu na própria correção; a F07 aprovada fica intacta, inclusive a recusa extra dela. A opção A é a edição de `partner/routes.ts` que o classificador negou ao engenheiro dos testes ("Destructive or Unwanted Actions"): não foi executada por ninguém. A opção B mudaria comportamento de segurança aprovado.
 - **Para quê:** integrar a correção de segurança sem contornar a negativa. Conferido no histórico do engenheiro dos testes: depois da negativa ele não voltou a alterar `src/modules/partner` nem `src/core`.
 - **Como:** o engenheiro dos guardas altera só o núcleo, na branch dele; gates na branch e avaliação independente antes do merge. Para desfazer: reverter o commit dessa restauração e escolher outra opção.
-- **Pendências:** correção, gates, avaliação; revisão da pessoa responsável.
+- **Pendências:** revisão da pessoa responsável.
 
 ## Definition of Done
 - [x] Opções e negativa registradas
-- [ ] Branch corrigida, aprovada e integrada
+- [x] Branch corrigida, aprovada e integrada
 - [ ] Revisão da pessoa responsável
