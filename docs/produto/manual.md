@@ -68,3 +68,6 @@ O que está fora de escopo por decisão está no [PRD, §13](prd.md#13-fora-de-e
 - Ações negadas pela ferramenta e não refeitas: um ataque extra contra o token de teste ([registro](../governanca/registros/2026-11-30-guardas-integrada.md)) e uma sonda extra na avaliação da F05 ([relatório](../testes/avaliacoes/F05/2026-11-29-avaliacao-1.md), "Não executado ou bloqueado").
 - Partes entre features e seu ponto de verificação: [cobertura cross-feature](../testes/cobertura-cross-feature.md).
 - A validação do relatório de UAT e o aceite final pela pessoa responsável estão registrados em [acordo de trabalho, §6](../governanca/acordo-de-trabalho.md#6-estado-atual).
+
+## Limites observados no navegador
+Quatro defeitos de uso sem correção (NAV-01 a NAV-04, o primeiro de severidade média: a resposta de um envio na gestão pode ficar fora da primeira tela). Como reproduzir: [adendo do navegador](../testes/uat/adendo-navegador.md).

@@ -104,6 +104,7 @@ No modo padrão, `/internal/*` responde como uma rota que não existe e os atras
 | Porta de entrada dos agentes | [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` aponta para ele) |
 | Relatório de UAT e evidências | [`docs/testes/uat/relatorio-uat.md`](docs/testes/uat/relatorio-uat.md) |
 | Adendo do UAT (fluxo na main final) | [`docs/testes/uat/adendo-final.md`](docs/testes/uat/adendo-final.md) |
+| Teste em navegador real, e a natureza dos documentos de UAT | [`docs/testes/uat/adendo-navegador.md`](docs/testes/uat/adendo-navegador.md) e [`docs/testes/uat/README.md`](docs/testes/uat/README.md) |
 | Onde as partes cross-feature foram verificadas | [`docs/testes/cobertura-cross-feature.md`](docs/testes/cobertura-cross-feature.md) |
 | Estratégia de testes e roteiro do avaliador | [`docs/testes/`](docs/testes/README.md) |
 | Manual de uso e limites conhecidos | [`docs/produto/manual.md`](docs/produto/manual.md) |
