@@ -50,7 +50,7 @@ Revise `git diff da6082e bd514ad -- tests vitest.config.ts` e confira, nos teste
 O grupo isolado separa o teste dos outros arquivos, não do resto do host.
 
 ### Mudanças de verificação nos testes antigos
-No intervalo `da6082e bd514ad`. Nenhum arquivo de teste foi apagado; um caso (F03-A01) mudou de arquivo. Mudanças posteriores em testes antigos pertencem a outras entregas (a do UAT está no UAT-V12).
+No intervalo `da6082e bd514ad`. Nenhum arquivo de teste foi apagado; um caso (F03-A01) mudou de arquivo. Mudanças posteriores em testes antigos pertencem a outras entregas (a do UAT está no UAT-V12). Exceção: a mudança do C1 (`f08-checkin.test.ts`, XC-F08-F05) não aparece nesse intervalo, porque já estava na base (commit `08d2c55`, trazido pela F10); confira-a no arquivo do commit avaliado.
 
 | Teste | Antes | Agora |
 |---|---|---|

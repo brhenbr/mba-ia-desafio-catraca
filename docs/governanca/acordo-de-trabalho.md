@@ -60,23 +60,12 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Enunciado do desafio (fonte das regras): `~/catraca-privado/enunciado.pdf`, fora do repositório.
 
 ## 6. Estado atual
-- Fases 0, 1 e 2 fechadas. Fase 3 (Base) fechada. Fase 4 (construção) fechada: F00 a F10 integradas.
-- Feito: ambiente, repositório, agentes (`.claude/agents/`), skills (`.claude/skills/`), protocolo de passagem e estrutura de pastas.
-- Feito na fase 1: PRD (`docs/produto/prd.md`) escrito pelo PO e revisado pelos três arquitetos; ajustes e rejeições no registro `2026-11-28-prd-divisao-features.md`.
-- Decisão da pessoa responsável (2026-11-28): delegou ao PO a divisão em features e aos arquitetos as decisões técnicas; não decide nesses pontos.
-- Feito na fase 2: ADRs, C1/C2 (`docs/arquitetura/`), C3, contratos, estados e sequências (`software/`), modelos e `audit.sql` (`dados/`), estratégia de testes (`docs/testes/`). Decisões técnicas delegadas aos arquitetos (registros em `docs/governanca/registros/`).
-- F00 (Base) aprovada na avaliação 2 (`docs/testes/avaliacoes/F00/2026-11-28-avaliacao-2.md`, commit avaliado 40e5574) e integrada à `main` por PR. A avaliação 1 reprovou e permanece como histórico.
-- Feito: `fluxo-avaliador.md` alinhado aos formulários e `data-testid` (9 lacunas de testabilidade registradas para os arquitetos em `2026-11-28-fluxo-avaliador-alinhado.md`); arquivo de estado em `docs/governanca/estado.json`.
-- Wave 1: F01 (PR #3), F02 (PR #2) e F04 (PR #5) integradas. A avaliação 1 da F04, inconclusiva pelo relógio do host, permanece como histórico.
-- Wave 2: F05 (PR #4) e F03 (PR #6) integradas.
-- Wave 3: F06 (PR #10), F07 (PR #7), F08 (PR #8) e F10 (PR #9) integradas. Ocorrências em `registros/2026-11-29-avaliacao-f07-ocorrencias.md` e `2026-11-29-relatorio-f06-bloqueado.md` (resolvido com novas avaliações). F09 integrada (PR #12).
-- `fix/core-guards` (segurança dos guardas e estabilização de testes) integrada (PR #11); registro `2026-11-30-guardas-integrada.md`.
-- Fase 5: UAT executado sobre 343f346 (`docs/testes/uat/relatorio-uat.md`); veredito proposto pelo testador: aprovar com ressalvas, sem aceitar a entrega ainda. **Validação da pessoa responsável pendente.**
-- Triagem (sessão principal): UAT-02, UAT-03 e UAT-04 em correção na `fix/uat` (UAT-04: seção de exemplo só no perfil de teste, decisão a revisar); UAT-01 (README) na fase 6; itens baixos ficam documentados no relatório.
-- Correções do UAT integradas (PR #13).
-- Fase 6: README, manual, cobertura entre features e contrato completo da F00 integrados (PR #14). PRD passou a declarar F02 → F09 (XC-F09-F02) e a F09 foi reavaliada e aprovada. A avaliação 8 da F00 reprovou por um item não verificado (leitura de spec e plano negada ao avaliador), sem defeito de produto; **decisão da pessoa responsável pendente**.
-- Fluxo do avaliador repetido na main (1e6907f): passos 1 a 17 aprovados; passo 18 não passa só pela F00 (`docs/testes/uat/adendo-final.md`).
-- Próximo passo (depende da pessoa responsável): decidir a avaliação final da F00; validar o UAT; aceite. Decisões a revisar: `decisoes-na-ausencia.md`.
+Status por feature e relatório mais recente: [estado.json](estado.json).
+- **Fases 0 a 4 fechadas:** fundação, produto (PRD revisado pelos três arquitetos), arquitetura e construção. F00 a F10 integradas à `main` por PRs. Entrega inicial da F00: registro `registros/2026-11-28-f00-implementacao.md`. Correções posteriores da F00: guardas e testes (PR #11, `registros/2026-11-30-guardas-integrada.md`) e UAT (PR #13, `registros/2026-11-30-correcao-uat.md` e `2026-11-30-uat-correcoes-integradas.md`).
+- **Fase 5:** relatório em `docs/testes/uat/relatorio-uat.md` (anterior às correções) e fluxo repetido na `main` (`docs/testes/uat/adendo-final.md`): passos 1 a 17 aprovados.
+- **Fase 6:** README, manual e cobertura entre features integrados (PR #14); F02 → F09 declarada no PRD e F09 reavaliada e aprovada.
+- **Avaliação final da F00:** a 8 reprovou por um item não verificado; a pessoa responsável autorizou nova avaliação (2026-11-30). A 9 executou essa autorização e reprovou só na verificação documental (três incoerências de documentos), corrigidas em seguida. Nova avaliação em andamento.
+- **Pendente da pessoa responsável:** validar o UAT (teste de aceitação, ainda não realizado), revisar `decisoes-na-ausencia.md` e dar o aceite final.
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.

@@ -14,7 +14,6 @@ Dono: engenheiro. Spec: [spec.md](spec.md). Verificação: [contrato.md](contrat
 | 8 | Testes de integração de F00 | perfil e 404, migrações e seed sob concorrência, módulos em branches paralelas, fronteiras de imports, documentos | `./catraca gates` |
 | 9 | Documentação | `AGENTS.md`, `README.md` (credenciais geradas da fonte única) | teste de documentos |
 | 10 | Evidência e passagem | `evidencia-implementador.md`, registro de passagem, push | comandos de `up`, `down`, `gates` e `gates --full` |
-
 | 11 | Correções da avaliação 1 | script de credenciais sem dependências com `--check` e teste do ramo negativo; `FALHA` em erro de tipos; casos explícitos de checksum; diferença real entre gate rápido e completo; contrato com dependências marcadas | `./catraca gates` (3x) e `gates --full` |
 
 ## Riscos e decisões

@@ -56,3 +56,5 @@ Nos itens executados, fora o gate, o produto se comportou como o contrato descre
 
 ## Nova avaliação final autorizada
 A avaliação 8 reprovou por um item não verificado: o classificador negou ao avaliador a leitura de `spec.md` e `plano.md` da F00, exigida pela seção 4 do contrato. Causa provável (inferência): o texto de passagem excluía spec e plano sem deixar clara a exceção. Em 2026-11-30 a pessoa responsável escolheu a opção A: avaliador novo, com a leitura desses arquivos expressamente autorizada. Se houver nova negativa, ele para e relata.
+
+A avaliação 9 leu os arquivos autorizados, sem negativa, e reprovou só na seção 4: o contrato dos guardas atribuía ao intervalo uma mudança que já estava na base (08d2c55); o "Estado atual" não citava o registro de entrega da F00; e ainda dizia que a decisão estava pendente. Corrigidos os três documentos e uma linha em branco na tabela do plano. Nenhum item de produto mudou. Segue nova avaliação.

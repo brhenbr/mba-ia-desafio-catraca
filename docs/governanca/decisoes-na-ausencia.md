@@ -19,6 +19,5 @@
 - **Contêiner avulso:** `catraca-db-1`, deixado por um incidente na implementação da F02, foi parado ao fim, sem apagar o volume. Para religar: `docker start catraca-db-1`.
 
 ## Pendente da pessoa responsável
-- Decidir a nova avaliação final da F00 (a avaliação 8 reprovou por um item não verificado).
 - Validar o [relatório de UAT](../testes/uat/relatorio-uat.md) e o [adendo](../testes/uat/adendo-final.md).
 - Aceite final.
