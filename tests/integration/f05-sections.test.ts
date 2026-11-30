@@ -217,12 +217,23 @@ describe('addSection derruba a subida quando mal usado', () => {
 });
 
 describe('duas aplicações não compartilham seções', () => {
-  it('um buildApp sem o módulo novo mostra só a seção de exemplo, e no perfil padrão a gestão funciona', async () => {
+  it('um buildApp sem o módulo novo não herda seções; no perfil padrão não há seção nem rota de exemplo', async () => {
     const plain = await buildManageApp({ profile: 'default' });
     try {
       const { a: owner } = await seedPeople();
       const { id } = await createByForm(plain, owner);
-      expect(sectionIds((await get(plain, `/manage/events/${id}`, owner)).payload)).toEqual(['example']);
+      const managed = await get(plain, `/manage/events/${id}`, owner);
+      expect(managed.statusCode).toBe(200);
+      expect(sectionIds(managed.payload)).toEqual([]);
+      expect(managed.payload).not.toMatch(/Seção de exemplo|example-form/);
+
+      // A rota não existe: o dono recebe a mesma resposta de um caminho desconhecido.
+      const url = `/manage/events/${id}/example`;
+      expect(shape(await get(plain, url, owner))).toEqual(shape(await get(plain, '/rota-que-nao-existe', owner)));
+      expect(shape(await post(plain, url, owner, { note: 'x' }))).toEqual(
+        shape(await post(plain, '/rota-que-nao-existe', owner, { note: 'x' })),
+      );
+      expect((await get(plain, url)).statusCode).toBe(404);
     } finally {
       await plain.close();
     }
