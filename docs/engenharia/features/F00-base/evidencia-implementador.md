@@ -1,6 +1,6 @@
 # F00: evidência do implementador
 
-Saída de comandos rodados pelo engenheiro em 2026-11-28 (WSL Ubuntu 24.04, Docker 29.9.3, Compose v5.7.0). **Não substitui a avaliação**: quem implementa não avalia. Commit de código: `eb94831`.
+Saída de comandos rodados pelo engenheiro em 2026-11-28 (WSL Ubuntu 24.04, Docker 29.9.3, Compose v5.7.0). **Não substitui a avaliação**: quem implementa não avalia. Commit de código: `eb94831`. É um retrato das datas indicadas: totais de testes, durações e respostas (por exemplo, o 404 com chave válida, anterior à F07) não descrevem o commit atual.
 
 ## 1. reset, up, down, up, reset
 ```text

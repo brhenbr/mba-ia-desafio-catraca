@@ -15,7 +15,7 @@ Dentro:
 - Gates rápido e completo, com testes de unidade, integração e ciclo de vida do ambiente.
 - `AGENTS.md` (comandos e mapa) e `README.md`.
 
-Fora (de outras features): contas e seed de contas (F01), eventos (F02), gateway (F04), ingressos (F03), gestão (F05), vitrine, parceiros, check-in, painel e edição (F06 a F10). As rotas `/api/partner/*` e a vitrine existem aqui só como guarda e página de abertura (ver §4.4 e §4.5).
+Fora (de outras features): contas e seed de contas (F01), eventos (F02), gateway (F04), ingressos (F03), gestão (F05), vitrine, parceiros, check-in, painel e edição (F06 a F10). As rotas `/api/partner/*` e a vitrine existem aqui só como guarda e página de abertura (ver §4, itens 3 e 4).
 
 ## 3. Comportamento por superfície
 
@@ -23,8 +23,8 @@ Fora (de outras features): contas e seed de contas (F01), eventos (F02), gateway
 | Comando | Efeito |
 |---|---|
 | `up [--test] [--delay <final>=<ms>]...` | `docker compose up -d --build --wait`; só retorna com `app` saudável e a sondagem de fumaça aprovada (`GET /` 200, `GET /api/partner/events` 401). `--delay` exige `--test` |
-| `down` | `docker compose down --remove-orphans` (preserva o volume) |
-| `reset` | `docker compose down -v --remove-orphans` (apaga dados) |
+| `down` | `docker compose --profile tests down --remove-orphans`, com o `-p` do projeto (preserva o volume) |
+| `reset` | `docker compose --profile tests down -v --remove-orphans`, com o `-p` do projeto (apaga dados) |
 | `restart` | reinicia só o `app` e espera ficar saudável, mantendo o perfil |
 | `audit [eventId]` | executa `docs/arquitetura/dados/audit.sql` por `psql` no container `db` |
 | `gates [--full]` | `tsc --noEmit` + vitest (reporter verbose) no container `tests` (banco `catraca_test` recriado) + ciclo de vida do ambiente em projeto compose isolado; imprime o total de testes; código 0 só se tudo passar e o total for maior que zero; falha sempre com a palavra `FALHA` e código diferente de 0 (tipos, teste ou ciclo de vida); confere o teto de duração (5 min rápido, 25 min completo) |
@@ -35,8 +35,8 @@ Host: só Docker (com Compose) e Git. O perfil escolhido em `up` fica em `.catra
 
 ### 3.2 Aplicação
 - Ordem de subida: configuração, migrações (sob `pg_advisory_lock`), seed (sob `pg_advisory_xact_lock`, tudo em uma transação), registro dos módulos, abertura da porta. `GET /healthz` só responde depois.
-- Rota desconhecida e `/internal/*` fora do perfil de teste respondem a mesma página 404.
-- Perfil de teste (`CATRACA_PROFILE=test`): `/internal/*` exige `X-Test-Token` (ausente ou inválido: 401). Variáveis de teste (`GATEWAY_DELAY_MS_<final>`, `CATRACA_GATE_LEVEL`, token) só são lidas por `config` nesse perfil.
+- Rota desconhecida e `/internal/*` fora do perfil de teste respondem a mesma página 404 (quando passam pela checagem de Origin acrescentada por F01: [contratos](../../../arquitetura/software/contratos.md) §12).
+- Perfil de teste (`CATRACA_PROFILE=test`): `/internal/*` exige `X-Test-Token` (ausente ou inválido: 401). No produto, só `config` lê variáveis de ambiente, e as de teste (`GATEWAY_DELAY_MS_<final>`, `CATRACA_GATE_LEVEL`, `CATRACA_TEST_TOKEN`) só valem nesse perfil; o wrapper, os scripts dos gates e o código de teste (`tests/support/gate-level.ts`) leem `CATRACA_GATE_LEVEL` por conta própria.
 - `buildApp({ overrides, config, modulesDir })` é a única fábrica; `main.ts` nunca passa `overrides`.
 
 ### 3.3 Convenções para features (ADR 0008)

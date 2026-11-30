@@ -23,7 +23,7 @@ interface Db extends Queryable { tx<T>(fn: (tx: Tx) => Promise<T>): Promise<T>; 
 interface Clock { now(): Date }                 // injetável em teste
 interface CodeGenerator { next(): string }      // 8 chars [A-Z0-9]; injetável para forçar colisão
 interface ModuleContext {
-  app: FastifyInstance; db: Db /* pool HTTP, 20 conexões */; bgDb: Db /* pool próprio de 2, só para laços de fundo (ADR 0002) */; config: Config; clock: Clock; codes: CodeGenerator; logger: FastifyBaseLogger;
+  app: FastifyInstance; db: Db /* pool HTTP, 8 conexões (ADR 0002) */; bgDb: Db /* pool próprio de 2, só para laços de fundo (ADR 0002) */; config: Config; clock: Clock; codes: CodeGenerator; logger: FastifyBaseLogger;
   background: { every(name: string, ms: number, fn: (db: Db) => Promise<void>): void };  // laços recebem bgDb; sem sobreposição da mesma tarefa
   manage?: unknown;              // F05 preenche; consumidores usam getManageApi(ctx) (§5)
   overrides?: Readonly<ModuleOverrides>;  // só existe quando a suíte passa overrides ao buildApp (§12)
@@ -31,7 +31,7 @@ interface ModuleContext {
 interface Module { name: string; dependsOn: string[]; register(ctx: ModuleContext): void | Promise<void> }
 // config: único ponto de leitura de env; ignora variáveis de teste fora de CATRACA_PROFILE=test (ADR 0007)
 ```
-`core/money`: `parseReais(text: string): Result<number, 'invalid_price'>` (regex `^\d+([.,]\d{1,2})?$`, inteiro, > 0) e `formatReais(cents): string`. `core/time`: `parseLocalDateTime(text)`, `toApiIso(date)`.
+`core/money`: `parseReais(text: string): Result<number, 'invalid_price'>` (ignora espaços nas pontas; regex `^\d+([.,]\d{1,2})?$`; devolve centavos inteiros, maiores que 0 e até 100.000.000, isto é, R$ 1.000.000,00) e `formatReais(cents): string`. `core/time`: `parseLocalDateTime(text, offset?): Date | null` e `toApiIso(date, offset?): string` (deslocamento padrão `-03:00`).
 
 ## 1. F01 accounts
 
@@ -376,17 +376,15 @@ declare function buildApp(opts?: BuildAppOptions):
 - `main.ts` chama `buildApp()` **sem** `overrides`; não há variável de ambiente, rota nem gancho que os injete em produção.
 - `clock` e `codes` entram no `ModuleContext` como hoje.
 
-**Repasse aos módulos (a implementar na F03).** Hoje o núcleo aceita `lockEvent` e `cancellationHandlers` e os ignora.
-1. `src/core/types.ts`: declarar `ModuleOverrides` e `ModuleContext.overrides?`.
-2. `src/core/app.ts`: `AppOverrides extends ModuleOverrides`; definir `ctx.overrides = { lockEvent, cancellationHandlers }` antes do laço de `register`, **somente** se ao menos um foi passado (senão `undefined`).
-3. `src/modules/events/index.ts`: passar a `createEventsService` `lockEvent: ctx.overrides?.lockEvent as LockEventFn | undefined` e `extraCancellationHandlers: ctx.overrides?.cancellationHandlers ?? []`.
-4. `src/modules/events/domain/service.ts`: o `lockEvent` das dependências já é usado por F02 e exposto por `api.lockEvent`, então F03 recebe a mesma versão. Em `cancelEvent`, rodar os tratadores registrados e **depois** os adicionais, na mesma transação. `registerCancellationHandler` não muda.
+**Repasse aos módulos (entregue na F03).** Foi a exceção declarada ao c4-codigo §7: a branch da F03 tocou, fora do próprio módulo, só os quatro arquivos abaixo, por este motivo.
+1. `src/core/types.ts` declara `ModuleOverrides` e `ModuleContext.overrides?`.
+2. `src/core/app.ts`: `AppOverrides extends ModuleOverrides`; define `ctx.overrides = { lockEvent, cancellationHandlers }` antes do laço de `register`, **somente** se ao menos um foi passado (senão `undefined`).
+3. `src/modules/events/index.ts` passa a `createEventsService` `lockEvent: ctx.overrides?.lockEvent as LockEventFn | undefined` e `extraCancellationHandlers: ctx.overrides?.cancellationHandlers ?? []`.
+4. `src/modules/events/domain/service.ts`: o `lockEvent` das dependências é o usado por F02 e o exposto por `api.lockEvent`, então F03 recebe a mesma versão. `cancelEvent` roda os tratadores registrados e **depois** os adicionais, na mesma transação. `registerCancellationHandler` não mudou.
 
-Os tratadores injetados são **adicionais**, não substitutos (isto troca a regra anterior deste contrato). Assim o teste de falha prova que o efeito já aplicado pelo tratador real de F03 é desfeito: `cancelEvent` lança, o evento segue `published` e os ingressos ficam como antes.
+Os tratadores injetados são **adicionais**, não substitutos. Assim o teste de falha prova que o efeito já aplicado pelo tratador real de F03 é desfeito: `cancelEvent` lança, o evento segue `published` e os ingressos ficam como antes.
 
-Provas no gate completo, via `buildApp`, sem instanciar o serviço à mão: (a) com `lockEvent` sem `FOR UPDATE` (pode esperar após o `SELECT` para abrir a janela), a rajada de compras estoura a lotação em ao menos uma rodada, e o teste só passa se o estouro aparecer; (b) o tratador adicional que falha, como acima; (c) um `buildApp` seguinte sem `overrides` não herda nada.
-
-Exceção declarada ao c4-codigo §7: a branch da F03 toca, fora do próprio módulo, **só** esses quatro arquivos por este motivo, e o plano e o registro da F03 os citam. A F05, em paralelo, não os altera.
+Provas em `tests/integration/f03-mutation.test.ts`, nos dois níveis do gate, via `buildApp`, sem instanciar o serviço à mão: (a) com `lockEvent` sem `FOR UPDATE` (pode esperar após o `SELECT` para abrir a janela), a rajada de compras estoura a lotação em ao menos uma rodada, e o teste só passa se o estouro aparecer; (b) o tratador adicional que falha, como acima; (c) um `buildApp` seguinte sem `overrides` não herda nada.
 
 ## 13. Formulários (HTML, sem JavaScript)
 Campos fixos (ADR 0005 item 12): `name`, `email`, `password`, `location` (mapeia para `venue` do domínio), `startsAt` (`datetime-local`, deslocamento `-03:00`), `capacity`, `price` (reais, texto), `cardNumber`, `code`, mais `nonce` na compra. Todo POST exige Origin do produto (ADR 0006). Sucesso = **303**; erro de validação = **422** re-renderizando a página com `data-testid="form-error"`; nenhum formulário responde 200 com erro.

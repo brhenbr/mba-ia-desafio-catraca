@@ -59,7 +59,8 @@ O que está fora de escopo por decisão está no [PRD, §13](prd.md#13-fora-de-e
 - No perfil de teste, byte nulo em rotas `/internal` responde 500 genérico ([registro](../governanca/registros/2026-11-30-correcao-uat.md)).
 
 ### Operação e testes
-- **Folga curta do gate rápido:** 231 a 238 s para um teto de 300 s no UAT, com imagem em cache; há no histórico uma execução de 321 s e outras acima do teto sob carga externa. O teste de latência (resposta da compra abaixo de 1 s) também já reprovou com a máquina disputada ([registro](../governanca/registros/2026-11-30-guardas-correcao-avaliacao-3.md)).
+- **Folga curta do gate rápido:** 231 a 238 s para um teto de 300 s no UAT, com imagem em cache; há no histórico uma execução de 321 s e outras acima do teto sob carga externa. O teste de latência (resposta da compra abaixo de 1 s) também já reprovou, com a máquina disputada ([registro](../governanca/registros/2026-11-30-guardas-correcao-avaliacao-3.md)) e com ela livre.
+- **Resposta da compra depende do disco:** compras do mesmo evento são gravadas uma por vez, e a última de uma rajada espera as anteriores chegarem ao disco. Em disco com gravação lenta, uma rajada de 30 pode passar de 1 s ([registro](../governanca/registros/2026-11-30-latencia-gate.md)).
 - **Auditoria com falso positivo (UAT-14):** 16 ou mais dígitos seguidos num campo de texto (ex.: no e-mail) fazem o `./catraca audit` acusar a regra A8.
 
 ### O que não foi verificado

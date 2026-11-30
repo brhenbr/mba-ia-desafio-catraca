@@ -19,5 +19,5 @@ Dono: engenheiro. Spec: [spec.md](spec.md). Verificação: [contrato.md](contrat
 ## Riscos e decisões
 - **Sem F01/F07/F06 ainda:** guarda de parceiro e abertura de `/` no núcleo, conforme spec §4; contradição com o PRD registrada em `docs/governanca/registros/2026-11-28-f00-implementacao.md`.
 - **Ciclo de vida em projeto isolado** (`catraca-gate`, porta 18181) para que `gates` nunca derrube nem apague o ambiente do produto.
-- **Tempo do gate rápido:** suíte do container em segundos; o resto é o ciclo de vida do ambiente (build em cache, quatro subidas). Teto de 5 min medido pelo wrapper.
+- **Tempo do gate rápido:** suíte do container em segundos; o resto é o ciclo de vida do ambiente (build em cache e várias subidas). Teto de 5 min medido pelo wrapper. Estimativa da entrega original; a suíte cresceu com as features seguintes.
 - **Teste de merge paralelo** usa `git` dentro do container `tests` (instalado na imagem) e cópia do `src/` real, para provar que as branches só criam a própria pasta.

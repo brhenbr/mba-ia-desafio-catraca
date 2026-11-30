@@ -150,7 +150,7 @@ O produto é um MVP local; performance serve a prazos do brief, não a escala.
 | Faixas do gateway | 2,0 a 4,0 s e 32 a 38 s; 30 simultâneas sem serialização (F04-A07) | Completo |
 | Cancelamento | <= 10 s | Seção 5 |
 | Painel e vagas | Leitura única em uma instrução; resposta < 1 s com 100 ingressos | Integração |
-| Pool de conexões | 30 e 50 compras simultâneas sem erro de aquisição (pool de 20, ADR 0002) e laço de resolução não esfomeado (pool próprio): `confirmed` em até 5 s **durante** a rajada | Teste de integração com rajada de 50 e sondagem do laço |
+| Pool de conexões | 30 e 50 compras simultâneas sem erro de aquisição (pool de 8, ADR 0002) e laço de resolução não esfomeado (pool próprio): `confirmed` em até 5 s **durante** a rajada | Teste de integração com rajada de 50 e sondagem do laço |
 | Folga do laço | Atraso de aplicação do resultado <= 0,5 s após o instante do gateway (PRD, seção F04) | Comparar `due_at` com a mudança de status |
 
 Fase 5 repete as medidas de fora, no modo padrão, e registra os valores no relatório (sem teste de carga além disso: fora do escopo).
