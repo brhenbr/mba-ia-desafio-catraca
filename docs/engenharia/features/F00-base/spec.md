@@ -29,7 +29,7 @@ Fora (de outras features): contas e seed de contas (F01), eventos (F02), gateway
 | `audit [eventId]` | executa `docs/arquitetura/dados/audit.sql` por `psql` no container `db` |
 | `gates [--full]` | `tsc --noEmit` + vitest (reporter verbose) no container `tests` (banco `catraca_test` recriado) + ciclo de vida do ambiente em projeto compose isolado; imprime o total de testes; código 0 só se tudo passar e o total for maior que zero; falha sempre com a palavra `FALHA` e código diferente de 0 (tipos, teste ou ciclo de vida); confere o teto de duração (5 min rápido, 25 min completo) |
 
-Diferença entre os níveis nesta feature: o completo usa mais rodadas (subidas e seeds simultâneas 8 e 20 contra 3) e, no ciclo de vida, 8 seeds simultâneas e 3 ciclos extras de `down`/`up`. Tempo real do gateway (30, 32 a 38 e 45 s) e mutações entram com F04 e F03.
+Diferença entre os níveis: ver [contrato](contrato.md), V20 (na entrega da F00 eram só rodadas e ciclos a mais; o tempo real do gateway entrou com F04 e F03).
 
 Host: só Docker (com Compose) e Git. O perfil escolhido em `up` fica em `.catraca/up.env` (ignorado pelo Git) e é reaproveitado por `restart`.
 

@@ -30,6 +30,8 @@ Host: só Docker (Compose v2) e Git. Tudo roda por `./catraca`; detalhes e ender
 
 Rodar a suíte direto no container (sem o ciclo de vida): `docker compose --profile tests run --rm --build tests`.
 
+Outros ambientes na mesma máquina: `CATRACA_PROJECT` e `CATRACA_PORT` (produto), `CATRACA_GATE_PROJECT` e `CATRACA_GATE_PORT` (gates); com `docker compose` direto, passe `-p`.
+
 ## Convenções para entrar sem conflito
 - Uma feature é uma pasta `src/modules/<nome>/` (`index.ts`, `api.ts`, `migrations/`, `seed.ts`, `internal.ts`); nenhum arquivo central lista módulos, rotas, migrações ou seeds. Regras: [c4-codigo](docs/arquitetura/software/c4-codigo.md) e [ADR 0008](docs/arquitetura/adr/0008-convencoes-de-modulo.md).
 - A branch de uma feature só altera a pasta do seu módulo, os testes dela e arquivos **novos** em `tests/support/`. Mudança em `src/core/` sai da branch.
@@ -48,8 +50,12 @@ Rodar a suíte direto no container (sem o ciclo de vida): `docker compose --prof
 | PRD | `docs/produto/prd.md` |
 | ADRs, C4, contratos e dados | `docs/arquitetura/` |
 | Estratégia de testes e fluxo do avaliador | `docs/testes/` |
+| Relatórios de avaliação, um diretório por feature | `docs/testes/avaliacoes/` |
+| Relatório de UAT | `docs/testes/uat/relatorio-uat.md` |
+| Cobertura cross-feature das partes bloqueadas | `docs/testes/cobertura-cross-feature.md` |
+| Manual de uso e limites conhecidos | `docs/produto/manual.md` |
 | Engenharia por feature (spec, plano, contrato) | `docs/engenharia/features/` |
-| Contrato de F00 | `docs/engenharia/features/F00-base/contrato.md` |
+| Contrato de F00 (inclui os dois contratos de correção) | `docs/engenharia/features/F00-base/contrato.md` |
 | Wrapper de comandos | `catraca` |
 | Compose e imagem | `compose.yaml`, `Dockerfile` |
 | Núcleo (F00) | `src/core/` |

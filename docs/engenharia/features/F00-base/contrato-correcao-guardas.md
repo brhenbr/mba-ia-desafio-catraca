@@ -1,9 +1,9 @@
 # F00: correção dos guardas, testes sob carga e gate: contrato de verificação
 
-Dono: engenheiro (escreve); avaliador (executa). Basta este contrato, o código do commit, PRD, README, `AGENTS.md` e `contratos.md`.
+Dono: engenheiro (escreve); avaliador (executa). Parte do [contrato da F00](contrato.md) (a seção 0 de lá diz como executar os três na `main`). Basta este contrato, o código do commit, PRD, README, `AGENTS.md` e `contratos.md`.
 
-## O que a branch muda
-A base de comparação é o commit `da6082e` da `main` (já incluído na branch, com F01 a F08 e F10).
+## O que a correção mudou
+A mudança entrou na `main` pelo PR #11. Os `git diff` deste contrato usam o intervalo fixo `da6082e bd514ad` (a `main` antes da correção, já com F01 a F08 e F10, e o merge do PR #11), porque a `main` segue adiante. Os demais comandos valem no commit avaliado.
 
 | Parte | Mudança |
 |---|---|
@@ -31,10 +31,10 @@ Docker (Compose v2), Git e `curl`; raiz do repositório no commit informado. `WE
 | G5 | `./catraca gates` e procurar `f00-guards-bypass` e `f07-` na saída | todos aprovados. Leia `f00-guards-bypass.test.ts`: HTTP real; rota de parceiro de exemplo (sem o hook da F07) por formas alternativas negada sem chave; formas parecidas que não alcançam a rota; caminho sem rota; rota curinga `/*`; isenção de sessão só pela rota casada; união com as rotas reais; `isPartnerPath` usado só para recusar |
 | G6 | prova de que o teste detecta a falha: em um clone descartável, `git checkout ec0eb3d -- src/core/guards.ts src/core/app.ts src/modules/accounts/session-plugin.ts src/modules/manage/guard.ts` e rodar `docker compose -p <projeto> --profile tests run --rm --build tests sh -c 'npx vitest run tests/integration/f00-guards-bypass.test.ts'`; depois descartar o clone e rodar `docker compose -p <projeto> --profile tests down` | o arquivo reprova (dezenas de casos, entre eles `/api/%70artner/events`, `/%61pi/partner/events`, `http://x/api/partner/events` e `/%69nternal/clock`) |
 | G6a | o teste distingue "só a rota casada" de "rota ou caminho": em um clone descartável do commit avaliado, fazer `isExempt` (`src/core/request-scope.ts`) devolver verdadeiro se a rota casada **ou** `requestPath` estiver sob o prefixo, e rodar o arquivo como no G6 | reprovam os 8 casos `POST ... sem Origin: 403, e a rota não executa` do bloco "caminho sob o prefixo não isenta rota casada fora dele" (rotas `/*` e `/:area/:segundo/livre`) |
-| G7 | `git grep -nE "raw\.url\|req\.url\|request\.url" -- src`; `git grep -n isPartnerPath -- src`; `git diff --name-only da6082e HEAD -- src` | URL crua lida só em `src/core/request-scope.ts` e em `isPartnerPath` (`src/core/guards.ts`; a outra ocorrência é comentário); `isPartnerPath` usado só em `src/modules/partner/routes.ts`, na recusa com `401`; o diff lista só `core/app.ts`, `core/guards.ts`, `core/request-scope.ts`, `accounts/session-plugin.ts` e `manage/guard.ts` |
+| G7 | `git grep -nE "raw\.url\|req\.url\|request\.url" -- src`; `git grep -n isPartnerPath -- src`; `git diff --name-only da6082e bd514ad -- src` | URL crua lida só em `src/core/request-scope.ts` e em `isPartnerPath` (`src/core/guards.ts`; a outra ocorrência é comentário); `isPartnerPath` usado só em `src/modules/partner/routes.ts`, na recusa com `401`; o diff lista só `core/app.ts`, `core/guards.ts`, `core/request-scope.ts`, `accounts/session-plugin.ts` e `manage/guard.ts` |
 
 ## B. Testes sensíveis à carga
-Revise `git diff da6082e HEAD -- tests vitest.config.ts` e confira, nos testes e na saída verbose do gate:
+Revise `git diff da6082e bd514ad -- tests vitest.config.ts` e confira, nos testes do commit avaliado e na saída verbose do gate:
 
 | Item | Onde | O que tem de continuar verificado |
 |---|---|---|
@@ -50,7 +50,7 @@ Revise `git diff da6082e HEAD -- tests vitest.config.ts` e confira, nos testes e
 O grupo isolado separa o teste dos outros arquivos, não do resto do host.
 
 ### Mudanças de verificação nos testes antigos
-Em relação a `da6082e`. Nenhum arquivo de teste foi apagado; um caso (F03-A01) mudou de arquivo.
+No intervalo `da6082e bd514ad`. Nenhum arquivo de teste foi apagado; um caso (F03-A01) mudou de arquivo. Mudanças posteriores em testes antigos pertencem a outras entregas (a do UAT está no UAT-V12).
 
 | Teste | Antes | Agora |
 |---|---|---|
@@ -77,7 +77,7 @@ Em relação a `da6082e`. Nenhum arquivo de teste foi apagado; um caso (F03-A01)
 | Item | Comando | Resultado esperado |
 |---|---|---|
 | D1 | `DOCKER_HOST=unix:///nonexistent/docker.sock ./catraca down; echo $?` (a variável vale só nesse comando) | `o daemon do Docker não responde` e código diferente de 0 |
-| D2 | `git diff da6082e HEAD -- catraca scripts compose.yaml Dockerfile package.json` | a única mudança é essa conferência do daemon em `catraca`; etapas do gate e tetos (300 s e 1500 s) iguais |
+| D2 | `git diff da6082e bd514ad -- catraca scripts compose.yaml Dockerfile package.json`; no commit avaliado, ler os tetos em `catraca` | no intervalo, a única mudança é essa conferência do daemon em `catraca`; etapas do gate iguais; tetos de 300 s e 1500 s |
 | G8 | `./catraca gates; echo $?` | código `0`, `TESTES EXECUTADOS: N` maior que zero, `CICLO DE VIDA: OK` e duração dentro de 300 s |
 | G9 | `./catraca gates --full; echo $?` | código `0`, mesmas linhas, dentro de 1500 s |
 
@@ -85,4 +85,4 @@ Em relação a `da6082e`. Nenhum arquivo de teste foi apagado; um caso (F03-A01)
 No perfil de teste, um parâmetro de caminho com mais de 100 caracteres numa rota paramétrica de `/internal` recebe `414` (`FST_ERR_MAX_PARAM_LENGTH`) sem token, e não `401`: o roteador responde antes de qualquer hook. Nenhum manipulador roda; no perfil padrão a resposta é `404`. Registrado em contratos §12; não corrigido. A avaliação 4 observou o mesmo `414`, no perfil de teste, em `/manage/events/<id longo>` sem sessão; também não corrigido.
 
 ## Fora deste contrato
-Demais comportamento de F00 a F08, já avaliado; tela de login e validação de `next`; folga futura do teto com features ainda não integradas.
+Demais comportamento de F00 a F10, avaliado nos contratos próprios; tela de login e validação de `next`.
