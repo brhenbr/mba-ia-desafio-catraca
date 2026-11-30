@@ -16,7 +16,9 @@ Opção **A para a F06 e a F10** ("a pras duas"): novas avaliações, com avalia
 
 - F10: a nova avaliação gravou o relatório sem negativa; integrada pelo PR #9.
 
+- F06: a nova avaliação gravou o relatório sem negativa; integrada pelo PR #10.
+
 ## Definition of Done
 - [x] Bloqueio registrado e evidências preservadas
 - [x] Decisão da pessoa responsável
-- [ ] Relatório commitado e F06 integrada
+- [x] Relatórios commitados; F06 e F10 integradas

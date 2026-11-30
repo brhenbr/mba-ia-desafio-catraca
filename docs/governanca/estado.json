@@ -66,10 +66,10 @@
       "nome": "Vitrine e Meus ingressos",
       "wave": 3,
       "dependencias": ["F01", "F02", "F03"],
-      "status": "em_avaliacao",
+      "status": "concluida",
       "branch": "feat/f06-vitrine",
-      "relatorio_avaliacao": null,
-      "commit_avaliado": null
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F06/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "bb730c5"
     },
     {
       "id": "F07",
