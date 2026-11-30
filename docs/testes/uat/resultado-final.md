@@ -35,24 +35,19 @@ A folga do gate rápido foi de 12% (o README fala em cerca de 20% no desenvolvim
 
 **Extra, última vaga:** 10 eventos novos de 1 vaga, 30 compras simultâneas em cada: sempre 1 aceita e 29 recusadas, 1 ingresso no banco. A auditoria de integridade (`./catraca audit`) terminou sem violação.
 
-**Roteiro comparado ao enunciado:** os 18 passos cobrem as ações cobradas, com diferenças que conferi à parte e foram atendidas: no passo 13 o roteiro não manda verificar que a página deixou de oferecer edição (não oferece); no 18 não manda conferir um critério entre features para cada dependência (23 de 23), cada regra R01 a R13 citada, o mapeamento no contrato **da própria** feature, as seções do README nem o repositório público. No passo 11, peguei o código do evento pela listagem da API, como pede o enunciado (o roteiro usa o redirecionamento).
+**Roteiro x enunciado:** nenhuma ação dos 18 passos falta. O roteiro não manda conferir, e eu conferi com sucesso: no 13, a página sem opção de editar; no 18, critério entre features para cada dependência (23 de 23), regras R01 a R13 citadas, mapeamento no contrato da própria feature, seções do README e repositório público. No 11, peguei o código do evento pela API, como pede o enunciado.
 
 ## As 11 features
-"Passou" vale para o que os passos exercitaram; os contratos **não** foram reavaliados item a item. O relatório vigente é anterior a este teste (caminhos em `docs/testes/avaliacoes/`).
+Todas passaram no que os passos exercitaram (a e b são as lacunas); os contratos **não** foram reavaliados item a item. Cada link é o relatório vigente, anterior a este teste, e aprova a feature.
 
-| Feature | No teste final (passos) | Relatório vigente (aprova) |
-|---|---|---|
-| F00 Base | Passou (1, 17) | [avaliação 13](../avaliacoes/F00/2026-11-30-avaliacao-13.md) |
-| F01 Contas | Passou (1, 5, 11, lacuna a) | [avaliação 2](../avaliacoes/F01/2026-11-29-avaliacao-2.md) |
-| F02 Eventos | Passou (2 a 4, 13) | [avaliação 1](../avaliacoes/F02/2026-11-28-avaliacao-1.md) |
-| F03 Vendas | Passou (5 a 9, 12 a 15) | [avaliação 1](../avaliacoes/F03/2026-11-29-avaliacao-1.md) |
-| F04 Pagamento simulado | Passou (5, 8, 12, 14) | [avaliação 2](../avaliacoes/F04/2026-11-29-avaliacao-2.md) |
-| F05 Área do organizador | Passou (2 a 4, 11, 12) | [avaliação 1](../avaliacoes/F05/2026-11-29-avaliacao-1.md) |
-| F06 Vitrine | Passou (2, 4, 5, 7, 13, lacuna b) | [avaliação 1](../avaliacoes/F06/2026-11-29-avaliacao-1.md) |
-| F07 API de parceiros | Passou (4, 6 a 9, 15, 16, lacuna b) | [avaliação 1](../avaliacoes/F07/2026-11-29-avaliacao-1.md) |
-| F08 Check-in | Passou (10, 11, 14) | [avaliação 1](../avaliacoes/F08/2026-11-29-avaliacao-1.md) |
-| F09 Painel | Passou (9, 10, 14, 15) | [avaliação 2](../avaliacoes/F09/2026-11-30-avaliacao-2.md) |
-| F10 Edição | Passou (9, 13) | [avaliação 1](../avaliacoes/F10/2026-11-29-avaliacao-1.md) |
+| Feature | Passos | Relatório | Feature | Passos | Relatório |
+|---|---|---|---|---|---|
+| F00 Base | 1, 17 | [aval. 13](../avaliacoes/F00/2026-11-30-avaliacao-13.md) | F06 Vitrine | 2, 4, 5, 7, 13, lacuna b | [aval. 1](../avaliacoes/F06/2026-11-29-avaliacao-1.md) |
+| F01 Contas | 1, 5, 11, lacuna a | [aval. 2](../avaliacoes/F01/2026-11-29-avaliacao-2.md) | F07 API de parceiros | 4, 6 a 9, 15, 16, lacuna b | [aval. 1](../avaliacoes/F07/2026-11-29-avaliacao-1.md) |
+| F02 Eventos | 2 a 4, 13 | [aval. 1](../avaliacoes/F02/2026-11-28-avaliacao-1.md) | F08 Check-in | 10, 11, 14 | [aval. 1](../avaliacoes/F08/2026-11-29-avaliacao-1.md) |
+| F03 Vendas | 5 a 9, 12 a 15 | [aval. 1](../avaliacoes/F03/2026-11-29-avaliacao-1.md) | F09 Painel | 9, 10, 14, 15 | [aval. 2](../avaliacoes/F09/2026-11-30-avaliacao-2.md) |
+| F04 Pagamento simulado | 5, 8, 12, 14 | [aval. 2](../avaliacoes/F04/2026-11-29-avaliacao-2.md) | F10 Edição | 9, 13 | [aval. 1](../avaliacoes/F10/2026-11-29-avaliacao-1.md) |
+| F05 Área do organizador | 2 a 4, 11, 12 | [aval. 1](../avaliacoes/F05/2026-11-29-avaliacao-1.md) |  |  |  |
 
 O contrato da F03 teve uma linha da tabela de testes automáticos alterada depois do commit avaliado (passou a citar mais um arquivo de teste); o relatório não mudou. Relatórios antigos de F01 a F04 e F07 deixam partes "bloqueadas por dependência", fora do veredito deles.
 
@@ -71,8 +66,8 @@ Nenhum no produto, no que foi exercitado. Além da falha acima, de baixa gravida
 
 ## O que não foi testado
 - **Linux nativo** (impossível nesta máquina, que só tem Docker via WSL) e **macOS**.
-- Navegador real: sem cliques; a "página deixada aberta" do passo 12 foi só baixada antes do cancelamento, feito por requisição. Aparência e usabilidade ficaram de fora.
-- Subida em máquina sem imagens em cache. Para ler as páginas, usei o Node do contêiner, e não o da máquina como no roteiro.
-- O bloco "perfil de teste" do roteiro, fora dos 18 passos (reinício com compra pendente, atrasos fixados), não foi executado à mão.
+- Navegador real, cliques e aparência (a página "deixada aberta" do passo 12 foi só baixada; o cancelamento foi por requisição).
+- Subida sem imagens em cache. Para ler as páginas usei o Node do contêiner, não o da máquina.
+- À mão, o bloco "perfil de teste" do roteiro, fora dos 18 passos.
 - Repetição dos gates (instabilidade), carga de grande volume e segurança além do roteiro.
-- Nos relatórios, conferi presença de data, commit, ferramenta, modelo e veredito por item, e imutabilidade pelo histórico; não refiz as provas. Os PRs foram conferidos pela API pública do GitHub, sem abrir as páginas.
+- Nos relatórios, as provas não foram refeitas: conferi campos, veredito por item e histórico. PRs: só pela API pública do GitHub.
