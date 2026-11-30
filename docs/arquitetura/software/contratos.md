@@ -198,10 +198,10 @@ interface ManageRequest extends FastifyRequest { actor: { role: 'organizer'; id:
 ```
 - F05 atribui `ctx.manage` em `register()`; `core` o tipa como `unknown` e **não muda** por causa de F05.
 - `renderPage` relê o evento (estado e `isAvailable` atuais) antes de desenhar. Se a seção alvo ficou indisponível (edição de evento cancelado), o `fragment` aparece no topo da página, sem o invólucro `section`.
-- Ids e `order` das seções: `dashboard` (10), `checkin` (20), `eventedit` (30), `example` (900). F05 envolve cada uma em `data-testid="section"` com `data-section-id="<id>"`; indisponível fica sem invólucro.
+- Ids e `order` das seções: `dashboard` (10), `checkin` (20), `eventedit` (30), `example` (900, só no perfil de teste). F05 envolve cada uma em `data-testid="section"` com `data-section-id="<id>"`; indisponível fica sem invólucro.
 - `addSection` só é válido durante `register()`; id duplicado lança erro na subida. Registrar uma seção **não edita arquivo existente** (F05-A08).
 - Páginas de seção e suas rotas (GET e POST) ficam **dentro** do escopo guardado: o `preHandler` da guarda roda antes de qualquer manipulador de seção. Seção nunca implementa sua própria checagem de dono.
-- Seção de exemplo (`manage/example-section.ts`): prova o caminho para F05-A08 e é o modelo para F08, F09 e F10.
+- Seção de exemplo (`manage/example-section.ts`): prova o caminho para F05-A08 e é o modelo para F08, F09 e F10. Só é registrada no **perfil de teste**: no padrão não há a seção nem a rota dela (`.../example` responde como caminho desconhecido).
 
 ### Guarda de dono
 Plugin com prefixo `/manage/events/:eventId`, `preHandler`:
@@ -319,6 +319,19 @@ F02: `updateEvent`, `getOwnedEvent`; F03: `seatsFor` (só para exibir ocupadas);
 | `already_used` / `not_confirmed` | F03 | check-in recusado |
 | `email_taken`, `invalid_credentials` | F01 | cadastro e login |
 
+### 11.1 Erro não tratado (`core/errors.ts`)
+O que nenhum módulo trata chega a um tratador único do núcleo. Respostas 503 próprias das features e os tratadores de escopo de F07 e do `/internal` de F02 e F03 vêm antes e não mudam.
+
+| Erro | Status | JSON | Página (`<h1>`) |
+|---|---|---|---|
+| `57014` ou `55P03` | 503 | `{"error":"busy"}` | Serviço ocupado |
+| qualquer outro que não seja 4xx | 500 | `{"error":"internal_error"}` | Erro inesperado |
+| 4xx do framework | o do erro | resposta padrão do framework, inalterada | idem |
+
+- **Formato:** JSON em `/api` e, só no perfil de teste, em `/internal`; página nos demais caminhos (inclusive `/internal` no padrão, que não existe).
+- **Nenhuma resposta 5xx**, nos dois perfis, traz código, mensagem, consulta, pilha ou dado do erro.
+- **Log:** o serializador de `err` grava só tipo, mensagem mascarada, quadros da pilha e os campos `code`, `severity`, `schema`, `table`, `column`, `constraint`, `routine` e `statusCode`. `detail`, `where`, consulta e parâmetros não entram. A máscara cobre sequências de 12 ou mais dígitos, e-mails e o valor citado pelo banco. Vale para todo `err` registrado.
+
 ## 12. Superfície de teste do núcleo (perfil `test`, ADR 0005 itens 7 a 11)
 Todas as rotas `/internal/*` exigem `X-Test-Token` (ausente ou inválido: 401). No modo padrão não existem: respondem a **mesma** página `core/not-found` de qualquer rota desconhecida (status e corpo idênticos; o gate compara).
 
@@ -417,7 +430,7 @@ Estáveis; o avaliador lê o texto do elemento (`curl` + extração do atributo)
 | `publish-form`, `cancel-form` | página de gestão (F05) | presentes só quando a ação é permitida (publicar: rascunho; cancelar: publicado) |
 | `edit-form` | seção `eventedit` (F10) | o `<form>` de edição; ausente em evento cancelado |
 | `checkin-form` | seção `checkin` (F08) | o `<form>` de check-in; ausente em evento cancelado |
-| `section` (atributo `data-section-id`) | página de gestão | contêiner de cada seção disponível; ids na §5 (`dashboard`, `checkin`, `eventedit`, `example`). Edição ausente: não há `section` com `data-section-id="eventedit"` |
+| `section` (atributo `data-section-id`) | página de gestão | contêiner de cada seção disponível; ids na §5 (`dashboard`, `checkin`, `eventedit` e, só no perfil de teste, `example`). Edição ausente: não há `section` com `data-section-id="eventedit"` |
 
 Convenção: o `render` de uma seção emite `data-testid` próprios e não repete os de outra; a lista acima é o piso e só cresce por registro.
 
