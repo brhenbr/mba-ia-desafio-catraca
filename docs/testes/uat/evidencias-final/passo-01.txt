@@ -1,0 +1,246 @@
+# Passo 1. Clone limpo do GitHub; projeto compose catraca-uat, porta 18300
+## 2026-11-30T09:39:05.889Z $ git -C /home/bruno/avaliacao/uat2-1e6907f log -1 --format=%H %ad %s --date=iso
+1e6907fc3ef5c2436ab1d19db1e434d863b49eb0 2026-11-30 06:37:29 -0300 docs: F09 reavaliada e aprovada; estado da fase 6
+
+## 2026-11-30T09:39:05.943Z $ git -C /home/bruno/avaliacao/uat2-1e6907f status --short --branch
+## docs/uat-final
+?? docs/testes/uat/evidencias-final/
+
+## 2026-11-30T09:39:06.057Z $ bash -c env | grep -E "^(CATRACA|GATEWAY)" | sort
+CATRACA_GATE_PORT=18310
+CATRACA_GATE_PROJECT=catraca-uat-gate
+CATRACA_PORT=18300
+CATRACA_PROJECT=catraca-uat
+
+## 2026-11-30T09:39:06.137Z $ uptime
+ 06:39:06 up 1 day, 10:15,  2 users,  load average: 0.36, 2.35, 3.25
+
+## 2026-11-30T09:39:06.228Z $ catraca reset
+ Volume catraca-uat_pgdata Removing 
+ Volume catraca-uat_pgdata Removed 
+Catraca derrubada e dados apagados; o próximo ./catraca up recria banco e seed.
+
+## 2026-11-30T09:39:06.811Z $ catraca up
+ Image catraca-uat-app:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 522B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 697B done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/7] FROM docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+#6 resolve docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 0.0s done
+#6 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 2.61MB 0.3s done
+#5 DONE 0.3s
+
+#7 [2/7] RUN apt-get update  && apt-get install -y --no-install-recommends git ca-certificates  && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [3/7] WORKDIR /app
+#8 CACHED
+
+#9 [4/7] COPY package.json package-lock.json ./
+#9 CACHED
+
+#10 [5/7] RUN npm ci --no-audit --no-fund
+#10 CACHED
+
+#11 [6/7] COPY . .
+#11 DONE 0.4s
+
+#12 [7/7] RUN chmod +x scripts/*.sh
+#12 DONE 0.6s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 0.6s done
+#13 exporting manifest sha256:346ff1d513f7cf3ef10d0361a01560365c07718e6dc1b1a2afb915b1cb6c5090 0.1s done
+#13 exporting config sha256:95452f0769e891860afe466cd9358fd8a2dff3eaae49c4c5c90e98dc891b75f7 0.1s done
+#13 exporting attestation manifest sha256:73dd6a12a6fd15bff5f3501216f5dc41b8e3fa1eeb0fed2aa6326eabc216d0f8
+#13 exporting attestation manifest sha256:73dd6a12a6fd15bff5f3501216f5dc41b8e3fa1eeb0fed2aa6326eabc216d0f8 0.1s done
+#13 exporting manifest list sha256:0ffdb05b1a57c8a1b573c6c12245988b76b6f9afc13a2e38450922760e64c5f0 0.1s done
+#13 naming to docker.io/library/catraca-uat-app:local
+#13 naming to docker.io/library/catraca-uat-app:local 0.0s done
+#13 unpacking to docker.io/library/catraca-uat-app:local
+#13 unpacking to docker.io/library/catraca-uat-app:local 0.5s done
+#13 DONE 1.6s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image catraca-uat-app:local Built 
+ Network catraca-uat_default Creating 
+ Network catraca-uat_default Creating 
+ Volume catraca-uat_pgdata Creating 
+ Volume catraca-uat_pgdata Creating 
+ Volume catraca-uat_pgdata Created 
+ Volume catraca-uat_pgdata Created 
+ Network catraca-uat_default Created 
+ Network catraca-uat_default Created 
+ Container catraca-uat-db-1 Creating 
+ Container catraca-uat-db-1 Created 
+ Container catraca-uat-app-1 Creating 
+ Container catraca-uat-app-1 Created 
+ Container catraca-uat-db-1 Starting 
+ Container catraca-uat-db-1 Started 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Starting 
+ Container catraca-uat-app-1 Started 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-app-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Healthy 
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+sondagem aprovada (perfil default)
+Catraca no ar (perfil default):
+  WEB e API: http://localhost:18300
+  Credenciais e chave de parceiro: README.md
+
+duracao do up: 16592 ms
+## 2026-11-30T09:39:23.414Z $ curl -s -o /dev/null -w %{http_code}\n http://localhost:18300/
+200
+
+## 2026-11-30T09:39:23.498Z $ curl -s -w \nHTTP %{http_code}\n http://localhost:18300/api/partner/events
+{"error":"unauthorized"}
+HTTP 401
+
+## 2026-11-30T09:39:23.581Z $ bash -c head -1 interno.txt; diff <(grep -iv "^date:" interno.txt) <(grep -iv "^date:" inexistente.txt) && echo "sem diferenca"
+HTTP/1.1 404 Not Found
+sem diferenca
+
+## 2026-11-30T09:39:23.643Z $ curl -s -o /dev/null -w %{http_code}\n -H X-Test-Token: catraca-test-token http://localhost:18300/internal/clock
+404
+
+## 2026-11-30T09:39:23.738Z $ login org-a organizador.a@catraca.test organizadorA-2026
+303 -> http://localhost:18300/manage
+
+## 2026-11-30T09:39:23.892Z $ login org-b organizador.b@catraca.test organizadorB-2026
+303 -> http://localhost:18300/manage
+
+## 2026-11-30T09:39:24.036Z $ login part participante@catraca.test participante-2026
+303 -> http://localhost:18300/
+
+## 2026-11-30T09:39:24.199Z $ bash -c cd "$REPO" && docker compose -p catraca-uat exec -T db psql -U catraca -d catraca -X -c "\dt *.*" </dev/null | grep -vE "pg_catalog|information_schema"
+                           List of relations
+       Schema       |           Name           |    Type     |  Owner  
+--------------------+--------------------------+-------------+---------
+ pg_toast           | pg_toast_1213            | TOAST table | catraca
+ pg_toast           | pg_toast_1247            | TOAST table | catraca
+ pg_toast           | pg_toast_1255            | TOAST table | catraca
+ pg_toast           | pg_toast_1260            | TOAST table | catraca
+ pg_toast           | pg_toast_1262            | TOAST table | catraca
+ pg_toast           | pg_toast_13500           | TOAST table | catraca
+ pg_toast           | pg_toast_13505           | TOAST table | catraca
+ pg_toast           | pg_toast_13510           | TOAST table | catraca
+ pg_toast           | pg_toast_13515           | TOAST table | catraca
+ pg_toast           | pg_toast_1417            | TOAST table | catraca
+ pg_toast           | pg_toast_1418            | TOAST table | catraca
+ pg_toast           | pg_toast_16385           | TOAST table | catraca
+ pg_toast           | pg_toast_16394           | TOAST table | catraca
+ pg_toast           | pg_toast_16410           | TOAST table | catraca
+ pg_toast           | pg_toast_16427           | TOAST table | catraca
+ pg_toast           | pg_toast_16447           | TOAST table | catraca
+ pg_toast           | pg_toast_16458           | TOAST table | catraca
+ pg_toast           | pg_toast_2328            | TOAST table | catraca
+ pg_toast           | pg_toast_2396            | TOAST table | catraca
+ pg_toast           | pg_toast_2600            | TOAST table | catraca
+ pg_toast           | pg_toast_2604            | TOAST table | catraca
+ pg_toast           | pg_toast_2606            | TOAST table | catraca
+ pg_toast           | pg_toast_2609            | TOAST table | catraca
+ pg_toast           | pg_toast_2612            | TOAST table | catraca
+ pg_toast           | pg_toast_2615            | TOAST table | catraca
+ pg_toast           | pg_toast_2618            | TOAST table | catraca
+ pg_toast           | pg_toast_2619            | TOAST table | catraca
+ pg_toast           | pg_toast_2620            | TOAST table | catraca
+ pg_toast           | pg_toast_2964            | TOAST table | catraca
+ pg_toast           | pg_toast_3079            | TOAST table | catraca
+ pg_toast           | pg_toast_3118            | TOAST table | catraca
+ pg_toast           | pg_toast_3256            | TOAST table | catraca
+ pg_toast           | pg_toast_3350            | TOAST table | catraca
+ pg_toast           | pg_toast_3381            | TOAST table | catraca
+ pg_toast           | pg_toast_3394            | TOAST table | catraca
+ pg_toast           | pg_toast_3429            | TOAST table | catraca
+ pg_toast           | pg_toast_3456            | TOAST table | catraca
+ pg_toast           | pg_toast_3466            | TOAST table | catraca
+ pg_toast           | pg_toast_3592            | TOAST table | catraca
+ pg_toast           | pg_toast_3596            | TOAST table | catraca
+ pg_toast           | pg_toast_3600            | TOAST table | catraca
+ pg_toast           | pg_toast_6000            | TOAST table | catraca
+ pg_toast           | pg_toast_6100            | TOAST table | catraca
+ pg_toast           | pg_toast_6106            | TOAST table | catraca
+ pg_toast           | pg_toast_6243            | TOAST table | catraca
+ pg_toast           | pg_toast_826             | TOAST table | catraca
+ public             | events                   | table       | catraca
+ public             | gateway_authorizations   | table       | catraca
+ public             | schema_migrations        | table       | catraca
+ public             | sessions                 | table       | catraca
+ public             | tickets                  | table       | catraca
+ public             | users                    | table       | catraca
+(120 rows)
+
+
+## 2026-11-30T09:39:24.683Z $ catraca audit
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao 
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+ status | ingressos | com_checkin | soma_paid_cents 
+--------+-----------+-------------+-----------------
+(0 rows)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+ id | state | capacity | ocupadas | disponiveis 
+----+-------+----------+----------+-------------
+(0 rows)
+
+
+AUDITORIA OK
+
+## contas existentes depois da seed (SQL somente leitura)
+## 2026-11-30T09:39:34.551Z $ bash -c cd "$REPO" && docker compose -p catraca-uat exec -T db psql -U catraca -d catraca -X -c "select role, count(*) from users group by role order by role" </dev/null
+    role     | count 
+-------------+-------
+ organizer   |     2
+ participant |     1
+(2 rows)
+
+

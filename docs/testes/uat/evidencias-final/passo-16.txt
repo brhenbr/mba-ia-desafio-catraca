@@ -1,0 +1,55 @@
+# Passo 16
+## 2026-11-30T09:45:45.464Z $ curl -s -X GET -w \nHTTP %{http_code}\n http://localhost:18300/api/partner/events
+{"error":"unauthorized"}
+HTTP 401
+
+## 2026-11-30T09:45:45.545Z $ curl -s -X GET -H X-Api-Key: errada -w \nHTTP %{http_code}\n http://localhost:18300/api/partner/events
+{"error":"unauthorized"}
+HTTP 401
+
+## 2026-11-30T09:45:45.614Z $ curl -s -X GET -w \nHTTP %{http_code}\n http://localhost:18300/api/partner/tickets/tkt_x
+{"error":"unauthorized"}
+HTTP 401
+
+## 2026-11-30T09:45:45.677Z $ curl -s -X GET -H X-Api-Key: errada -w \nHTTP %{http_code}\n http://localhost:18300/api/partner/tickets/tkt_x
+{"error":"unauthorized"}
+HTTP 401
+
+## 2026-11-30T09:45:45.753Z $ curl -s -X POST -w \nHTTP %{http_code}\n http://localhost:18300/api/partner/events/evt_zi5lurt1qh/purchases
+{"error":"unauthorized"}
+HTTP 401
+
+## 2026-11-30T09:45:45.827Z $ curl -s -X POST -H X-Api-Key: errada -w \nHTTP %{http_code}\n http://localhost:18300/api/partner/events/evt_zi5lurt1qh/purchases
+{"error":"unauthorized"}
+HTTP 401
+
+## 2026-11-30T09:45:45.888Z $ apibuy evt_zi5lurt1qh a@example.com 123
+{"error":"invalid_request"}
+HTTP 422
+
+## 2026-11-30T09:45:45.956Z $ apitk tkt_inexistente
+{"error":"ticket_not_found"}
+HTTP 404
+
+## Precedencia (F07-A09)
+evento lotado (E4)=evt_wlro4c69ue
+chave valida, corpo invalido, evento inexistente (esperado 422)
+## 2026-11-30T09:45:46.038Z $ apibuy evt_inexistente a@example.com 123
+{"error":"invalid_request"}
+HTTP 422
+
+chave valida, corpo valido, evento inexistente (esperado 404)
+## 2026-11-30T09:45:46.106Z $ apibuy evt_inexistente a@example.com 4000000000000001
+{"error":"event_not_available"}
+HTTP 404
+
+chave valida, corpo valido, evento lotado (esperado 409)
+## 2026-11-30T09:45:46.167Z $ apibuy evt_wlro4c69ue a@example.com 4000000000000001
+{"error":"sold_out"}
+HTTP 409
+
+corpo invalido com chave errada (esperado 401)
+## 2026-11-30T09:45:46.299Z $ curl -s -w \nHTTP %{http_code}\n -X POST http://localhost:18300/api/partner/events/evt_zi5lurt1qh/purchases -H X-Api-Key: errada -H Content-Type: application/json -d {"cardNumber":"123"}
+{"error":"unauthorized"}
+HTTP 401
+

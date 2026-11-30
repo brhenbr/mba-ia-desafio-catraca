@@ -1,0 +1,97 @@
+# Passos 5 a 8
+## Passo 5
+## 2026-11-30T09:39:53.589Z $ post novo /signup --data-urlencode name=Pessoa Nova --data-urlencode email=novo1796031593@example.com --data-urlencode password=senha-forte-123
+303 -> http://localhost:18300/
+
+## 2026-11-30T09:39:53.851Z $ curl -s -b novo.jar -o /dev/null -w %{http_code} %{redirect_url}\n http://localhost:18300/my-tickets
+200 
+
+cartao gerado por card 0001 (funcao do roteiro): 4000000000000001 (16 digitos)
+## 2026-11-30T09:39:54.008Z $ post novo /events/evt_zi5lurt1qh/purchase --data-urlencode cardNumber=4000000000000001 --data-urlencode nonce=uDSkNslclUi1WrS6qI4M6g
+303 -> http://localhost:18300/my-tickets
+
+T5=2026-11-30T09:39:54.129Z
+## 2026-11-30T09:39:54.220Z $ bash -c get novo /my-tickets | tid ticket-event; get novo /my-tickets | tid ticket-status; get novo /my-tickets | tid ticket-code
+E1 jazz
+pendente
+FEOT7959
+
+## 2026-11-30T09:39:59.518Z $ bash -c get novo /my-tickets | tid ticket-status
+confirmado
+
+(leitura 5714 ms depois do envio da compra)
+C1=FEOT7959
+### reenvio do mesmo nonce
+## 2026-11-30T09:39:59.890Z $ postb novo /events/evt_zi5lurt1qh/purchase --data-urlencode cardNumber=4000000000000001 --data-urlencode nonce=uDSkNslclUi1WrS6qI4M6g
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 jazz | Catraca</title>
+</head>
+<body>
+<main>
+<header><nav><a href="/">Vitrine</a> <a href="/my-tickets">Meus ingressos</a></nav>
+<form method="post" action="/logout"><button type="submit">Sair</button></form></header>
+<h1>E1 jazz</h1>
+<p data-testid="form-error" role="alert">Compra já enviada; veja Meus ingressos</p>
+<p><a href="/my-tickets">Ir para Meus ingressos</a></p>
+<dl>
+<dt>Início</dt><dd>30/12/2026 21:00</dd>
+<dt>Local</dt><dd>Porão</dd>
+<dt>Preço</dt><dd>R$ 100,00</dd>
+</dl>
+
+<form data-testid="purchase-form" method="post" action="/events/evt_zi5lurt1qh/purchase">
+<p><label>Número do cartão (16 dígitos) <input type="text" inputmode="numeric" autocomplete="off" name="cardNumber"></label></p>
+<input type="hidden" name="nonce" value="Ak8nnw5I6HTDXzYBZdKsMg">
+<p><button type="submit">Comprar ingresso</button></p>
+</form>
+</main>
+</body>
+</html>
+
+HTTP 422
+
+HTTP 422 form-error: Compra já enviada; veja Meus ingressos | ingressos em Meus ingressos: 1
+## Passo 6
+## 2026-11-30T09:40:00.264Z $ apibuy evt_zi5lurt1qh t2@example.com 4000000000000004
+{"ticketId":"tkt_wetdawh36t","code":"F95EB7CN","status":"pending"}
+HTTP 202
+
+T6=2026-11-30T09:40:00.341Z
+## 2026-11-30T09:40:00.436Z $ bash -c apiev | jget "j.find(e=>e.id===process.env.E1).availableSeats"
+0
+
+## Passo 7
+decorrido desde T6: 377 ms (inclui o tempo do passo 6)
+## 2026-11-30T09:40:00.651Z $ apibuy evt_zi5lurt1qh t3@example.com 4000000000000001
+{"error":"sold_out"}
+HTTP 409
+
+## 2026-11-30T09:40:00.812Z $ bash -c get novo /events/$E1 | tid sold-out
+Ingressos esgotados
+
+## 2026-11-30T09:40:01.047Z $ bash -c get novo /events/$E1 | grep -c "name=\"cardNumber\""
+0
+
+passo 7 concluido a 950 ms do envio da compra do passo 6
+## Passo 8 (depois de T6 + 45 s)
+decorrido desde o passo 6: 47012 ms
+## 2026-11-30T09:40:47.291Z $ apitk tkt_wetdawh36t
+{"ticketId":"tkt_wetdawh36t","code":"F95EB7CN","eventId":"evt_zi5lurt1qh","status":"declined","checkedIn":false}
+HTTP 200
+
+## 2026-11-30T09:40:47.471Z $ bash -c apiev | jget "j.find(e=>e.id===process.env.E1).availableSeats"
+1
+
+## 2026-11-30T09:40:47.647Z $ apibuy evt_zi5lurt1qh t3@example.com 4000000000000001
+{"ticketId":"tkt_hroqi8ku06","code":"WOJ64X3M","status":"pending"}
+HTTP 202
+
+## 2026-11-30T09:40:52.770Z $ apitk tkt_hroqi8ku06
+{"ticketId":"tkt_hroqi8ku06","code":"WOJ64X3M","eventId":"evt_zi5lurt1qh","status":"confirmed","checkedIn":false}
+HTTP 200
+
+consulta 5257 ms depois do envio da compra

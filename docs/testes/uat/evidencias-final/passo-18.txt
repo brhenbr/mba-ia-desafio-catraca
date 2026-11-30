@@ -1,0 +1,336 @@
+# Passo 18: verificacao documental no commit 1e6907f
+## 2026-11-30T09:59:40.823Z $ ls docs/produto/prd.md AGENTS.md CLAUDE.md docs/governanca/estado.json
+AGENTS.md
+CLAUDE.md
+docs/governanca/estado.json
+docs/produto/prd.md
+
+## 2026-11-30T09:59:40.896Z $ cat CLAUDE.md
+@AGENTS.md
+
+## 2026-11-30T09:59:40.961Z $ bash -c git log --format="%h %ad %s" --date=iso -- docs/produto/prd.md | head
+fc74225 2026-11-30 05:43:48 -0300 docs: declara a dependência F02 -> F09 e o critério XC-F09-F02
+58a57da 2026-11-28 20:42:31 -0300 docs: PRD da fase 1 revisado pelos arquitetos e registros de passagem
+
+## 2026-11-30T09:59:41.049Z $ grep -E ^##  docs/produto/prd.md
+## 1. Visão
+## 2. Personas
+## 3. Princípios da divisão em features
+## 4. Features
+## 5. Grafo de dependências
+## 6. Waves
+## 7. Critérios de aceite
+## 8. Critérios cross-feature
+## 9. Revisões incorporadas
+## 10. Cobertura das regras e do fluxo do avaliador
+## 11. Revisão por testes e dados (feita no PRD)
+## 12. Riscos
+## 13. Fora de escopo
+## 14. Entregáveis de governança (sem feature)
+
+## 2026-11-30T09:59:41.126Z $ bash -c grep -cE "Prov[êe]|Consome" docs/produto/prd.md
+2
+
+## spec, plano e contrato por feature
+## 2026-11-30T09:59:41.209Z $ bash -c for d in docs/engenharia/features/*/; do echo "$d $(cd $d && ls | tr "\n" " ")"; done
+docs/engenharia/features/F00-base/ contrato-correcao-guardas.md contrato-correcao-uat.md contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F01-contas/ contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F02-eventos/ contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F03-vendas/ contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F04-gateway/ contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F05-organizador/ contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F06-vitrine/ contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F07-parceiros/ contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F08-checkin/ contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F09-painel/ contrato.md evidencia-implementador.md plano.md spec.md 
+docs/engenharia/features/F10-edicao/ contrato.md evidencia-implementador.md plano.md spec.md 
+
+## criterios do PRD nos contratos
+identificadores distintos no PRD: 143
+sem ocorrencia literal em contrato: 12: F03-A02 F03-A05 F03-A06 F03-A10 F03-A11 F03-A13 F03-A14 F03-A15 F03-A16 F03-A18 F03-A24 F03-A25 
+F03-A02: linha '| A02 ' na tabela de F03-vendas/contrato.md: 4
+F03-A05: linha '| A05 ' na tabela de F03-vendas/contrato.md: 3
+F03-A06: linha '| A06 ' na tabela de F03-vendas/contrato.md: 4
+F03-A10: linha '| A10 ' na tabela de F03-vendas/contrato.md: 3
+F03-A11: linha '| A11 ' na tabela de F03-vendas/contrato.md: 4
+F03-A13: linha '| A13 ' na tabela de F03-vendas/contrato.md: 3
+F03-A14: linha '| A14 ' na tabela de F03-vendas/contrato.md: 1
+F03-A15: linha '| A15 ' na tabela de F03-vendas/contrato.md: 3
+F03-A16: linha '| A16 ' na tabela de F03-vendas/contrato.md: 3
+F03-A18: linha '| A18 ' na tabela de F03-vendas/contrato.md: 3
+F03-A24: linha '| A24 ' na tabela de F03-vendas/contrato.md: 3
+F03-A25: linha '| A25 ' na tabela de F03-vendas/contrato.md: 4
+## arquivo de estado
+## 2026-11-30T09:59:41.794Z $ cat docs/governanca/estado.json
+{
+  "atualizado_em": "2026-11-30",
+  "features": [
+    {
+      "id": "F00",
+      "nome": "Base: harness, seed e gates",
+      "wave": 0,
+      "dependencias": [],
+      "status": "em_avaliacao",
+      "branch": "feat/f00-base",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F00/2026-11-30-avaliacao-8.md",
+      "commit_avaliado": "2421aa0"
+    },
+    {
+      "id": "F01",
+      "nome": "Contas e acesso",
+      "wave": 1,
+      "dependencias": ["F00"],
+      "status": "concluida",
+      "branch": "feat/f01-contas",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F01/2026-11-29-avaliacao-2.md",
+      "commit_avaliado": "681677e"
+    },
+    {
+      "id": "F02",
+      "nome": "Eventos (domínio)",
+      "wave": 1,
+      "dependencias": ["F00"],
+      "status": "concluida",
+      "branch": "feat/f02-eventos",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F02/2026-11-28-avaliacao-1.md",
+      "commit_avaliado": "bf38386"
+    },
+    {
+      "id": "F03",
+      "nome": "Vendas e ingressos",
+      "wave": 2,
+      "dependencias": ["F01", "F02", "F04"],
+      "status": "concluida",
+      "branch": "feat/f03-vendas",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F03/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "b42f6b9"
+    },
+    {
+      "id": "F04",
+      "nome": "Gateway simulado",
+      "wave": 1,
+      "dependencias": ["F00"],
+      "status": "concluida",
+      "branch": "feat/f04-gateway",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F04/2026-11-29-avaliacao-2.md",
+      "commit_avaliado": "76d3da7"
+    },
+    {
+      "id": "F05",
+      "nome": "Área do organizador e página de gestão",
+      "wave": 2,
+      "dependencias": ["F01", "F02"],
+      "status": "concluida",
+      "branch": "feat/f05-organizador",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F05/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "a3d503f"
+    },
+    {
+      "id": "F06",
+      "nome": "Vitrine e Meus ingressos",
+      "wave": 3,
+      "dependencias": ["F01", "F02", "F03"],
+      "status": "concluida",
+      "branch": "feat/f06-vitrine",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F06/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "bb730c5"
+    },
+    {
+      "id": "F07",
+      "nome": "API de parceiros",
+      "wave": 3,
+      "dependencias": ["F00", "F02", "F03"],
+      "status": "concluida",
+      "branch": "feat/f07-parceiros",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F07/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "6ac4451"
+    },
+    {
+      "id": "F08",
+      "nome": "Check-in",
+      "wave": 3,
+      "dependencias": ["F02", "F03", "F05"],
+      "status": "concluida",
+      "branch": "feat/f08-checkin",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F08/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "b9eb8f7"
+    },
+    {
+      "id": "F09",
+      "nome": "Painel",
+      "wave": 3,
+      "dependencias": ["F02", "F03", "F05"],
+      "status": "concluida",
+      "branch": "feat/f09-painel",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F09/2026-11-30-avaliacao-2.md",
+      "commit_avaliado": "a72e187"
+    },
+    {
+      "id": "F10",
+      "nome": "Edição de evento (interface)",
+      "wave": 3,
+      "dependencias": ["F02", "F03", "F05"],
+      "status": "concluida",
+      "branch": "feat/f10-edicao",
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F10/2026-11-29-avaliacao-1.md",
+      "commit_avaliado": "41ff230"
+    }
+  ]
+}
+
+### F00 status=em_avaliacao relatorio=docs/testes/avaliacoes/F00/2026-11-30-avaliacao-8.md existe=sim e_o_mais_recente=sim commit_avaliado=2421aa0
+- **Data (UTC):** 2026-11-30T09:17:20Z (execução de 08:49:26Z a 09:17:20Z; relatório gravado em seguida)
+- **Commit avaliado:** `2421aa04819e23a215fc047cabcc0cd2b894a913` (branch local `avaliacao-8-f00`, igual à `main`)
+- **Ferramenta:** Claude Code, subagente avaliador (versão não consultada)
+- **Modelo:** `claude-sonnet-5-5`
+veredito: **REPROVADO.** O único item sem aprovação é a verificação documental da seção 4 do contrato base (`S4`), que está **não verificada** porque o classificador negou a leitura de `spec.md` e `plano.md`.
+itens: APROVADO nos titulos/linhas=77 | titulos com REPROVADO ou NAO VERIFICADO=1
+### F01 status=concluida relatorio=docs/testes/avaliacoes/F01/2026-11-29-avaliacao-2.md existe=sim e_o_mais_recente=sim commit_avaliado=681677e
+- **Data (UTC):** 2026-11-29T07:00:00Z (execuções entre 06:25:59Z e 06:57Z)
+- **Commit avaliado:** `681677e82ca6c120ef53d050f0393b5274df9231` (branch: `feat/f01-contas`; avaliado em clone limpo, branch local `avaliacao-2-f01`)
+- **Ferramenta:** Claude Code 2.1.332
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=28 | titulos com REPROVADO ou NAO VERIFICADO=0
+### F02 status=concluida relatorio=docs/testes/avaliacoes/F02/2026-11-28-avaliacao-1.md existe=sim e_o_mais_recente=sim commit_avaliado=bf38386
+- **Data (UTC):** 2026-11-29T03:13:40Z
+- **Commit avaliado:** bf383866898f2fec568eeafb45cc86939a5fd924 (branch: feat/f02-eventos; commit de código 9a9d684)
+- **Ferramenta:** Claude Code 2.1.332 (saída de `claude --version` no WSL, lida no fim da sessão)
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=29 | titulos com REPROVADO ou NAO VERIFICADO=0
+### F03 status=concluida relatorio=docs/testes/avaliacoes/F03/2026-11-29-avaliacao-1.md existe=sim e_o_mais_recente=sim commit_avaliado=b42f6b9
+- **Data (UTC):** 2026-11-29T13:19:42Z
+- **Commit avaliado:** b42f6b91912cba661a9eea7a830cf4a0f9bc024d (branch: feat/f03-vendas; branch local do relatório: avaliacao-1-f03)
+- **Ferramenta:** Claude Code 2.1.332
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=57 | titulos com REPROVADO ou NAO VERIFICADO=0
+### F04 status=concluida relatorio=docs/testes/avaliacoes/F04/2026-11-29-avaliacao-2.md existe=sim e_o_mais_recente=sim commit_avaliado=76d3da7
+- **Data (UTC):** 2026-11-29T14:45:00Z (execução de 14:11Z a 14:43Z)
+- **Commit avaliado:** 76d3da7ee6ce6844a05bb6ebf0e0c318df0ae27d (branch: avaliacao-2-f04; `git rev-parse HEAD` abaixo)
+- **Ferramenta:** Claude Code (agente avaliador, Claude Agent SDK; versão não informada à sessão)
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=31 | titulos com REPROVADO ou NAO VERIFICADO=0
+### F05 status=concluida relatorio=docs/testes/avaliacoes/F05/2026-11-29-avaliacao-1.md existe=sim e_o_mais_recente=sim commit_avaliado=a3d503f
+- **Data (UTC):** 2026-11-29T08:32:10Z
+- **Commit avaliado:** a3d503f7d7162735bc998074b685119c678a6fc0 (branch: feat/f05-organizador; código em 0fdd42b; de 0fdd42b a a3d503f só mudam dois documentos)
+- **Ferramenta:** Claude Code
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=29 | titulos com REPROVADO ou NAO VERIFICADO=0
+### F06 status=concluida relatorio=docs/testes/avaliacoes/F06/2026-11-29-avaliacao-1.md existe=sim e_o_mais_recente=sim commit_avaliado=bb730c5
+- **Data (UTC):** 2026-11-30T02:49:00Z (redação do relatório; 2026-11-29 no horário local -03:00, usado no nome do arquivo)
+- **Commit avaliado:** bb730c5691d6f1840fc8b319dd8edbd613599e5e (branch local: avaliacao-1-f06; `git rev-parse HEAD` abaixo). O commit também contém F07, F08 e F10; só
+- **Ferramenta:** Claude Code (a CLI do host Windows informa 2.1.332)
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=31 | titulos com REPROVADO ou NAO VERIFICADO=0
+### F07 status=concluida relatorio=docs/testes/avaliacoes/F07/2026-11-29-avaliacao-1.md existe=sim e_o_mais_recente=sim commit_avaliado=6ac4451
+- **Data (UTC):** 2026-11-29T16:28:00Z (execuções entre 15:51Z e 16:26Z)
+- **Commit avaliado:** 6ac4451db329e0364d5cb95030c756ff9089582b (branch no clone: avaliacao-1-f07; `git rev-parse HEAD` abaixo)
+- **Ferramenta:** Claude Code 2.1.332
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=31 | titulos com REPROVADO ou NAO VERIFICADO=0
+### F08 status=concluida relatorio=docs/testes/avaliacoes/F08/2026-11-29-avaliacao-1.md existe=sim e_o_mais_recente=sim commit_avaliado=b9eb8f7
+- **Data (UTC):** 2026-11-29T21:06:55Z
+- **Commit avaliado:** b9eb8f7840225e99a455a4d4cc8f9174da091aba (branch local do clone: `avaliacao-1-f08`; `git rev-parse HEAD` abaixo)
+- **Ferramenta:** Claude Code 2.1.332
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=26 | titulos com REPROVADO ou NAO VERIFICADO=0
+### F09 status=concluida relatorio=docs/testes/avaliacoes/F09/2026-11-30-avaliacao-2.md existe=sim e_o_mais_recente=sim commit_avaliado=a72e187
+- **Data (UTC):** 2026-11-30T09:36:00Z
+- **Commit avaliado:** a72e1872d31917de21ee99ff635f4623f612a6f8 (branch local do clone: `avaliacao-2-f09`, no mesmo ponto de `main`; `git rev-parse HEAD` abaixo)
+- **Ferramenta:** Claude Code 2.1.332
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=27 | titulos com REPROVADO ou NAO VERIFICADO=0
+### F10 status=concluida relatorio=docs/testes/avaliacoes/F10/2026-11-29-avaliacao-1.md existe=sim e_o_mais_recente=sim commit_avaliado=41ff230
+- **Data (UTC):** 2026-11-30T02:22:55Z (2026-11-29 em `-03:00`)
+- **Commit avaliado:** 41ff230bbbc04bce172792e904ec38b38980bdba (branch local `avaliacao-1-f10`; `git rev-parse HEAD` abaixo)
+- **Ferramenta:** Claude Code (agente avaliador); versão não verificada
+- **Modelo:** claude-sonnet-5-5
+veredito: **APROVADO**
+itens: APROVADO nos titulos/linhas=27 | titulos com REPROVADO ou NAO VERIFICADO=0
+## imutabilidade: commits por relatorio (esperado 1)
+## 2026-11-30T09:59:42.323Z $ bash -c cd "$REPO"; for r in docs/testes/avaliacoes/*/*.md; do echo "$(git log --format=%h -- "$r" | wc -l) commit(s) $(git log -1 --format="%h %ad" --date=iso -- "$r") $r"; done
+1 commit(s) 1a371c0 2026-11-28 22:13:19 -0300 docs/testes/avaliacoes/F00/2026-11-28-avaliacao-1.md
+1 commit(s) 2557db5 2026-11-28 22:56:34 -0300 docs/testes/avaliacoes/F00/2026-11-28-avaliacao-2.md
+1 commit(s) b1db5ad 2026-11-29 22:55:42 -0300 docs/testes/avaliacoes/F00/2026-11-29-avaliacao-3.md
+1 commit(s) 411eef4 2026-11-30 01:00:14 -0300 docs/testes/avaliacoes/F00/2026-11-30-avaliacao-4.md
+1 commit(s) b86c023 2026-11-30 01:21:23 -0300 docs/testes/avaliacoes/F00/2026-11-30-avaliacao-5.md
+1 commit(s) f8e8ac7 2026-11-30 04:33:17 -0300 docs/testes/avaliacoes/F00/2026-11-30-avaliacao-6.md
+1 commit(s) 7763214 2026-11-30 05:17:45 -0300 docs/testes/avaliacoes/F00/2026-11-30-avaliacao-7.md
+1 commit(s) b6404c4 2026-11-30 06:19:15 -0300 docs/testes/avaliacoes/F00/2026-11-30-avaliacao-8.md
+1 commit(s) 8ca4fc6 2026-11-29 00:22:29 -0300 docs/testes/avaliacoes/F01/2026-11-28-avaliacao-1.md
+1 commit(s) 454dfea 2026-11-29 03:59:38 -0300 docs/testes/avaliacoes/F01/2026-11-29-avaliacao-2.md
+1 commit(s) 8201408 2026-11-29 00:14:09 -0300 docs/testes/avaliacoes/F02/2026-11-28-avaliacao-1.md
+1 commit(s) aa6c129 2026-11-29 10:20:05 -0300 docs/testes/avaliacoes/F03/2026-11-29-avaliacao-1.md
+1 commit(s) 57040c7 2026-11-29 04:44:59 -0300 docs/testes/avaliacoes/F04/2026-11-29-avaliacao-1.md
+1 commit(s) 32a0207 2026-11-29 11:45:21 -0300 docs/testes/avaliacoes/F04/2026-11-29-avaliacao-2.md
+1 commit(s) 6b7cd70 2026-11-29 05:32:22 -0300 docs/testes/avaliacoes/F05/2026-11-29-avaliacao-1.md
+1 commit(s) c26fa5a 2026-11-29 23:49:14 -0300 docs/testes/avaliacoes/F06/2026-11-29-avaliacao-1.md
+1 commit(s) 4c3c275 2026-11-29 13:27:29 -0300 docs/testes/avaliacoes/F07/2026-11-29-avaliacao-1.md
+1 commit(s) faa445f 2026-11-29 18:07:21 -0300 docs/testes/avaliacoes/F08/2026-11-29-avaliacao-1.md
+1 commit(s) 54a58b5 2026-11-30 01:44:58 -0300 docs/testes/avaliacoes/F09/2026-11-30-avaliacao-1.md
+1 commit(s) e5c8b65 2026-11-30 06:37:10 -0300 docs/testes/avaliacoes/F09/2026-11-30-avaliacao-2.md
+1 commit(s) 80fa8bd 2026-11-29 23:22:55 -0300 docs/testes/avaliacoes/F10/2026-11-29-avaliacao-1.md
+
+## PRs: primeiro e ultimo commit de cada PR (sem merges), pelos merges do historico
+PR #1 merge=3a30397 (2026-11-28 23:04:53 -0300) primeiro=2026-11-28T21:32:19-03:00 ultimo=2026-11-28T22:57:10-03:00 feat/f00-base
+PR #2 merge=50a0b42 (2026-11-29 00:14:45 -0300) primeiro=2026-11-28T23:17:35-03:00 ultimo=2026-11-29T00:14:09-03:00 feat/f02-eventos
+PR #3 merge=5710c11 (2026-11-29 04:00:17 -0300) primeiro=2026-11-28T23:15:36-03:00 ultimo=2026-11-29T03:59:38-03:00 feat/f01-contas
+PR #4 merge=254e8ac (2026-11-29 07:53:40 -0300) primeiro=2026-11-29T04:48:06-03:00 ultimo=2026-11-29T05:32:22-03:00 feat/f05-organizador
+PR #5 merge=ba604b3 (2026-11-29 11:46:51 -0300) primeiro=2026-11-29T00:11:49-03:00 ultimo=2026-11-29T11:45:21-03:00 feat/f04-gateway
+PR #6 merge=5e8f547 (2026-11-29 11:47:47 -0300) primeiro=2026-11-29T04:49:28-03:00 ultimo=2026-11-29T10:20:05-03:00 feat/f03-vendas
+PR #7 merge=64ccd09 (2026-11-29 13:29:20 -0300) primeiro=2026-11-29T11:06:49-03:00 ultimo=2026-11-29T13:27:29-03:00 feat/f07-parceiros
+PR #8 merge=fb42cd2 (2026-11-29 18:08:31 -0300) primeiro=2026-11-29T14:03:01-03:00 ultimo=2026-11-29T18:07:21-03:00 feat/f08-checkin
+PR #9 merge=0c29cef (2026-11-29 23:24:06 -0300) primeiro=2026-11-29T18:21:13-03:00 ultimo=2026-11-29T23:22:55-03:00 feat/f10-edicao
+PR #10 merge=fde0eb0 (2026-11-29 23:50:21 -0300) primeiro=2026-11-29T11:06:22-03:00 ultimo=2026-11-29T23:49:14-03:00 feat/f06-vitrine
+PR #11 merge=bd514ad (2026-11-30 01:22:50 -0300) primeiro=2026-11-29T13:18:01-03:00 ultimo=2026-11-30T01:21:23-03:00 fix/core-guards
+PR #12 merge=a62de7d (2026-11-30 01:46:07 -0300) primeiro=2026-11-29T18:12:36-03:00 ultimo=2026-11-30T01:44:58-03:00 feat/f09-painel
+PR #13 merge=4413319 (2026-11-30 05:19:00 -0300) primeiro=2026-11-30T03:53:39-03:00 ultimo=2026-11-30T05:17:45-03:00 fix/uat
+PR #14 merge=2421aa0 (2026-11-30 05:49:28 -0300) primeiro=2026-11-30T05:28:41-03:00 ultimo=2026-11-30T05:44:06-03:00 docs/fechamento
+## README: PRs paralelos listados
+## 2026-11-30T09:59:43.043Z $ sed -n /### PRs das waves paralelas/,/## Decisões/p README.md
+### PRs das waves paralelas
+Cada feature em sua branch, ao mesmo tempo, integrada por PR. Em cada grupo, o primeiro commit de cada PR é anterior ao último commit do outro.
+
+| Grupo | PRs |
+|---|---|
+| Wave 1 | [#2 (F02)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/2) e [#3 (F01)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/3) |
+| Wave 3 | [#7 (F07)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/7) e [#10 (F06)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/10) |
+| Wave 3 | [#9 (F10)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/9) e [#12 (F09)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/12) |
+
+Demais PRs: [#1 (F00)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/1), [#4 (F05)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/4), [#5 (F04, também da wave 1)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/5), [#6 (F03)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/6), [#8 (F08)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/8), [#11 (correção dos guardas e testes)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/11) e [#13 (correções do UAT)](https://github.com/brhenbr/mba-ia-desafio-catraca/pull/13).
+
+## Decisões
+
+## links locais do README que nao existem
+quebrados: 0 
+## acordo de trabalho, secao Estado atual (linhas sobre pendencias)
+## 2026-11-30T09:59:43.121Z $ bash -c grep -E "pendente|Próximo passo" docs/governanca/acordo-de-trabalho.md
+- Decisão da pessoa responsável (2026-11-29), ao se ausentar por um período longo: seguir no mesmo protocolo até a etapa final; o que dependeria dela é resolvido pelos agentes e registrado (o que foi decidido, por quê e como desfazer) para revisão posterior. Leitura adotada: a validação do UAT e o aceite final ficam marcados como pendentes, nunca como aprovados em nome dela; continuam valendo as regras de merge, de isolamento da avaliação, de não usar Opus e de não contornar negativas de permissão.
+- Fase 5: UAT executado sobre 343f346 (`docs/testes/uat/relatorio-uat.md`); veredito proposto pelo testador: aprovar com ressalvas, sem aceitar a entrega ainda. **Validação da pessoa responsável pendente.**
+- Fase 6: README, manual, cobertura entre features e contrato completo da F00 integrados (PR #14). PRD passou a declarar F02 → F09 (XC-F09-F02) e a F09 foi reavaliada e aprovada. A avaliação 8 da F00 reprovou por um item não verificado (leitura de spec e plano negada ao avaliador), sem defeito de produto; **decisão da pessoa responsável pendente**.
+- Próximo passo: fluxo do avaliador na main em clone limpo e atualização do UAT; avaliação final da F00 conforme a decisão; validação do UAT e aceite pela pessoa responsável.
+- **Paralelismo:** paralelizar tudo o que for independente.
+
+## PRs no GitHub (API publica, sem autenticacao)
+#1 closed merged_at=2026-11-29T02:04:53Z feat/f00-base
+#2 closed merged_at=2026-11-29T03:14:46Z feat/f02-eventos
+#3 closed merged_at=2026-11-29T07:00:17Z feat/f01-contas
+#4 closed merged_at=2026-11-29T10:53:40Z feat/f05-organizador
+#5 closed merged_at=2026-11-29T14:46:51Z feat/f04-gateway
+#6 closed merged_at=2026-11-29T14:47:47Z feat/f03-vendas
+#7 closed merged_at=2026-11-29T16:29:21Z feat/f07-parceiros
+#8 closed merged_at=2026-11-29T21:08:31Z feat/f08-checkin
+#9 closed merged_at=2026-11-30T02:24:06Z feat/f10-edicao
+#10 closed merged_at=2026-11-30T02:50:21Z feat/f06-vitrine
+#11 closed merged_at=2026-11-30T04:22:50Z fix/core-guards
+#12 closed merged_at=2026-11-30T04:46:08Z feat/f09-painel
+#13 closed merged_at=2026-11-30T08:19:00Z fix/uat
+#14 closed merged_at=2026-11-30T08:49:28Z docs/fechamento

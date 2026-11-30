@@ -1,0 +1,24 @@
+## execução 'rapido': ./catraca gates  (com flock /tmp/catraca-gates.lock; espera pela trava 63 ms)
+início 2026-11-30T09:46:03.803Z; fim 2026-11-30T09:49:56.544Z; código 0; duração monotônica externa 232620 ms
+carga antes:  06:46:03 up 1 day, 10:22,  2 users,  load average: 1.39, 1.54, 2.54
+carga depois:  06:49:56 up 1 day, 10:25,  2 users,  load average: 5.35, 3.83, 3.27
+memória antes (MiB): Mem:            7890        2205         646          98        5329        5684
+containers no ar antes: catraca-uat-app-1 catraca-uat-db-1 catraca-db-1 
+[2m Test Files [22m [1m[32m67 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (68)[39m
+TESTES EXECUTADOS: 806 (passaram: 800, falharam: 0, nível: fast)
+GATES NO CONTAINER: OK
+CICLO DE VIDA: OK
+== gates (fast) aprovados em 232s (teto: 300s)
+
+## execução 'completo': ./catraca gates --full (com flock /tmp/catraca-gates.lock; espera pela trava 56 ms)
+início 2026-11-30T09:50:03.701Z; fim 2026-11-30T09:57:34.939Z; código 0; duração monotônica externa 451088 ms
+carga antes:  06:50:03 up 1 day, 10:26,  2 users,  load average: 4.84, 3.76, 3.26
+carga depois:  06:57:34 up 1 day, 10:33,  2 users,  load average: 7.69, 5.29, 4.11
+memória antes (MiB): Mem:            7890        2261         604         136        5351        5628
+containers no ar antes: catraca-uat-app-1 catraca-uat-db-1 catraca-db-1 
+[2m Test Files [22m [1m[32m68 passed[39m[22m[90m (68)[39m
+TESTES EXECUTADOS: 806 (passaram: 806, falharam: 0, nível: full)
+GATES NO CONTAINER: OK
+CICLO DE VIDA: OK
+== gates (full) aprovados em 451s (teto: 1500s)
+

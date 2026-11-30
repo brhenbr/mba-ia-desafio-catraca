@@ -1,0 +1,594 @@
+# Passos 9 a 11
+## Passo 9
+## 2026-11-30T09:41:09.038Z $ postb org-a /manage/events/evt_zi5lurt1qh/eventedit --data-urlencode capacity=1
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 jazz | Catraca</title>
+</head>
+<body>
+<main>
+<header>
+<nav><a href="/manage">Meus eventos</a> <a href="/">Vitrine</a></nav>
+<form method="post" action="/logout"><button type="submit">Sair</button></form>
+</header>
+
+<h1>E1 jazz</h1>
+
+<dl>
+<dt>Estado</dt><dd><span data-testid="event-state">publicado</span></dd>
+<dt>Local</dt><dd>Porão</dd>
+<dt>Início</dt><dd>30/12/2026 21:00</dd>
+<dt>Lotação</dt><dd>2</dd>
+<dt>Preço</dt><dd>R$ 100,00</dd>
+</dl>
+
+<form data-testid="cancel-form" method="post" action="/manage/events/evt_zi5lurt1qh/cancel"><button type="submit">Cancelar evento (irreversível)</button></form>
+<section data-testid="section" data-section-id="dashboard">
+<h2>Painel</h2>
+<dl>
+<dt>Confirmados</dt><dd data-testid="dashboard-confirmed">2</dd>
+<dt>Pendentes</dt><dd data-testid="dashboard-pending">0</dd>
+<dt>Check-ins</dt><dd data-testid="dashboard-checkins">0</dd>
+<dt>Vagas disponíveis</dt><dd data-testid="dashboard-seats">0</dd>
+<dt>Receita</dt><dd data-testid="dashboard-revenue">R$ 200,00</dd>
+<dt>Estornados</dt><dd data-testid="dashboard-refunded">0</dd>
+</dl>
+<p>Recarregue a página para atualizar os números.</p>
+</section>
+<section data-testid="section" data-section-id="checkin">
+<h2>Check-in</h2>
+
+
+<form data-testid="checkin-form" method="post" action="/manage/events/evt_zi5lurt1qh/checkin">
+<p><label>Código do ingresso <input type="text" name="code" autocomplete="off" autocapitalize="characters"></label>
+<button type="submit">Registrar entrada</button></p>
+</form>
+</section>
+<section data-testid="section" data-section-id="eventedit">
+<h2>Editar evento</h2>
+<p data-testid="form-error" role="alert">A lotação não pode ser menor que as vagas ocupadas (2)</p>
+<form data-testid="edit-form" method="post" action="/manage/events/evt_zi5lurt1qh/eventedit">
+<p><label>Nome <input type="text" name="name" value="E1 jazz"></label></p>
+<p><label>Local <input type="text" name="location" value="Porão"></label></p>
+<p><label>Início <input type="datetime-local" name="startsAt" value="2026-12-30T21:00"></label></p>
+<p><label>Lotação <input type="text" inputmode="numeric" name="capacity" value="1"></label></p>
+<p>Vagas ocupadas: 2. A lotação não pode ficar abaixo desse número.</p>
+<p><label>Preço (R$) <input type="text" inputmode="decimal" name="price" value="100,00"></label></p>
+<p>O preço novo vale para as próximas compras.</p>
+<p><button type="submit">Salvar alterações</button></p>
+</form>
+</section>
+
+</main>
+</body>
+</html>
+
+HTTP 422
+
+HTTP 422 form-error: A lotação não pode ser menor que as vagas ocupadas (2)
+## 2026-11-30T09:41:09.222Z $ bash -c get org-a /manage/events/$E1 | grep -o "name=\"capacity\"[^>]*>"
+name="capacity" value="2">
+
+## 2026-11-30T09:41:09.313Z $ post org-a /manage/events/evt_zi5lurt1qh/eventedit --data-urlencode price=150,00 --data-urlencode capacity=3
+303 -> http://localhost:18300/manage/events/evt_zi5lurt1qh
+
+## 2026-11-30T09:41:09.398Z $ bash -c apiev | jget "j.find(e=>e.id===process.env.E1)"
+{"id":"evt_zi5lurt1qh","name":"E1 jazz","startsAt":"2026-12-30T21:00:00-03:00","priceCents":15000,"availableSeats":1}
+
+## 2026-11-30T09:41:09.541Z $ apibuy evt_zi5lurt1qh t4@example.com 4000000000000001
+{"ticketId":"tkt_q9m1xfhdin","code":"1LSRNL1O","status":"pending"}
+HTTP 202
+
+## 2026-11-30T09:41:14.660Z $ apitk tkt_q9m1xfhdin
+{"ticketId":"tkt_q9m1xfhdin","code":"1LSRNL1O","eventId":"evt_zi5lurt1qh","status":"confirmed","checkedIn":false}
+HTTP 200
+
+## 2026-11-30T09:41:14.739Z $ panel evt_zi5lurt1qh
+dashboard-confirmed: 3
+dashboard-pending: 0
+dashboard-checkins: 0
+dashboard-seats: 0
+dashboard-revenue: R$ 350,00
+dashboard-refunded: 0
+
+## 2026-11-30T09:41:15.179Z $ catraca audit evt_zi5lurt1qh
+
+=== Catraca: auditoria de integridade ===
+escopo (vazio = todos os eventos):
+evt_zi5lurt1qh
+
+--- Resultado (violações devem ser 0) ---
+ auditoria |                      descricao                      | violacoes | situacao 
+-----------+-----------------------------------------------------+-----------+----------
+ A1        | ocupadas acima da lotação                           |         0 | ok
+ A2        | evento cancelado com ingresso pendente/confirmado   |         0 | ok
+ A3        | rascunho com ingresso                               |         0 | ok
+ A4        | autorização sem ingresso (global)                   |         0 | ok
+ A5        | cancelado/estornado em evento não cancelado         |         0 | ok
+ A6        | carimbo de status incoerente                        |         0 | ok
+ A7        | duplicidade ou formato de id/código/e-mail (global) |         0 | ok
+ A8        | sequência de 16 dígitos em coluna de texto (global) |         0 | ok
+ A9        | dono do evento inexistente ou não organizador       |         0 | ok
+(9 rows)
+
+
+--- Ingressos por status (escopo acima; inclui confirmados com check-in e receita) ---
+  status   | ingressos | com_checkin | soma_paid_cents 
+-----------+-----------+-------------+-----------------
+ confirmed |         3 |           0 |           35000
+ declined  |         1 |           0 |           10000
+(2 rows)
+
+
+--- Eventos: lotação x ocupadas (escopo acima) ---
+       id       |   state   | capacity | ocupadas | disponiveis 
+----------------+-----------+----------+----------+-------------
+ evt_zi5lurt1qh | published |        3 |        3 |           0
+(1 row)
+
+
+AUDITORIA OK
+
+## Complemento do passo 5: tempo ate a confirmacao de C1, pelos carimbos do banco (SQL somente leitura)
+## 2026-11-30T09:41:16.804Z $ bash -c cd "$REPO" && docker compose -p catraca-uat exec -T db psql -U catraca -d catraca -X -c "select code, status, round(extract(epoch from (status_changed_at - created_at))::numeric,3) as segundos from tickets order by created_at" </dev/null
+   code   |  status   | segundos 
+----------+-----------+----------
+ FEOT7959 | confirmed |    2.858
+ F95EB7CN | declined  |   34.198
+ WOJ64X3M | confirmed |    2.836
+ 1LSRNL1O | confirmed |    3.993
+(4 rows)
+
+
+## Passo 10
+## 2026-11-30T09:41:17.245Z $ postb org-a /manage/events/evt_zi5lurt1qh/checkin --data-urlencode code=FEOT7959
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 jazz | Catraca</title>
+</head>
+<body>
+<main>
+<header>
+<nav><a href="/manage">Meus eventos</a> <a href="/">Vitrine</a></nav>
+<form method="post" action="/logout"><button type="submit">Sair</button></form>
+</header>
+
+<h1>E1 jazz</h1>
+
+<dl>
+<dt>Estado</dt><dd><span data-testid="event-state">publicado</span></dd>
+<dt>Local</dt><dd>Porão</dd>
+<dt>Início</dt><dd>30/12/2026 21:00</dd>
+<dt>Lotação</dt><dd>3</dd>
+<dt>Preço</dt><dd>R$ 150,00</dd>
+</dl>
+
+<form data-testid="cancel-form" method="post" action="/manage/events/evt_zi5lurt1qh/cancel"><button type="submit">Cancelar evento (irreversível)</button></form>
+<section data-testid="section" data-section-id="dashboard">
+<h2>Painel</h2>
+<dl>
+<dt>Confirmados</dt><dd data-testid="dashboard-confirmed">3</dd>
+<dt>Pendentes</dt><dd data-testid="dashboard-pending">0</dd>
+<dt>Check-ins</dt><dd data-testid="dashboard-checkins">1</dd>
+<dt>Vagas disponíveis</dt><dd data-testid="dashboard-seats">0</dd>
+<dt>Receita</dt><dd data-testid="dashboard-revenue">R$ 350,00</dd>
+<dt>Estornados</dt><dd data-testid="dashboard-refunded">0</dd>
+</dl>
+<p>Recarregue a página para atualizar os números.</p>
+</section>
+<section data-testid="section" data-section-id="checkin">
+<h2>Check-in</h2>
+
+<p data-testid="checkin-message" role="status">Entrada liberada</p>
+<form data-testid="checkin-form" method="post" action="/manage/events/evt_zi5lurt1qh/checkin">
+<p><label>Código do ingresso <input type="text" name="code" autocomplete="off" autocapitalize="characters"></label>
+<button type="submit">Registrar entrada</button></p>
+</form>
+</section>
+<section data-testid="section" data-section-id="eventedit">
+<h2>Editar evento</h2>
+
+<form data-testid="edit-form" method="post" action="/manage/events/evt_zi5lurt1qh/eventedit">
+<p><label>Nome <input type="text" name="name" value="E1 jazz"></label></p>
+<p><label>Local <input type="text" name="location" value="Porão"></label></p>
+<p><label>Início <input type="datetime-local" name="startsAt" value="2026-12-30T21:00"></label></p>
+<p><label>Lotação <input type="text" inputmode="numeric" name="capacity" value="3"></label></p>
+<p>Vagas ocupadas: 3. A lotação não pode ficar abaixo desse número.</p>
+<p><label>Preço (R$) <input type="text" inputmode="decimal" name="price" value="150,00"></label></p>
+<p>O preço novo vale para as próximas compras.</p>
+<p><button type="submit">Salvar alterações</button></p>
+</form>
+</section>
+
+</main>
+</body>
+</html>
+
+HTTP 200
+
+code=FEOT7959 -> HTTP 200 checkin-message: Entrada liberada
+## 2026-11-30T09:41:17.412Z $ postb org-a /manage/events/evt_zi5lurt1qh/checkin --data-urlencode code=FEOT7959
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 jazz | Catraca</title>
+</head>
+<body>
+<main>
+<header>
+<nav><a href="/manage">Meus eventos</a> <a href="/">Vitrine</a></nav>
+<form method="post" action="/logout"><button type="submit">Sair</button></form>
+</header>
+
+<h1>E1 jazz</h1>
+
+<dl>
+<dt>Estado</dt><dd><span data-testid="event-state">publicado</span></dd>
+<dt>Local</dt><dd>Porão</dd>
+<dt>Início</dt><dd>30/12/2026 21:00</dd>
+<dt>Lotação</dt><dd>3</dd>
+<dt>Preço</dt><dd>R$ 150,00</dd>
+</dl>
+
+<form data-testid="cancel-form" method="post" action="/manage/events/evt_zi5lurt1qh/cancel"><button type="submit">Cancelar evento (irreversível)</button></form>
+<section data-testid="section" data-section-id="dashboard">
+<h2>Painel</h2>
+<dl>
+<dt>Confirmados</dt><dd data-testid="dashboard-confirmed">3</dd>
+<dt>Pendentes</dt><dd data-testid="dashboard-pending">0</dd>
+<dt>Check-ins</dt><dd data-testid="dashboard-checkins">1</dd>
+<dt>Vagas disponíveis</dt><dd data-testid="dashboard-seats">0</dd>
+<dt>Receita</dt><dd data-testid="dashboard-revenue">R$ 350,00</dd>
+<dt>Estornados</dt><dd data-testid="dashboard-refunded">0</dd>
+</dl>
+<p>Recarregue a página para atualizar os números.</p>
+</section>
+<section data-testid="section" data-section-id="checkin">
+<h2>Check-in</h2>
+
+<p data-testid="checkin-message" role="status">Ingresso já utilizado</p>
+<form data-testid="checkin-form" method="post" action="/manage/events/evt_zi5lurt1qh/checkin">
+<p><label>Código do ingresso <input type="text" name="code" autocomplete="off" autocapitalize="characters"></label>
+<button type="submit">Registrar entrada</button></p>
+</form>
+</section>
+<section data-testid="section" data-section-id="eventedit">
+<h2>Editar evento</h2>
+
+<form data-testid="edit-form" method="post" action="/manage/events/evt_zi5lurt1qh/eventedit">
+<p><label>Nome <input type="text" name="name" value="E1 jazz"></label></p>
+<p><label>Local <input type="text" name="location" value="Porão"></label></p>
+<p><label>Início <input type="datetime-local" name="startsAt" value="2026-12-30T21:00"></label></p>
+<p><label>Lotação <input type="text" inputmode="numeric" name="capacity" value="3"></label></p>
+<p>Vagas ocupadas: 3. A lotação não pode ficar abaixo desse número.</p>
+<p><label>Preço (R$) <input type="text" inputmode="decimal" name="price" value="150,00"></label></p>
+<p>O preço novo vale para as próximas compras.</p>
+<p><button type="submit">Salvar alterações</button></p>
+</form>
+</section>
+
+</main>
+</body>
+</html>
+
+HTTP 200
+
+code=FEOT7959 -> HTTP 200 checkin-message: Ingresso já utilizado
+## 2026-11-30T09:41:17.567Z $ postb org-a /manage/events/evt_zi5lurt1qh/checkin --data-urlencode code=F95EB7CN
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 jazz | Catraca</title>
+</head>
+<body>
+<main>
+<header>
+<nav><a href="/manage">Meus eventos</a> <a href="/">Vitrine</a></nav>
+<form method="post" action="/logout"><button type="submit">Sair</button></form>
+</header>
+
+<h1>E1 jazz</h1>
+
+<dl>
+<dt>Estado</dt><dd><span data-testid="event-state">publicado</span></dd>
+<dt>Local</dt><dd>Porão</dd>
+<dt>Início</dt><dd>30/12/2026 21:00</dd>
+<dt>Lotação</dt><dd>3</dd>
+<dt>Preço</dt><dd>R$ 150,00</dd>
+</dl>
+
+<form data-testid="cancel-form" method="post" action="/manage/events/evt_zi5lurt1qh/cancel"><button type="submit">Cancelar evento (irreversível)</button></form>
+<section data-testid="section" data-section-id="dashboard">
+<h2>Painel</h2>
+<dl>
+<dt>Confirmados</dt><dd data-testid="dashboard-confirmed">3</dd>
+<dt>Pendentes</dt><dd data-testid="dashboard-pending">0</dd>
+<dt>Check-ins</dt><dd data-testid="dashboard-checkins">1</dd>
+<dt>Vagas disponíveis</dt><dd data-testid="dashboard-seats">0</dd>
+<dt>Receita</dt><dd data-testid="dashboard-revenue">R$ 350,00</dd>
+<dt>Estornados</dt><dd data-testid="dashboard-refunded">0</dd>
+</dl>
+<p>Recarregue a página para atualizar os números.</p>
+</section>
+<section data-testid="section" data-section-id="checkin">
+<h2>Check-in</h2>
+
+<p data-testid="checkin-message" role="status">Ingresso não confirmado</p>
+<form data-testid="checkin-form" method="post" action="/manage/events/evt_zi5lurt1qh/checkin">
+<p><label>Código do ingresso <input type="text" name="code" autocomplete="off" autocapitalize="characters"></label>
+<button type="submit">Registrar entrada</button></p>
+</form>
+</section>
+<section data-testid="section" data-section-id="eventedit">
+<h2>Editar evento</h2>
+
+<form data-testid="edit-form" method="post" action="/manage/events/evt_zi5lurt1qh/eventedit">
+<p><label>Nome <input type="text" name="name" value="E1 jazz"></label></p>
+<p><label>Local <input type="text" name="location" value="Porão"></label></p>
+<p><label>Início <input type="datetime-local" name="startsAt" value="2026-12-30T21:00"></label></p>
+<p><label>Lotação <input type="text" inputmode="numeric" name="capacity" value="3"></label></p>
+<p>Vagas ocupadas: 3. A lotação não pode ficar abaixo desse número.</p>
+<p><label>Preço (R$) <input type="text" inputmode="decimal" name="price" value="150,00"></label></p>
+<p>O preço novo vale para as próximas compras.</p>
+<p><button type="submit">Salvar alterações</button></p>
+</form>
+</section>
+
+</main>
+</body>
+</html>
+
+HTTP 200
+
+code=F95EB7CN -> HTTP 200 checkin-message: Ingresso não confirmado
+## 2026-11-30T09:41:17.712Z $ postb org-a /manage/events/evt_zi5lurt1qh/checkin --data-urlencode code=ZZZZZZZZ
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 jazz | Catraca</title>
+</head>
+<body>
+<main>
+<header>
+<nav><a href="/manage">Meus eventos</a> <a href="/">Vitrine</a></nav>
+<form method="post" action="/logout"><button type="submit">Sair</button></form>
+</header>
+
+<h1>E1 jazz</h1>
+
+<dl>
+<dt>Estado</dt><dd><span data-testid="event-state">publicado</span></dd>
+<dt>Local</dt><dd>Porão</dd>
+<dt>Início</dt><dd>30/12/2026 21:00</dd>
+<dt>Lotação</dt><dd>3</dd>
+<dt>Preço</dt><dd>R$ 150,00</dd>
+</dl>
+
+<form data-testid="cancel-form" method="post" action="/manage/events/evt_zi5lurt1qh/cancel"><button type="submit">Cancelar evento (irreversível)</button></form>
+<section data-testid="section" data-section-id="dashboard">
+<h2>Painel</h2>
+<dl>
+<dt>Confirmados</dt><dd data-testid="dashboard-confirmed">3</dd>
+<dt>Pendentes</dt><dd data-testid="dashboard-pending">0</dd>
+<dt>Check-ins</dt><dd data-testid="dashboard-checkins">1</dd>
+<dt>Vagas disponíveis</dt><dd data-testid="dashboard-seats">0</dd>
+<dt>Receita</dt><dd data-testid="dashboard-revenue">R$ 350,00</dd>
+<dt>Estornados</dt><dd data-testid="dashboard-refunded">0</dd>
+</dl>
+<p>Recarregue a página para atualizar os números.</p>
+</section>
+<section data-testid="section" data-section-id="checkin">
+<h2>Check-in</h2>
+
+<p data-testid="checkin-message" role="status">Ingresso inválido para este evento</p>
+<form data-testid="checkin-form" method="post" action="/manage/events/evt_zi5lurt1qh/checkin">
+<p><label>Código do ingresso <input type="text" name="code" autocomplete="off" autocapitalize="characters"></label>
+<button type="submit">Registrar entrada</button></p>
+</form>
+</section>
+<section data-testid="section" data-section-id="eventedit">
+<h2>Editar evento</h2>
+
+<form data-testid="edit-form" method="post" action="/manage/events/evt_zi5lurt1qh/eventedit">
+<p><label>Nome <input type="text" name="name" value="E1 jazz"></label></p>
+<p><label>Local <input type="text" name="location" value="Porão"></label></p>
+<p><label>Início <input type="datetime-local" name="startsAt" value="2026-12-30T21:00"></label></p>
+<p><label>Lotação <input type="text" inputmode="numeric" name="capacity" value="3"></label></p>
+<p>Vagas ocupadas: 3. A lotação não pode ficar abaixo desse número.</p>
+<p><label>Preço (R$) <input type="text" inputmode="decimal" name="price" value="150,00"></label></p>
+<p>O preço novo vale para as próximas compras.</p>
+<p><button type="submit">Salvar alterações</button></p>
+</form>
+</section>
+
+</main>
+</body>
+</html>
+
+HTTP 200
+
+code=ZZZZZZZZ -> HTTP 200 checkin-message: Ingresso inválido para este evento
+## 2026-11-30T09:41:17.905Z $ bash -c get org-a /manage/events/$E1 | tid dashboard-checkins; get org-a /manage/events/$E1 | tid dashboard-confirmed
+1
+3
+
+ticketId de C1: obtido na execucao por SQL somente leitura. [Corrigido depois: a anotacao original dizia que Meus ingressos nao mostra o id, sem conferir. O HTML o traz em data-ticket-id; ver a conferencia no fim deste arquivo.]
+## 2026-11-30T09:41:18.476Z $ apitk tkt_pk90nc6itb
+{"ticketId":"tkt_pk90nc6itb","code":"FEOT7959","eventId":"evt_zi5lurt1qh","status":"confirmed","checkedIn":true}
+HTTP 200
+
+http://localhost:18300/manage/events/evt_zi5lurt1qh
+## Passo 11
+## 2026-11-30T09:41:18.553Z $ bash -c get org-b /manage | txt | grep -c "E1 jazz"
+0
+
+## 2026-11-30T09:41:18.625Z $ curl -s -b org-b.jar -w \nHTTP %{http_code}\n http://localhost:18300/manage/events/evt_zi5lurt1qh
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada</title>
+</head>
+<body>
+<main>
+<h1>Página não encontrada</h1><p>O endereço procurado não existe.</p>
+</main>
+</body>
+</html>
+
+HTTP 404
+
+ocorrencias de dados de E1 no corpo para B: 0
+## 2026-11-30T09:41:18.701Z $ curl -s -b part.jar -w \nHTTP %{http_code}\n http://localhost:18300/manage/events/evt_zi5lurt1qh
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada</title>
+</head>
+<body>
+<main>
+<h1>Página não encontrada</h1><p>O endereço procurado não existe.</p>
+</main>
+</body>
+</html>
+
+HTTP 404
+
+participante: HTTP 404
+## 2026-11-30T09:41:18.767Z $ curl -s -i http://localhost:18300/manage/events/evt_zi5lurt1qh
+HTTP/1.1 303 See Other
+location: /login?next=%2Fmanage%2Fevents%2Fevt_zi5lurt1qh
+content-length: 0
+Date: Mon, 30 Nov 2026 09:41:18 GMT
+Connection: keep-alive
+Keep-Alive: timeout=72
+
+
+## 2026-11-30T09:41:18.831Z $ curl -s -b org-b.jar -w \nHTTP %{http_code}\n http://localhost:18300/manage/events/evt_inexistente
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada</title>
+</head>
+<body>
+<main>
+<h1>Página não encontrada</h1><p>O endereço procurado não existe.</p>
+</main>
+</body>
+</html>
+
+HTTP 404
+
+## 2026-11-30T09:41:19.002Z $ bash -c diff <(sed "/^## /d;s/$E1/ID/g" b-e1.txt) <(sed "/^## /d;s/evt_inexistente/ID/g" b-inex.txt) && echo "B: sem diferenca"; diff <(sed "/^## /d;s/$E1/ID/g" part-e1.txt) <(sed "/^## /d;s/evt_inexistente/ID/g" b-inex.txt) && echo "participante: sem diferenca"
+B: sem diferenca
+participante: sem diferenca
+
+envio direto de B (cancelar E1):
+## 2026-11-30T09:41:19.063Z $ post org-b /manage/events/evt_zi5lurt1qh/cancel
+404 -> 
+
+## 2026-11-30T09:41:19.132Z $ bash -c apiev | jget "j.some(e=>e.id===process.env.E1)"
+true
+
+303 -> http://localhost:18300/manage/events/evt_fky67w5xnx
+## 2026-11-30T09:41:19.326Z $ post org-b /manage/events/evt_fky67w5xnx/publish
+303 -> http://localhost:18300/manage/events/evt_fky67w5xnx
+
+## 2026-11-30T09:41:19.399Z $ apibuy evt_fky67w5xnx t8@example.com 4000000000000001
+{"ticketId":"tkt_8ihmv8972s","code":"8GGUSRJE","status":"pending"}
+HTTP 202
+
+## 2026-11-30T09:41:24.478Z $ apitk tkt_8ihmv8972s
+{"ticketId":"tkt_8ihmv8972s","code":"8GGUSRJE","eventId":"evt_fky67w5xnx","status":"confirmed","checkedIn":false}
+HTTP 200
+
+## 2026-11-30T09:41:24.550Z $ postb org-a /manage/events/evt_zi5lurt1qh/checkin --data-urlencode code=8GGUSRJE
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 jazz | Catraca</title>
+</head>
+<body>
+<main>
+<header>
+<nav><a href="/manage">Meus eventos</a> <a href="/">Vitrine</a></nav>
+<form method="post" action="/logout"><button type="submit">Sair</button></form>
+</header>
+
+<h1>E1 jazz</h1>
+
+<dl>
+<dt>Estado</dt><dd><span data-testid="event-state">publicado</span></dd>
+<dt>Local</dt><dd>Porão</dd>
+<dt>Início</dt><dd>30/12/2026 21:00</dd>
+<dt>Lotação</dt><dd>3</dd>
+<dt>Preço</dt><dd>R$ 150,00</dd>
+</dl>
+
+<form data-testid="cancel-form" method="post" action="/manage/events/evt_zi5lurt1qh/cancel"><button type="submit">Cancelar evento (irreversível)</button></form>
+<section data-testid="section" data-section-id="dashboard">
+<h2>Painel</h2>
+<dl>
+<dt>Confirmados</dt><dd data-testid="dashboard-confirmed">3</dd>
+<dt>Pendentes</dt><dd data-testid="dashboard-pending">0</dd>
+<dt>Check-ins</dt><dd data-testid="dashboard-checkins">1</dd>
+<dt>Vagas disponíveis</dt><dd data-testid="dashboard-seats">0</dd>
+<dt>Receita</dt><dd data-testid="dashboard-revenue">R$ 350,00</dd>
+<dt>Estornados</dt><dd data-testid="dashboard-refunded">0</dd>
+</dl>
+<p>Recarregue a página para atualizar os números.</p>
+</section>
+<section data-testid="section" data-section-id="checkin">
+<h2>Check-in</h2>
+
+<p data-testid="checkin-message" role="status">Ingresso inválido para este evento</p>
+<form data-testid="checkin-form" method="post" action="/manage/events/evt_zi5lurt1qh/checkin">
+<p><label>Código do ingresso <input type="text" name="code" autocomplete="off" autocapitalize="characters"></label>
+<button type="submit">Registrar entrada</button></p>
+</form>
+</section>
+<section data-testid="section" data-section-id="eventedit">
+<h2>Editar evento</h2>
+
+<form data-testid="edit-form" method="post" action="/manage/events/evt_zi5lurt1qh/eventedit">
+<p><label>Nome <input type="text" name="name" value="E1 jazz"></label></p>
+<p><label>Local <input type="text" name="location" value="Porão"></label></p>
+<p><label>Início <input type="datetime-local" name="startsAt" value="2026-12-30T21:00"></label></p>
+<p><label>Lotação <input type="text" inputmode="numeric" name="capacity" value="3"></label></p>
+<p>Vagas ocupadas: 3. A lotação não pode ficar abaixo desse número.</p>
+<p><label>Preço (R$) <input type="text" inputmode="decimal" name="price" value="150,00"></label></p>
+<p>O preço novo vale para as próximas compras.</p>
+<p><button type="submit">Salvar alterações</button></p>
+</form>
+</section>
+
+</main>
+</body>
+</html>
+
+HTTP 200
+
+C3 em E1 -> HTTP 200 checkin-message: Ingresso inválido para este evento
+
+## Conferencia posterior ao fluxo: o HTML de Meus ingressos traz ids de ingresso?
+ingressos listados: 1 | ocorrencias de tkt_ no HTML: 1
+data-ticket-id="tkt_pk90nc6itb"

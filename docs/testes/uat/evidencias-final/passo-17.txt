@@ -1,0 +1,178 @@
+# Passo 17: restart, down, up (os gates estao em passo-17-gates.txt)
+## 2026-11-30T09:57:42.437Z $ bash -c cd "$REPO" && docker compose -p catraca-uat exec -T db psql -U catraca -d catraca -X -c "select role, count(*) from users group by role order by role" </dev/null
+    role     | count 
+-------------+-------
+ organizer   |     2
+ participant |     2
+(2 rows)
+
+
+## 2026-11-30T09:57:42.979Z $ catraca restart
+ Container catraca-uat-app-1 Restarting 
+ Container catraca-uat-app-1 Started 
+ Container catraca-uat-db-1 Running 
+ Container catraca-uat-app-1 Recreate 
+ Container catraca-uat-app-1 Recreated 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Starting 
+ Container catraca-uat-app-1 Started 
+ Container catraca-uat-app-1 Waiting 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Healthy 
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+sondagem aprovada (perfil default)
+Catraca no ar (perfil default):
+  WEB e API: http://localhost:18300
+  Credenciais e chave de parceiro: README.md
+
+## 2026-11-30T09:57:59.602Z $ bash -c apiev | jget "j.some(e=>e.id===process.env.E1)"
+true
+
+## 2026-11-30T09:57:59.734Z $ catraca down
+ Container catraca-uat-app-1 Stopping 
+ Container catraca-uat-app-1 Stopped 
+ Container catraca-uat-app-1 Removing 
+ Container catraca-uat-app-1 Removed 
+ Container catraca-uat-db-1 Stopping 
+ Container catraca-uat-db-1 Stopped 
+ Container catraca-uat-db-1 Removing 
+ Container catraca-uat-db-1 Removed 
+ Network catraca-uat_default Removing 
+ Network catraca-uat_default Removed 
+Catraca derrubada; dados preservados (use ./catraca reset para apagar).
+
+## 2026-11-30T09:58:02.050Z $ docker ps --format {{.Names}} {{.Status}}
+catraca-db-1 Up 32 hours (healthy)
+
+## 2026-11-30T09:58:02.198Z $ bash -c echo "containers de projetos catraca-uat*: $(docker ps -a --format "{{.Names}}" | grep -c "^catraca-uat")"
+containers de projetos catraca-uat*: 0
+
+## 2026-11-30T09:58:02.347Z $ curl -s -m 3 -o /dev/null -w %{http_code}\n http://localhost:18300/
+000
+
+## 2026-11-30T09:58:02.406Z $ curl -s -m 3 -o /dev/null -w %{http_code}\n http://localhost:18300/api/partner/events
+000
+
+## 2026-11-30T09:58:02.458Z $ catraca up
+ Image catraca-uat-app:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 522B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 697B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/7] FROM docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+#6 resolve docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 0.1s done
+#6 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 31.61kB 0.1s done
+#5 DONE 0.1s
+
+#7 [2/7] RUN apt-get update  && apt-get install -y --no-install-recommends git ca-certificates  && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [3/7] WORKDIR /app
+#8 CACHED
+
+#9 [4/7] COPY package.json package-lock.json ./
+#9 CACHED
+
+#10 [5/7] RUN npm ci --no-audit --no-fund
+#10 CACHED
+
+#11 [6/7] COPY . .
+#11 DONE 0.1s
+
+#12 [7/7] RUN chmod +x scripts/*.sh
+#12 DONE 0.3s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 0.4s done
+#13 exporting manifest sha256:79aea3856c970de2e2dc869b4713dd6fff860d331c104390844f45e6cf3b62bb 0.0s done
+#13 exporting config sha256:02645daf314713de7856a4890508ee17d30b61738df01c6ebb0ee1b14d27c608 0.0s done
+#13 exporting attestation manifest sha256:f8ce5d04501a98d52045ec9ad56cbd0e5f1f51d1f221e1ad98b0a251eb6c3bff 0.0s done
+#13 exporting manifest list sha256:7c64e1acd4a5736f0f861341a0f463258c8364de4c95ac6885afe078a030ab73 0.0s done
+#13 naming to docker.io/library/catraca-uat-app:local
+#13 naming to docker.io/library/catraca-uat-app:local done
+#13 unpacking to docker.io/library/catraca-uat-app:local
+#13 unpacking to docker.io/library/catraca-uat-app:local 0.2s done
+#13 DONE 0.8s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image catraca-uat-app:local Built 
+ Network catraca-uat_default Creating 
+ Network catraca-uat_default Creating 
+ Network catraca-uat_default Created 
+ Network catraca-uat_default Created 
+ Container catraca-uat-db-1 Creating 
+ Container catraca-uat-db-1 Created 
+ Container catraca-uat-app-1 Creating 
+ Container catraca-uat-app-1 Created 
+ Container catraca-uat-db-1 Starting 
+ Container catraca-uat-db-1 Started 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Starting 
+ Container catraca-uat-app-1 Started 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-app-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Healthy 
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+sondagem aprovada (perfil default)
+Catraca no ar (perfil default):
+  WEB e API: http://localhost:18300
+  Credenciais e chave de parceiro: README.md
+
+## 2026-11-30T09:58:12.873Z $ curl -s -o /dev/null -w %{http_code}\n http://localhost:18300/
+200
+
+## 2026-11-30T09:58:12.942Z $ login org-a organizador.a@catraca.test organizadorA-2026
+303 -> http://localhost:18300/manage
+
+## 2026-11-30T09:58:13.080Z $ login org-b organizador.b@catraca.test organizadorB-2026
+303 -> http://localhost:18300/manage
+
+## 2026-11-30T09:58:13.240Z $ login part participante@catraca.test participante-2026
+303 -> http://localhost:18300/
+
+## 2026-11-30T09:58:13.471Z $ bash -c apiev | jget "j.some(e=>e.id===process.env.E1)"
+true
+
+## 2026-11-30T09:58:13.677Z $ bash -c cd "$REPO" && docker compose -p catraca-uat exec -T db psql -U catraca -d catraca -X -c "select role, count(*) from users group by role order by role" </dev/null
+    role     | count 
+-------------+-------
+ organizer   |     2
+ participant |     2
+(2 rows)
+
+
