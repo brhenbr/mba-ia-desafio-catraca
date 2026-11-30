@@ -3,7 +3,7 @@ import { BackgroundRunner } from './background.ts';
 import { OffsetClock, systemClock } from './clock.ts';
 import { randomCodeGenerator } from './codes.ts';
 import { loadConfig, type Config, type Env } from './config.ts';
-import { createDb } from './db.ts';
+import { createDb, HTTP_POOL_SIZE } from './db.ts';
 import { errorHandler } from './errors.ts';
 import { partnerKeyGuard, testTokenGuard } from './guards.ts';
 import { html } from './html.ts';
@@ -47,7 +47,7 @@ export interface BuiltApp {
 export async function buildApp(opts: BuildAppOptions = {}): Promise<BuiltApp> {
   const config = loadConfig(opts.env ?? process.env, opts.config);
   const overrides = opts.overrides ?? {};
-  const db = createDb(config.databaseUrl, { max: 20 });
+  const db = createDb(config.databaseUrl, { max: HTTP_POOL_SIZE, keepIdle: true });
   const bgDb = createDb(config.databaseUrl, { max: 2 });
   let app: FastifyInstance | undefined;
 

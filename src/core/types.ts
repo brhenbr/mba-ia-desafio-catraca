@@ -35,7 +35,7 @@ export type ManageApi = unknown;
 
 export interface ModuleContext {
   app: FastifyInstance;
-  /** Pool HTTP (20 conexões). */
+  /** Pool HTTP (`HTTP_POOL_SIZE` conexões, em `db.ts`). */
   db: Db;
   /** Pool próprio de 2 conexões, só para laços de fundo. */
   bgDb: Db;
