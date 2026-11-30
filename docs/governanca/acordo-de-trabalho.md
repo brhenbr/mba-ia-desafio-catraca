@@ -67,7 +67,8 @@ Status por feature e relatório mais recente: [estado.json](estado.json).
 - **Avaliação final da F00:** aprovada na avaliação 13 (commit 00c2e68), que cobre os três contratos; correção do gate integrada (PR #15). As avaliações 8 a 12 reprovaram e ficam no histórico (registros `2026-11-30-avaliacao-f00-10.md` e `2026-11-30-latencia-gate.md`). Risco conhecido e aceito pela sessão principal, a revisar: com o disco lento, o limite de 1 s por compra ainda pode ser excedido.
 - **Teste em navegador e subida sem cache de construção** (`docs/testes/uat/adendo-navegador.md`): jornadas sem falha; defeitos de uso NAV-01 a NAV-04 sem correção, a decidir.
 - A pessoa responsável revisou documentos de testes e decisões (2026-11-30); Linux nativo não será testado.
-- **Próximo passo:** fluxo final de 18 passos na `main`; depois, validação do UAT e aceite pela pessoa responsável.
+- **Teste final** (`docs/testes/uat/resultado-final.md`, sobre a7ea33d): 18 passos atendidos. Falha confirmada no script do gate: uma violação do `audit` no ciclo de vida não reprova o gate; sem correção, aguarda decisão.
+- **Próximo passo:** validação do UAT, decisão sobre o script do gate e aceite pela pessoa responsável.
 - **Pendente da pessoa responsável:** validar o UAT (teste de aceitação, ainda não realizado), revisar `decisoes-na-ausencia.md` e dar o aceite final.
 
 ## 7. Prioridade e eficiência

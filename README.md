@@ -102,6 +102,7 @@ No modo padrão, `/internal/*` responde como uma rota que não existe e os atras
 | PRD (features, dependências, waves, critérios) | [`docs/produto/prd.md`](docs/produto/prd.md) |
 | Arquivo de estado (status e relatório mais recente) | [`docs/governanca/estado.json`](docs/governanca/estado.json), explicado em [`estado.md`](docs/governanca/estado.md) |
 | Porta de entrada dos agentes | [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` aponta para ele) |
+| **Resultado do teste final de ponta a ponta (leitura principal)** | [`docs/testes/uat/resultado-final.md`](docs/testes/uat/resultado-final.md) |
 | Relatório de UAT e evidências | [`docs/testes/uat/relatorio-uat.md`](docs/testes/uat/relatorio-uat.md) |
 | Adendo do UAT (fluxo na main final) | [`docs/testes/uat/adendo-final.md`](docs/testes/uat/adendo-final.md) |
 | Teste em navegador real, e a natureza dos documentos de UAT | [`docs/testes/uat/adendo-navegador.md`](docs/testes/uat/adendo-navegador.md) e [`docs/testes/uat/README.md`](docs/testes/uat/README.md) |

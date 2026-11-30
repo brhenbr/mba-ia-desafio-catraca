@@ -71,3 +71,6 @@ O que está fora de escopo por decisão está no [PRD, §13](prd.md#13-fora-de-e
 
 ## Limites observados no navegador
 Quatro defeitos de uso sem correção (NAV-01 a NAV-04, o primeiro de severidade média: a resposta de um envio na gestão pode ficar fora da primeira tela). Como reproduzir: [adendo do navegador](../testes/uat/adendo-navegador.md).
+
+## Limite do gate
+No teste de subir e derrubar o ambiente, uma falha do `audit` gera só uma nota e não reprova `./catraca gates`. Para conferir a integridade, rode `./catraca audit`. Comprovação: [resultado final](../testes/uat/resultado-final.md).
