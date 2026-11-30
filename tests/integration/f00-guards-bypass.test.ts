@@ -290,8 +290,13 @@ describe('perfil padrão: formas alternativas de /internal seguem na 404 idênti
       });
       expect([sameOrigin.status, sameOrigin.body], target).toEqual([404, page]);
     }
+    const variants: Array<Record<string, string>> = [
+      {},
+      { host: 'produto.test', origin: 'http://produto.test' },
+      { 'x-test-token': TOKEN },
+    ];
     for (const target of ['/internal/clock', '/internal/nao-existe', '/%69nternal/clock']) {
-      for (const headers of [{}, { host: 'produto.test', origin: 'http://produto.test' }, { 'x-test-token': TOKEN }]) {
+      for (const headers of variants) {
         const res = await send(port, target, { method: 'POST', headers });
         expect([res.status, res.body], target).toEqual([404, page]);
       }
