@@ -22,3 +22,6 @@
 ## Pendente da pessoa responsável
 - Validar o [relatório de UAT](../testes/uat/relatorio-uat.md) e o [adendo](../testes/uat/adendo-final.md).
 - Aceite final.
+
+## Observações da avaliação 13, sem efeito no veredito
+Há comentários desatualizados em `scripts/gates-lifecycle.sh` e `src/modules/partner/routes.ts`; segundo o avaliador, no script uma falha do `audit` não reprovaria o ciclo de vida. Não corrigido: mudar o script pede nova avaliação da F00. Detalhe: relatório 13, observações O1 a O4.

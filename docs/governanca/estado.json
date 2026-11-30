@@ -6,10 +6,10 @@
       "nome": "Base: harness, seed e gates",
       "wave": 0,
       "dependencias": [],
-      "status": "em_avaliacao",
+      "status": "concluida",
       "branch": "feat/f00-base",
-      "relatorio_avaliacao": "docs/testes/avaliacoes/F00/2026-11-30-avaliacao-12.md",
-      "commit_avaliado": "9fdcb5d"
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F00/2026-11-30-avaliacao-13.md",
+      "commit_avaliado": "00c2e68"
     },
     {
       "id": "F01",
