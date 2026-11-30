@@ -11,7 +11,10 @@
 - Nos dois casos o arquivo negado se chamava `report.tpl.md`. Que o nome acione o bloqueio é inferência. Os avaliadores da F07 e da F08 gravaram os relatórios sem negativa.
 - A decisão pendente (A ou B) vale para F06 e F10. A F10 fica `em_avaliacao`.
 
+## Decisão da pessoa responsável (2026-11-29)
+Opção **A para a F06 e a F10** ("a pras duas"): novas avaliações, com avaliadores novos que gravam os próprios relatórios. Vale a mesma regra: se uma ação for negada, o avaliador para e relata, sem outro caminho. As evidências das primeiras tentativas não são entregues aos novos avaliadores.
+
 ## Definition of Done
 - [x] Bloqueio registrado e evidências preservadas
-- [ ] Decisão da pessoa responsável
+- [x] Decisão da pessoa responsável
 - [ ] Relatório commitado e F06 integrada
