@@ -74,7 +74,8 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - Fase 5: UAT executado sobre 343f346 (`docs/testes/uat/relatorio-uat.md`); veredito proposto pelo testador: aprovar com ressalvas, sem aceitar a entrega ainda. **Validação da pessoa responsável pendente.**
 - Triagem (sessão principal): UAT-02, UAT-03 e UAT-04 em correção na `fix/uat` (UAT-04: seção de exemplo só no perfil de teste, decisão a revisar); UAT-01 (README) na fase 6; itens baixos ficam documentados no relatório.
 - Correções do UAT integradas (PR #13).
-- Próximo passo: fase 6 (README, manuais, conferência dos critérios, avaliação final da F00 e fluxo do avaliador na main em clone limpo).
+- Fase 6: README, manual, cobertura entre features e contrato completo da F00 integrados (PR #14). PRD passou a declarar F02 → F09 (XC-F09-F02) e a F09 foi reavaliada e aprovada. A avaliação 8 da F00 reprovou por um item não verificado (leitura de spec e plano negada ao avaliador), sem defeito de produto; **decisão da pessoa responsável pendente**.
+- Próximo passo: fluxo do avaliador na main em clone limpo e atualização do UAT; avaliação final da F00 conforme a decisão; validação do UAT e aceite pela pessoa responsável.
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.

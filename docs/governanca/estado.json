@@ -96,10 +96,10 @@
       "nome": "Painel",
       "wave": 3,
       "dependencias": ["F02", "F03", "F05"],
-      "status": "em_avaliacao",
+      "status": "concluida",
       "branch": "feat/f09-painel",
-      "relatorio_avaliacao": "docs/testes/avaliacoes/F09/2026-11-30-avaliacao-1.md",
-      "commit_avaliado": "03e1cac"
+      "relatorio_avaliacao": "docs/testes/avaliacoes/F09/2026-11-30-avaliacao-2.md",
+      "commit_avaliado": "a72e187"
     },
     {
       "id": "F10",
