@@ -1,0 +1,19 @@
+perfil padrão; 2026-11-30T05:24:54.037Z
+compra vitrine 4111222233334441: 303 -> http://localhost:18300/my-tickets
+compra parceiro: {"ticketId":"tkt_zzivrjh1tj","code":"WZ3KG74X","status":"pending"} HTTP 202 time_total=0.019495s 
+JSON truncado com cartão (parceiro) -> {"error":"invalid_request"}
+JSON truncado com senha e cartão (tela) -> {"statusCode":400,"code":"FST_ERR_CTP_INVALID_JSON_BODY","error":"Bad Request","message":"Body is not valid JSON but content-type is set to 'application/json'"}
+respostas e páginas com os cartões usados: 0
+evento com parâmetro longo no perfil padrão: /events/<120> -> {"error":"Bad Request","code":"FST_ERR_MAX_PARAM_LENGTH","message":"'/events/a...' is exceeding the max param length","statusCode":414} HTTP 414
+linhas de log: 140
+log contém [41112222]: 0
+log contém [SenhaSecreta]: 0
+log contém [organizadorA-2026]: 0
+log contém [catraca-parceiro-demo-2026]: 0
+log contém [valor do cookie sid]: 0
+log contém [segredo-comprador]: 0
+log contém [segredo2]: 0
+log contém [leakuser]: 0
+dump do banco: cartão completo=0 senha em texto=0 token sid em texto=0
+colunas de credencial: prefixo senha=scrypt contas=7 sessions: tipo token_hash=bytea bytes=32 
+audit: AUDITORIA OK

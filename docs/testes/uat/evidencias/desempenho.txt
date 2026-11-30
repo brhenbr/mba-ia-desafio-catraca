@@ -1,0 +1,56 @@
+perfil padrão, volume limpo; reset + up rc=0; carga antes:  02:22:12 up 1 day,  5:58,  2 users,  load average: 1.95, 1.67, 2.70; containers: catraca-uat-app-1 catraca-uat-db-1 catraca-db-1 
+2026-11-30T05:22:12.748Z start; load=1.95 1.67 2.70
+2026-11-30T05:22:52.369Z bands card=0001 http=202 response=29ms final=confirmed after_response=2489ms
+2026-11-30T05:22:52.370Z bands card=0001 http=202 response=16ms final=confirmed after_response=2888ms
+2026-11-30T05:22:52.371Z bands card=0001 http=202 response=23ms final=confirmed after_response=3742ms
+2026-11-30T05:22:52.371Z bands card=0001 http=202 response=38ms final=confirmed after_response=2679ms
+2026-11-30T05:22:52.371Z bands card=0001 http=202 response=20ms final=confirmed after_response=3499ms
+2026-11-30T05:22:52.372Z bands card=0002 http=202 response=12ms final=declined after_response=3707ms
+2026-11-30T05:22:52.372Z bands card=0002 http=202 response=14ms final=declined after_response=3084ms
+2026-11-30T05:22:52.372Z bands card=0002 http=202 response=24ms final=declined after_response=3930ms
+2026-11-30T05:22:52.372Z bands card=0000 http=202 response=17ms final=declined after_response=3078ms
+2026-11-30T05:22:52.373Z bands card=0005 http=202 response=16ms final=declined after_response=2896ms
+2026-11-30T05:22:52.373Z bands card=0003 http=202 response=25ms final=confirmed after_response=32757ms
+2026-11-30T05:22:52.373Z bands card=0003 http=202 response=19ms final=confirmed after_response=34921ms
+2026-11-30T05:22:52.373Z bands card=0003 http=202 response=16ms final=confirmed after_response=35362ms
+2026-11-30T05:22:52.373Z bands card=0004 http=202 response=17ms final=declined after_response=36530ms
+2026-11-30T05:22:52.373Z bands card=0004 http=202 response=11ms final=declined after_response=37864ms
+2026-11-30T05:22:52.374Z bands card=0004 http=202 response=18ms final=declined after_response=35286ms
+2026-11-30T05:22:52.374Z load=2.01 1.72 2.68
+2026-11-30T05:22:56.917Z burst30 round=1 codes={"202":30} wall=595ms response n=30 min=51 p50=393 p95=586 max=590 ms; slow(0003) response=381ms; confirmed 29/29, after_response n=29 min=2584 p50=3405 p95=4013 max=4045 ms; all fast resolved 4493ms after burst start; load=1.85 1.69 2.66
+2026-11-30T05:23:01.213Z burst30 round=2 codes={"202":30} wall=235ms response n=30 min=37 p50=148 p95=227 max=232 ms; slow(0003) response=160ms; confirmed 29/29, after_response n=29 min=2541 p50=3033 p95=3848 max=4127 ms; all fast resolved 4277ms after burst start; load=1.94 1.72 2.67
+2026-11-30T05:23:05.782Z burst30 round=3 codes={"202":30} wall=341ms response n=30 min=42 p50=185 p95=329 max=336 ms; slow(0003) response=199ms; confirmed 29/29, after_response n=29 min=2507 p50=3381 p95=4017 max=4325 ms; all fast resolved 4536ms after burst start; load=1.78 1.69 2.65
+2026-11-30T05:23:10.532Z burst50 round=1 codes={"202":50} response n=50 min=53 p50=217 p95=376 max=388 ms; confirmed 50/50 after_response n=50 min=2381 p50=3377 p95=4244 max=4367 ms; total=4724ms; load=1.78 1.69 2.65
+2026-11-30T05:23:15.528Z burst50 round=2 codes={"202":50} response n=50 min=49 p50=294 p95=690 max=700 ms; confirmed 50/50 after_response n=50 min=2376 p50=3532 p95=4200 max=4334 ms; total=4965ms; load=1.72 1.68 2.64
+2026-11-30T05:23:20.034Z burst50 round=3 codes={"202":50} response n=50 min=45 p50=224 p95=432 max=454 ms; confirmed 50/50 after_response n=50 min=2448 p50=3324 p95=4102 max=4239 ms; total=4489ms; load=1.58 1.65 2.63
+2026-11-30T05:23:20.839Z panel: 100 purchases codes={"202":100} response n=100 min=13 p50=48 p95=80 max=88 ms
+2026-11-30T05:23:26.141Z manage page (dashboard): n=20 min=8 p50=9 p95=13 max=109 ms confirmed=100 load=1.49 1.63 2.61
+2026-11-30T05:23:26.250Z storefront: n=20 min=5 p50=5 p95=7 max=8 ms load=1.49 1.63 2.61
+2026-11-30T05:23:26.365Z partner list: n=20 min=5 p50=5 p95=10 max=10 ms load=1.49 1.63 2.61
+2026-11-30T05:23:26.630Z cancel(100 tickets): http=303 response=36ms; all refunded observed 229ms after response; not refunded=0
+2026-11-30T05:23:29.589Z cancel round=1 confirm0001=2897ms response=10ms refunded/cancelled observed 4ms after response load=1.49 1.63 2.61
+2026-11-30T05:23:32.513Z cancel round=2 confirm0001=2860ms response=11ms refunded/cancelled observed 6ms after response load=1.37 1.60 2.60
+2026-11-30T05:23:36.115Z cancel round=3 confirm0001=3512ms response=25ms refunded/cancelled observed 11ms after response load=1.26 1.57 2.58
+2026-11-30T05:23:39.285Z cancel round=4 confirm0001=3098ms response=12ms refunded/cancelled observed 5ms after response load=1.26 1.57 2.58
+2026-11-30T05:23:43.065Z cancel round=5 confirm0001=3721ms response=14ms refunded/cancelled observed 5ms after response load=1.16 1.54 2.57
+2026-11-30T05:23:43.065Z end
+## folga do laço (SQL somente leitura; relógio do banco, de parede): status_changed_at - due_at dos ingressos resolvidos pelo gateway
+  status   |  n  | min_s | p95_s | max_s 
+-----------+-----+-------+-------+-------
+ confirmed | 248 | 0.006 | 0.246 | 0.277
+ declined  |   8 | 0.041 | 0.238 | 0.245
+(2 rows)
+
+ last4 | count | min_delay_s | max_delay_s 
+-------+-------+-------------+-------------
+ 0000  |     1 |       2.776 |       2.776
+ 0001  |   347 |       2.251 |       3.999
+ 0002  |     3 |       2.762 |       3.738
+ 0003  |    11 |      32.669 |      37.815
+ 0004  |     3 |      35.119 |      37.536
+ 0005  |     1 |       2.607 |       2.607
+(6 rows)
+
+./catraca audit rc=0 AUDITORIA OK
+logs: deadlock=0 lock_timeout=0 nivel50=0 5xx=0
+carga depois:  02:23:44 up 1 day,  5:59,  2 users,  load average: 1.16, 1.54, 2.57

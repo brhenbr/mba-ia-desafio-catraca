@@ -1,0 +1,174 @@
+carga:  02:09:12 up 1 day,  5:45,  2 users,  load average: 6.53, 5.71, 4.48
+contas antes: organizer=2 participant=2
+## 2026-11-30T05:09:13.358Z $ ./catraca restart
+ Container catraca-uat-app-1 Restarting 
+ Container catraca-uat-app-1 Started 
+ Container catraca-uat-db-1 Running 
+ Container catraca-uat-app-1 Recreate 
+ Container catraca-uat-app-1 Recreated 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Starting 
+ Container catraca-uat-app-1 Started 
+ Container catraca-uat-app-1 Waiting 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Healthy 
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+sondagem aprovada (perfil default)
+Catraca no ar (perfil default):
+  WEB e API: http://localhost:18300
+  Credenciais e chave de parceiro: README.md
+
+## 2026-11-30T05:09:30.048Z $ bash -c apiev | jget "j.some(e=>e.id===process.env.E1)"
+true
+
+## 2026-11-30T05:09:30.157Z $ ./catraca down
+ Container catraca-uat-app-1 Stopping 
+ Container catraca-uat-app-1 Stopped 
+ Container catraca-uat-app-1 Removing 
+ Container catraca-uat-app-1 Removed 
+ Container catraca-uat-db-1 Stopping 
+ Container catraca-uat-db-1 Stopped 
+ Container catraca-uat-db-1 Removing 
+ Container catraca-uat-db-1 Removed 
+ Network catraca-uat_default Removing 
+ Network catraca-uat_default Removed 
+Catraca derrubada; dados preservados (use ./catraca reset para apagar).
+
+## 2026-11-30T05:09:32.765Z $ bash -c docker ps --filter label=com.docker.compose.project=catraca-uat --format "{{.Names}}" | wc -l
+0
+
+## 2026-11-30T05:09:32.881Z $ bash -c docker ps --format "{{.Names}} {{.Ports}}"
+catraca-db-1 5432/tcp
+
+## 2026-11-30T05:09:33.021Z $ curl -s -m 3 -o /dev/null -w %{http_code}\n http://localhost:18300/
+000
+
+## 2026-11-30T05:09:33.080Z $ curl -s -m 3 -o /dev/null -w %{http_code}\n http://localhost:18300/api/partner/events
+000
+
+## 2026-11-30T05:09:33.146Z $ ./catraca up
+ Image catraca-uat-app:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 520B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 697B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+#5 resolve docker.io/library/node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 37.74kB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/7] RUN apt-get update  && apt-get install -y --no-install-recommends git ca-certificates  && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [3/7] WORKDIR /app
+#8 CACHED
+
+#9 [4/7] COPY package.json package-lock.json ./
+#9 CACHED
+
+#10 [5/7] RUN npm ci --no-audit --no-fund
+#10 CACHED
+
+#11 [6/7] COPY . .
+#11 DONE 0.2s
+
+#12 [7/7] RUN chmod +x scripts/*.sh
+#12 DONE 0.4s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 0.4s done
+#13 exporting manifest sha256:24fd0ef754180e6e5a8219a50c99d6b2b3f63b74a0fc7573ba020c506e975056 0.1s done
+#13 exporting config sha256:07440c3f4916d395ebf8a0a6a230f9d8f8448c23e7102526c33c48b09cd71b74 0.0s done
+#13 exporting attestation manifest sha256:f76bf5b80135351dceffc1b921967420a4264c6b9d3824361881b9290d92f17a
+#13 exporting attestation manifest sha256:f76bf5b80135351dceffc1b921967420a4264c6b9d3824361881b9290d92f17a 0.1s done
+#13 exporting manifest list sha256:ed617dd38a4c04906c93136ab865eaf035112bd1725b4ccad84c3793da27c99a 0.1s done
+#13 naming to docker.io/library/catraca-uat-app:local
+#13 naming to docker.io/library/catraca-uat-app:local 0.0s done
+#13 unpacking to docker.io/library/catraca-uat-app:local
+#13 unpacking to docker.io/library/catraca-uat-app:local 0.2s done
+#13 DONE 1.0s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image catraca-uat-app:local Built 
+ Network catraca-uat_default Creating 
+ Network catraca-uat_default Creating 
+ Network catraca-uat_default Created 
+ Network catraca-uat_default Created 
+ Container catraca-uat-db-1 Creating 
+ Container catraca-uat-db-1 Created 
+ Container catraca-uat-app-1 Creating 
+ Container catraca-uat-app-1 Created 
+ Container catraca-uat-db-1 Starting 
+ Container catraca-uat-db-1 Started 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Starting 
+ Container catraca-uat-app-1 Started 
+ Container catraca-uat-app-1 Waiting 
+ Container catraca-uat-db-1 Waiting 
+ Container catraca-uat-db-1 Healthy 
+ Container catraca-uat-app-1 Healthy 
+ok   GET /healthz: 200
+ok   GET /: 200
+ok   GET /api/partner/events sem chave: 401
+ok   GET /api/partner/events chave errada: 401
+ok   GET rota desconhecida: 404
+ok   GET /internal/clock (perfil padrão): 404
+ok   /internal/clock tem o mesmo corpo do 404 padrão
+sondagem aprovada (perfil default)
+Catraca no ar (perfil default):
+  WEB e API: http://localhost:18300
+  Credenciais e chave de parceiro: README.md
+
+## 2026-11-30T05:09:45.155Z $ curl -s -o /dev/null -w %{http_code}\n http://localhost:18300/
+200
+
+## 2026-11-30T05:09:45.264Z $ login org-a organizador.a@catraca.test organizadorA-2026
+org-a: 303 -> http://localhost:18300/manage
+
+## 2026-11-30T05:09:45.562Z $ login org-b organizador.b@catraca.test organizadorB-2026
+org-b: 303 -> http://localhost:18300/manage
+
+## 2026-11-30T05:09:45.759Z $ login part participante@catraca.test participante-2026
+part: 303 -> http://localhost:18300/
+
+## 2026-11-30T05:09:45.925Z $ bash -c apiev | jget "j.some(e=>e.id===process.env.E1)"
+true
+
+contas depois: organizer=2 participant=2 (o participante extra foi criado no passo 5)
+## 2026-11-30T05:09:46.400Z $ bash -c ./catraca audit | tail -3
+
+
+AUDITORIA OK
+
+### extra (modo padrão, F03-A19): reinício aos 10 s da compra com 0004, 0003 e 0001
+restart rc=0
+app de volta a 14304 ms da compra
+a 14356 ms: 0004=pending 0003=pending 0001=confirmed
+a 36238 ms: 0004=pending 0003=confirmed 0001=confirmed
+a 37482 ms: 0004=declined 0003=confirmed 0001=confirmed
+a 45 s: 0004=declined 0003=confirmed 0001=confirmed; carga  02:10:33 up 1 day,  5:46,  2 users,  load average: 3.62, 5.04, 4.35

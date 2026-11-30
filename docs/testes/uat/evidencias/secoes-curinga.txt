@@ -1,0 +1,66 @@
+## sonda de semântica do framework (sem código do produto): Fastify instalado na imagem, mesmo padrão de mountGuarded (preHandler no escopo com prefixo)
+script: fastify-probe.mjs, executado por: docker compose -p catraca-uat exec -T -w /app app node --input-type=module - < fastify-probe.mjs
+fastify 5.12.8
+GET /manage/events/A/sec/any/deep/path -> 404 guard saw eventId=A
+HEAD /manage/events/A/sec/zzz -> 404 
+POST /manage/events/A/sec/direct -> 404 guard saw eventId=A
+GET /manage/events/A/sec/child -> 404 guard saw eventId=A
+PUT /manage/events/A/sec/deep/g/q/w -> 404 guard saw eventId=A
+GET /manage/events/A/sec/early-hook/x -> 200 CHILD onRequest answered BEFORE guard
+GET /manage/events/A/sec/dup/B -> 404 guard saw eventId=B
+## rotas de seção registradas no produto (leitura do código)
+src/modules/manage/api.ts:4: * `getManageApi(ctx).addSection(...)` no próprio `register()`; nenhum arquivo de F05 é editado.
+src/modules/manage/api.ts:48:  addSection(section: ManageSection): void;
+src/modules/manage/sections.ts:18:        throw new Error(`addSection("${id}"): só é válido durante register()`);
+src/modules/manage/example-section.ts:6: *   register(ctx) { getManageApi(ctx).addSection(minhaSecao(getManageApi(ctx))) }
+src/modules/manage/example-section.ts:36:      scope.get('/', root, async (req, reply) => {
+src/modules/manage/example-section.ts:46:      scope.post('/', root, async (req, reply) => {
+src/modules/manage/routes.ts:34:    scope.addHook('preHandler', organizerGuard);
+src/modules/manage/routes.ts:36:    scope.get('/manage', async (req, reply) => {
+src/modules/manage/routes.ts:41:    scope.get('/manage/events/new', async (_req, reply) =>
+src/modules/manage/routes.ts:45:    scope.post('/manage/events/new', (req, reply) =>
+src/modules/manage/routes.ts:64:    scope.get('/', { prefixTrailingSlash: 'no-slash' }, (req, reply) =>
+src/modules/manage/routes.ts:72:      scope.post(`/${action}`, (req, reply) =>
+src/modules/manage/index.ts:26:      scope.addHook('preHandler', ownerGuard);
+src/modules/manage/index.ts:41:      addSection(section) {
+src/modules/manage/index.ts:60:    api.addSection(exampleSection(api));
+src/modules/eventedit/section.ts:67:      scope.get('/', root, async (req, reply) => {
+src/modules/eventedit/section.ts:78:      scope.post('/', root, async (req, reply) => {
+src/modules/eventedit/index.ts:12:    manage.addSection(eventEditSection(manage, ctx.config.utcOffset));
+src/modules/storefront/routes/catalog.ts:67:    scope.get('/', async (req, reply) => {
+src/modules/storefront/routes/catalog.ts:74:    scope.get<{ Params: EventParams }>('/events/:eventId', async (req, reply) => {
+src/modules/storefront/routes/catalog.ts:81:    scope.post<{ Params: EventParams }>('/events/:eventId/purchase', (req, reply) =>
+src/modules/storefront/routes/catalog.ts:120:    scope.get('/my-tickets', async (req, reply) => {
+src/modules/storefront/routes/account.ts:36:  scope.get('/signup', async (req, reply) =>
+src/modules/storefront/routes/account.ts:40:  scope.post('/signup', (req, reply) =>
+src/modules/storefront/routes/account.ts:56:  scope.get('/login', async (req, reply) =>
+src/modules/storefront/routes/account.ts:60:  scope.post('/login', (req, reply) =>
+src/modules/storefront/routes/account.ts:74:  scope.register(async (bodyless) => {
+src/modules/dashboard/section.ts:31:      scope.get('/', { prefixTrailingSlash: 'no-slash' }, async (req, reply) => {
+src/modules/dashboard/index.ts:13:    manage.addSection(dashboardSection(manage));
+src/modules/accounts/internal.ts:49:    scope.post('/internal/accounts/logout', async (req, reply) => {
+src/modules/checkin/section.ts:53:      scope.get('/', root, async (req, reply) => {
+src/modules/checkin/section.ts:63:      scope.post('/', root, async (req, reply) => {
+src/modules/checkin/index.ts:11:    manage.addSection(checkinSection(manage));
+## testes existentes que citam curinga ou subplugin em seção
+tests/integration/f05-sections.test.ts:124:      for (const res of await Promise.all(requests(who))) expect(shape(res)).toEqual(notFound);
+tests/integration/f05-sections.test.ts:126:    for (const res of await Promise.all(requests())) {
+tests/integration/f03-concurrency.test.ts:149:    const results = await Promise.all(buys);
+tests/integration/f03-concurrency.test.ts:214:      await Promise.all(accepted.map((id) => waitForStatus(app.db, id, 'declined', 30_000)));
+tests/integration/f06-account.test.ts:86:    const both = await Promise.all([1, 2].map(() => submit(app, '/signup', undefined, account)));
+tests/integration/f06-account.test.ts:248:      for (const res of await Promise.all(attempts)) {
+tests/integration/f03-domain.test.ts:358:    const statuses = (list: string[]) => Promise.all(list.map((id) => statusOf(app.db, id)));
+tests/integration/f03-soak.test.ts:156:      await Promise.all([...clients, canceller, auditor, watcher]);
+tests/integration/f03-codes.test.ts:55:      const [first, second] = await Promise.all([mustBuy(a.id), mustBuy(b.id)]);
+tests/integration/f02-concurrency.test.ts:296:    const [upd, bought] = await Promise.all([update, buy]);
+tests/integration/f06-purchase.test.ts:220:      const all = await Promise.all(
+tests/integration/f06-purchase.test.ts:289:    const all = await Promise.all(
+tests/integration/f03-timing.test.ts:85:        const [a, b] = await Promise.all([
+tests/integration/f10-edit.test.ts:388:        const [reduced, receipt] = await Promise.all([early ?? reduce(event.id), bought]);
+tests/integration/f00-guards-bypass.test.ts:193:    ctx.app.get('/*', async () => ({ marker: '${MARKER}' }));
+tests/integration/f00-guards-bypass.test.ts:365:    ctx.app.post('/*', reply);
+tests/integration/f05-access.test.ts:56:  Promise.all([draft, published, cancelled].map(async (e) => (await getEvent(e.id))?.state));
+tests/integration/f01-seed-lock.test.ts:43:      await Promise.all([runSeeds(db, modules), release]);
+tests/integration/f08-checkin.test.ts:259:    const answers = (await Promise.all(sends)).map((m) => m.join('|')).sort();
+tests/integration/f03-mutation.test.ts:108:      expect((await Promise.all(buys)).map((r) => r.ok)).toEqual([true, true]);
+tests/support/f04-gateway.ts:54:      const [from, to] = await Promise.all([startWall, wallTimeOf(now)]);
