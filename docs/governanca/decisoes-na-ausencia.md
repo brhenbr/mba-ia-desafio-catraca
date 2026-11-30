@@ -19,6 +19,9 @@
 - **Ordem das waves:** as branches foram empilhadas e a ordem de dependência foi respeitada nos merges, não na abertura dos PRs: o PR #6 (F03) foi aberto antes da integração do PR #5 (F04), de que depende, e o PR #7 (F07), antes da integração do PR #6 (F03). Não há como desfazer no histórico.
 - **Contêiner avulso:** `catraca-db-1`, deixado por um incidente na implementação da F02, foi parado ao fim, sem apagar o volume. Para religar: `docker start catraca-db-1`.
 
+## Revisão da pessoa responsável
+Em 2026-11-30 a pessoa responsável informou que já validou os documentos de testes e as decisões ("Os demais documentos de testes e decisoes, eu ja validei"). Isso não é a validação do produto em UAT nem o aceite final. Informou também que não há como testar em Linux nativo: a máquina disponível só tem Docker.
+
 ## Pendente da pessoa responsável
 - Validar o [relatório de UAT](../testes/uat/relatorio-uat.md) e o [adendo](../testes/uat/adendo-final.md).
 - Aceite final.
