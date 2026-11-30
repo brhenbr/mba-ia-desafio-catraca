@@ -73,7 +73,8 @@ A ordem das waves do PRD e o ciclo especificar e avaliar valem também para a ba
 - `fix/core-guards` (segurança dos guardas e estabilização de testes) integrada (PR #11); registro `2026-11-30-guardas-integrada.md`.
 - Fase 5: UAT executado sobre 343f346 (`docs/testes/uat/relatorio-uat.md`); veredito proposto pelo testador: aprovar com ressalvas, sem aceitar a entrega ainda. **Validação da pessoa responsável pendente.**
 - Triagem (sessão principal): UAT-02, UAT-03 e UAT-04 em correção na `fix/uat` (UAT-04: seção de exemplo só no perfil de teste, decisão a revisar); UAT-01 (README) na fase 6; itens baixos ficam documentados no relatório.
-- Próximo passo: avaliar e integrar a `fix/uat`; reverificar o que ela afeta; fase 6.
+- Correções do UAT integradas (PR #13).
+- Próximo passo: fase 6 (README, manuais, conferência dos critérios, avaliação final da F00 e fluxo do avaliador na main em clone limpo).
 
 ## 7. Prioridade e eficiência
 - **Prazo:** o quanto antes.
